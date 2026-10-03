@@ -1,0 +1,26 @@
+# Power Platform / local tooling
+.auth/
+.local/
+*.zip
+*.msapp
+.env
+.env.*
+!.env.example
+
+# PAC / build output
+out/
+dist/
+build/
+temp/
+tmp/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets / local exports
+secrets/
+credentials/
+production-data/
