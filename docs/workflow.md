@@ -1,52 +1,95 @@
 # Workflow Baseline
 
-This document captures the proven user workflows to preserve while simplifying the implementation.
+This document defines the operational story the ARCoM platform should support. BlueFolder currently supplies part of this lifecycle, but the workflow must remain valid after BlueFolder retirement.
+
+## End-to-end service lifecycle
+
+1. Customer/office intake creates or identifies the customer, location, equipment, and service need.
+2. Scheduling determines valid availability from capacity, service area, skills, appointment windows, and routing constraints.
+3. An appointment/service request is created and the customer receives confirmation/reminders.
+4. RouteDesk assigns and sequences work, respecting appointment windows and dispatcher overrides.
+5. FieldDesk consumes the dispatched order and guides technician execution.
+6. Technician diagnosis either proceeds to completion or creates a parts/exception handoff.
+7. PartsDesk manages request/order/ETA/receipt/readiness workflow while shared Inventory provides stock/reservation/transfer information.
+8. RouteDesk reschedules/dispatches return work when required.
+9. FieldDesk completes repair/closeout with required evidence.
+10. Customer follow-up, billing/reporting, and operational automation complete the lifecycle.
+
+Every role should see one coherent service story backed by shared records rather than app-specific copies.
 
 ## FieldDesk — technician
 
 Primary path:
 
 1. Open Today.
-2. Load the technician's assigned work.
-3. Order work by service-window logic.
-4. Highlight the earliest incomplete/appropriate active stop.
-5. Open Job Detail.
-6. Review customer, location, equipment, SR, appointment, and work context.
-7. Capture structured notes.
-8. Capture required photos.
-9. Create a parts/exception handoff when needed.
+2. Load the technician's assigned/dispatched work.
+3. Display RouteDesk's route order while preserving appointment-window information.
+4. Open Job Detail.
+5. Review customer, location, equipment, SR, appointment, and work context.
+6. Capture structured notes.
+7. Capture required photos.
+8. Check shared inventory when diagnosis/quoting requires parts.
+9. Consume/reserve an available part or create a parts request/exception handoff.
 10. Complete closeout only when required evidence and outcome information are present.
 
-Closeout currently includes work summary, labor type, elapsed time, signer name/signature, and final outcome. Power Platform implementation must map each element deliberately rather than copying the old form.
+Closeout should deliberately model work summary, labor/time, evidence, signer/signature where required, outcome, parts consumed, and follow-up state.
 
 ## RouteDesk — dispatch/service management
 
-Core workspaces to preserve conceptually:
+Core responsibilities:
 
-- Board: technician load and assignment visibility.
-- Triage: new/missing-info/parts-first/diagnostic-first/quote-before-schedule decisions.
-- Attention: ownership, acknowledge, snooze/reopen, and history.
-- Service Request: customer/timeline/work/photo/SMS context.
-- Routes: sequencing, validation, route preview/simulation.
-- Intake: external/spreadsheet intake analysis and import.
+- Capacity and calendar visibility.
+- New-call triage and scheduling.
+- Technician assignment.
+- Address-aware route planning and sequencing.
+- Appointment-window and route feasibility.
+- Manual route override/reorder.
+- Attention/exceptions and ownership.
+- Service-request workspace and operational timeline.
+- Return-trip scheduling after parts readiness.
+- Intake/import while external sources still exist.
 
-These do not all need to become separate Power Apps screens. Model-driven views, forms, dashboards, business process logic, and custom pages should be used according to the task.
+RouteDesk writes the dispatched route/sequence that FieldDesk consumes.
 
 ## PartsDesk — parts operations
 
 Core workflow:
 
-1. Surface parts-active cases.
-2. Establish ownership.
-3. Track individual requests/items.
-4. Record ordered state.
-5. Record ETA/tracking.
-6. Record receipt.
-7. Mark readiness.
-8. Hand back to dispatch/technician workflow.
+1. Receive a structured parts request from a job/technician/office workflow.
+2. Check shared Inventory and existing reservations/on-order quantities.
+3. Establish ownership.
+4. Reserve/transfer stock when available, otherwise order.
+5. Track ETA/tracking.
+6. Receive and reconcile the item.
+7. Record DOA/damaged/not-used/return disposition when applicable.
+8. Mark the job/request ready.
+9. Hand readiness back to RouteDesk/FieldDesk.
 
-BlueFolder SR status context must remain visible so internal parts state is not mistaken for the overall SR state.
+PartsDesk is the parts workflow UI; Inventory is the shared stock domain.
+
+## Customer scheduling
+
+Long-term web scheduling should expose only feasible availability. It should not simply display every visually empty calendar slot.
+
+Availability should progressively account for:
+
+- service territory/address,
+- technician working availability,
+- skills/brand/service constraints,
+- existing appointments,
+- appointment windows,
+- expected workload/duration,
+- route feasibility,
+- company capacity policies.
+
+Early versions may use simpler capacity rules, but the data model/API boundary should allow these constraints to become more sophisticated without replacing the booking workflow.
+
+## BlueFolder coexistence
+
+During migration, BlueFolder records are synchronized into Dataverse with stable external IDs. Synchronization must be idempotent and must distinguish externally owned fields from ARCoM-owned workflow state.
+
+As ARCoM begins creating records itself, ownership moves domain-by-domain rather than through one all-at-once cutover.
 
 ## Cross-role rule
 
-A service request should have one understandable operational story from intake through repair completion and follow-up. Each app should show only the actions/context needed by that role while sharing the same underlying workflow state.
+A service request must have one understandable operational story from intake through repair completion and follow-up. Each app exposes only the actions/context required by that role while sharing the same underlying platform state.
