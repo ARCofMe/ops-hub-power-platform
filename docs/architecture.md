@@ -1,56 +1,144 @@
 # Architecture
 
-## System ownership
+## North star
 
-### BlueFolder owns
+ARCoM Ops Hub is being built as a self-sustaining field service management platform for the company, not as a permanent BlueFolder companion.
+
+The target system owns the complete service lifecycle:
+
+```text
+Customer / Website
+        |
+        v
+Availability + Scheduling
+        |
+        v
+Dataverse operational core
+   |        |        |
+   v        v        v
+RouteDesk FieldDesk PartsDesk
+   \        |        /
+    \       |       /
+     Inventory / Parts
+        |
+        v
+Billing, follow-up, reporting, automation
+```
+
+BlueFolder is a migration source and temporary upstream system while ARCoM capabilities are proven. New design decisions must not assume BlueFolder will always exist.
+
+## System ownership during migration
+
+### BlueFolder currently owns
+
 Customers, customer locations, equipment, service requests, assignments/appointments, native SR status, BlueFolder comments, labor, materials, attachments, and BlueFolder users.
 
-### Dataverse owns
-Ops Hub workflow state that BlueFolder does not model cleanly: attention ownership/state, parts case/request workflow state, app-level synchronization metadata, normalized status/category values, policy/exception state, and other cross-role coordination records.
+### Dataverse currently owns
 
-Dataverse may cache selected BlueFolder data for app performance and offline/low-connectivity use. Cached fields must retain the BlueFolder identifiers needed for reconciliation.
+ARCoM workflow state and an increasingly complete operational projection of field-service data. It stores the identifiers required to reconcile BlueFolder records during migration.
+
+### Target ownership
+
+Dataverse becomes the operational source of truth for ARCoM. Customer intake, scheduling, dispatch, technician execution, parts workflow, inventory coordination, closeout, and follow-up should ultimately operate without a BlueFolder dependency.
+
+This is a progressive migration, not a single cutover.
+
+## Migration stages
+
+1. **Projection** — BlueFolder supplies production data; ARCoM apps read/use Dataverse.
+2. **Workflow ownership** — ARCoM owns route order, technician workflow, photos/compliance, parts requests, internal notes, exceptions, and other cross-role state.
+3. **Record creation** — ARCoM creates customers, service requests, appointments, assignments, and related operational records itself.
+4. **Primary operation** — ARCoM becomes primary; BlueFolder synchronization is compatibility/fallback only.
+5. **BlueFolder retirement** — remove BlueFolder dependency after required operational, historical, billing, reporting, and migration needs are covered.
+
+## Core domains
+
+### Customer and web scheduling
+
+The future customer-facing website should support service intake and scheduling against real capacity rather than arbitrary open calendar cells. Availability should eventually account for service area, technician availability/skills, appointment windows, existing workload, expected duration, and routing constraints.
+
+A booking creates ARCoM-owned service and appointment records and triggers confirmations/reminders.
+
+### RouteDesk
+
+RouteDesk owns dispatch and routing concerns: capacity, technician assignment, appointment-window constraints, route sequencing, address-aware routing, manual overrides, exceptions, and dispatcher visibility.
+
+FieldDesk consumes dispatched route order; it should not independently invent route sequencing.
+
+### FieldDesk
+
+FieldDesk is the technician execution surface: today's dispatched work, job context, notes, photos, diagnosis, parts requests, time/work evidence, completion, and exception handoff.
+
+### PartsDesk
+
+PartsDesk owns the parts workflow: requests, ownership, research, ordering, ETA/tracking, receiving, DOA/damaged/not-used disposition, readiness, reservation/transfer workflows, and handoff back to dispatch/technicians.
+
+PartsDesk does **not** own the inventory data model.
+
+### Inventory
+
+Inventory is a shared platform domain used by FieldDesk, PartsDesk, quoting, scheduling, and future customer/office workflows. It should support warehouse stock, van/technician stock, reservations, transfers, consumption, on-order quantities, and live availability from the company's inventory system.
+
+This separation allows a technician or quote workflow to ask for live availability without routing every inventory question through PartsDesk.
 
 ## Integration direction
 
-Initial design:
+Current:
 
 ```text
 BlueFolder API
       |
       v
-Integration boundary
-(custom connector / flow / supporting service where justified)
+ARCoM integration boundary
       |
       v
-Dataverse cache + workflow state
+Dataverse operational projection + workflow state
       |
       +--> FieldDesk
       +--> RouteDesk
       +--> PartsDesk
 ```
 
-Do not assume a custom connector alone is the final sync architecture. BlueFolder's XML API, authentication, attachment behavior, rate/error handling, and required synchronization patterns must be validated during the proof of concept.
+Target:
 
-## Existing assets worth preserving
+```text
+Website / RouteDesk / FieldDesk / PartsDesk / automation
+                         |
+                         v
+                    Dataverse
+                    /       \
+             Inventory     external integrations
+```
 
-The existing unofficial Python BlueFolder SDK already documents/implements coverage for assignments, appointments, service requests, customers/locations, equipment, labor, materials, attachments, comments, users, and other domains. It is a reference for API semantics and edge cases even if Power Platform ultimately talks to BlueFolder through a different integration boundary.
-
-The existing Ops Hub backend also contains normalized BlueFolder status semantics and workflow rules. Those rules should be cataloged before replacing the backend.
+External systems should integrate through explicit boundaries. Apps should not become tightly coupled to BlueFolder-specific schemas or API behavior.
 
 ## App strategy
 
 ### FieldDesk
-Canvas app optimized for phone/tablet and technician task flow. Offline behavior is a design requirement to evaluate early.
+
+Canvas app optimized for phone/tablet and technician task flow. Offline behavior remains a design requirement.
 
 ### RouteDesk
-Start model-driven because dispatch work is data-dense and benefits from Dataverse views/forms/security. Use custom pages where a board, route, or other purpose-built interaction is materially better.
+
+Dispatch-focused app with purpose-built route/board experiences where model-driven views alone are insufficient.
 
 ### PartsDesk
-Start model-driven for case/request lifecycle and ownership. Add custom pages only where they simplify actual parts work.
+
+Parts operations app focused on request/case lifecycle and operational exceptions. Inventory remains a shared domain beneath it.
 
 ## Identity
 
-Power Platform / Microsoft Entra identity becomes the app identity. BlueFolder user IDs remain integration identities and require an explicit mapping table. Do not encode technician/dispatcher identity into application builds.
+Power Platform / Microsoft Entra identity is the ARCoM application identity. BlueFolder user IDs are migration/integration identities only. Technician records must retain external identifiers while integrations require them, without making those identifiers the permanent user model.
+
+## Data-model principles
+
+1. Model ARCoM business concepts, not BlueFolder screens.
+2. Keep external IDs for reconciliation but do not use them as the permanent internal architecture.
+3. Separate service request, appointment, assignment, technician, equipment, parts request, inventory, and workflow concepts.
+4. Shared domains belong in Dataverse/integration services, not inside one role app.
+5. Record source/provenance and synchronization state while BlueFolder coexistence continues.
+6. Prefer idempotent synchronization: repeated imports update rather than duplicate.
+7. Preserve a clear operational history for dispatch, parts, technician, and customer-facing events.
 
 ## Environment strategy
 
@@ -64,10 +152,12 @@ Environment variables and connection references must be solution-aware. Secrets 
 
 ## Key risks to prove early
 
-1. BlueFolder authentication and XML request/response handling from the chosen Power Platform integration path.
-2. BlueFolder API throttling/error behavior under synchronization.
-3. Attachment/photo upload and storage behavior.
-4. Offline FieldDesk behavior and conflict/retry handling.
-5. Mapping Microsoft/Entra users to BlueFolder users.
-6. Clear source-of-truth rules to prevent Dataverse/BlueFolder update loops.
-7. Premium licensing impact of Dataverse/custom connectors for production users.
+1. BlueFolder coexistence/reconciliation while ARCoM gradually assumes ownership.
+2. Scheduling rules and capacity calculation.
+3. Address-aware routing and appointment-window feasibility.
+4. Inventory-system integration, reservation, and consistency.
+5. Attachment/photo storage and offline FieldDesk synchronization.
+6. Identity/technician mapping across Entra and temporary external systems.
+7. Preventing duplicate records and synchronization loops.
+8. Production licensing, security roles, auditability, backup, and environment deployment.
+9. Historical-data migration and eventual BlueFolder retirement criteria.
