@@ -1,0 +1,1028 @@
+Screens:
+  JobDetailScreen:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - galJobNotes:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Height: =475
+            Items: |-
+              =SortByColumns(
+                  Filter(
+                      'Technician Notes',
+                      'Service Request'.'Service Request' =
+                          varSelectedAssignment.'Service Request'.'Service Request'
+                  ),
+                  "createdon",
+                  SortOrder.Descending
+              )
+            Visible: =false
+            X: =675
+            Y: =60
+          Children:
+            - Title1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: |-
+                    =Text(ThisItem.'Note Type') &
+                    "  •  " &
+                    ThisItem.Technician.'Technician Name'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 86
+                  X: =16
+                  Y: =(Parent.TemplateHeight - (Self.Size*1.8 + Subtitle1.Size*1.8 + 2 + Body1.Size*1.8)) / 2
+            - Subtitle1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: =Text(ThisItem.'Created On', "mmm d, h:mm AM/PM")
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Title1.Width
+                  X: =Title1.X
+                  Y: =Title1.Y + Title1.Height
+            - Body1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: =ThisItem.'Note Text'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Title1.Width
+                  X: =Title1.X
+                  Y: =Subtitle1.Y + Subtitle1.Height
+            - NextArrow1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: =Self.Tooltip
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(166, 166, 166, 1)
+                  Height: =50
+                  Icon: =Icon.ChevronRight
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  Tooltip: ="View item details"
+                  Width: =50
+                  X: =Parent.TemplateWidth - Self.Width - 12
+                  Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            - Separator1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =8
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+            - Rectangle1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(0, 18, 107, 1)
+                  Height: =Parent.TemplateHeight - Separator1.Height
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+      - lblJobProblem:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            Height: =250
+            Size: =17
+            Text: =varSelectedAssignment.'Service Request'.'Problem Description'
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =false
+            Width: =576
+            X: =40
+            Y: =175
+      - lblJobAppointment:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Size: =16
+            Text: |-
+              =Text(varSelectedAssignment.'Appointment Start', "h:mm AM/PM") &
+              " – " &
+              Text(varSelectedAssignment.'Appointment End', "h:mm AM/PM") &
+              "  •  " &
+              varSelectedAssignment.'Appointment Window'
+            Visible: =false
+            Width: =300
+            X: =375
+            Y: =60
+      - lblJobAddress:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            Height: =75
+            Size: =17
+            Text: =varSelectedAssignment.'Service Request'.'Service Address'
+            Visible: =false
+            Width: =243
+            X: =40
+            Y: =100
+      - lblJobCustomer:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =60
+            Size: =26
+            Text: =varSelectedAssignment.'Service Request'.'Customer Name'
+            Visible: =false
+            Width: =550
+            X: =40
+            Y: =60
+      - lblToday:
+          Control: Label@2.5.1
+          Group: grpJobDetailScreenTitle
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Size: =18
+            Text: ="Today"
+            X: =50
+            Y: =20
+      - icnBackToToday:
+          Control: Classic/Icon@2.5.0
+          Group: grpJobDetailScreenTitle
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(0, 18, 107, 1)
+            Height: =32
+            Icon: =Icon.BackArrow
+            OnSelect: =Back()
+            Width: =32
+            X: =20
+            Y: =20
+      - conActions:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            Visible: =false
+            X: =500
+            Y: =500
+          Children:
+            - conActionsPrimary:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                Children:
+                  - btnNavigate:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: |+
+                          =Launch(
+                              "https://www.google.com/maps/search/?api=1&query=" &
+                              EncodeUrl(
+                                  varSelectedAssignment.'Service Request'.'Service Address'
+                              )
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Navigate"
+                  - btnSendSMS:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisplayMode: |-
+                          =If(
+                              IsBlank(varSelectedAssignment.'Service Request'.'Customer Phone'),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: |+
+                          =Launch(
+                              "sms:" &
+                              varSelectedAssignment.'Service Request'.'Customer Phone'
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Send SMS"
+                  - btnCallAhead:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisplayMode: |-
+                          =If(
+                              IsBlank(varSelectedAssignment.'Service Request'.'Customer Phone'),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: |+
+                          =Launch(
+                              "tel:" &
+                              varSelectedAssignment.'Service Request'.'Customer Phone'
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Call Ahead"
+                  - btnAddNote:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: |+
+                          =Navigate(AddNoteScreen, ScreenTransition.Fade)
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Add Note"
+            - conActionsSecondary:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                Children:
+                  - btnPhotos:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: =Navigate(JobPhotosScreen, ScreenTransition.Fade)
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Photos"
+                        Width: =80
+                  - btnParts:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: =Navigate(PartsScreen, ScreenTransition.Fade)
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Parts"
+                  - btnCloseout:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Closeout"
+      - conJobOverview:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =420
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =12
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =12
+            Visible: =false
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =70
+          Children:
+            - conJobOverviewHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =40
+                  LayoutMinWidth: =16
+                Children:
+                  - lblJobOverviewCustomer:
+                      Control: Label@2.5.1
+                      Properties:
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =32
+                        LayoutMinWidth: =100
+                        Size: =18
+                        Text: =varSelectedAssignment.'Service Request'.'Customer Name'
+                  - lblJobOverviewAppointment:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =32
+                        LayoutMinWidth: =100
+                        Size: =12
+                        Text: |-
+                          =If(
+                              IsBlank(varSelectedAssignment.'Appointment Start'),
+                              Blank(),
+                              Text(
+                                  varSelectedAssignment.'Appointment Start',
+                                  "h:mm AM/PM"
+                              ) &
+                              " – " &
+                              Text(
+                                  varSelectedAssignment.'Appointment End',
+                                  "h:mm AM/PM"
+                              )
+                          )
+            - lblJobOverviewAddress:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  LayoutMinHeight: =28
+                  LayoutMinWidth: =100
+                  Size: =12
+                  Text: =varSelectedAssignment.'Service Request'.'Service Address'
+            - conJobContactActions:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =44
+                  LayoutMinWidth: =16
+                Children:
+                  - btnJobNavigate:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        LayoutMinWidth: =80
+                        OnSelect: |-
+                          =Launch(
+                              "https://www.google.com/maps/search/?api=1&query=" &
+                              EncodeUrl(
+                                  varSelectedAssignment.'Service Request'.'Service Address'
+                              )
+                          )
+                        Text: ="Navigate"
+                  - btnJobCall:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        DisplayMode: |-
+                          =If(
+                              IsBlank(varSelectedAssignment.'Service Request'.'Customer Phone'),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        LayoutMinWidth: =80
+                        OnSelect: |-
+                          =Launch(
+                              "tel:" &
+                              varSelectedAssignment.'Service Request'.'Customer Phone'
+                          )
+                        Text: ="Call"
+                  - btnJobText:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        DisplayMode: |-
+                          =If(
+                              IsBlank(varSelectedAssignment.'Service Request'.'Customer Phone'),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =RGBA(56, 96, 178, 1)
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        LayoutMinWidth: =80
+                        OnSelect: |-
+                          =Launch(
+                              "sms:" &
+                              varSelectedAssignment.'Service Request'.'Customer Phone'
+                          )
+                        Text: ="Text"
+            - lblJobApplianceHeading:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  LayoutMinHeight: =24
+                  LayoutMinWidth: =100
+                  Size: =10
+                  Text: ="APPLIANCE"
+            - lblJobApplianceSummary:
+                Control: Label@2.5.1
+                Properties:
+                  FillPortions: =1
+                  Font: =Font.'Open Sans'
+                  Height: =52
+                  LayoutMinHeight: =28
+                  LayoutMinWidth: =100
+                  Text: |-
+                    =varSelectedAssignment.'Service Request'.'Appliance Brand' &
+                    " • " &
+                    varSelectedAssignment.'Service Request'.'Appliance Type' &
+                    " • " &
+                    varSelectedAssignment.'Service Request'.'Model Number'
+                  Visible: =false
+            - lblJobApplianceType:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  LayoutMinHeight: =30
+                  LayoutMinWidth: =100
+                  Text: |-
+                    =varSelectedAssignment.'Service Request'.'Appliance Brand' &
+                    " • " &
+                    varSelectedAssignment.'Service Request'.'Appliance Type'
+                  Width: =Parent.Width
+                  Wrap: =false
+            - lblJobModel:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  LayoutMinHeight: =26
+                  LayoutMinWidth: =100
+                  Size: =11
+                  Text: |-
+                    ="Model: " &
+                    varSelectedAssignment.'Service Request'.'Model Number'
+            - lblJobSerial:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  LayoutMinHeight: =26
+                  LayoutMinWidth: =100
+                  Size: =11
+                  Text: |-
+                    =If(
+                        IsBlank(varSelectedAssignment.'Service Request'.'Serial Number'),
+                        "S/N: —",
+                        "S/N: " &
+                        varSelectedAssignment.'Service Request'.'Serial Number'
+                    )
+            - lblJobComplaintHeading:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  LayoutMinHeight: =24
+                  LayoutMinWidth: =100
+                  Size: =10
+                  Text: ="COMPLAINT"
+            - lblJobOverviewComplaint:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  Font: =Font.'Open Sans'
+                  LayoutMinHeight: =28
+                  LayoutMinWidth: =100
+                  Text: =varSelectedAssignment.'Service Request'.Complaint
+      - conJobWorkspaceV2:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =Parent.Height - Self.Y - 16
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =70
+          Children:
+            - conJobOverviewV2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =0
+                  Height: =400
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =3
+                  LayoutMinHeight: =390
+                  LayoutMinWidth: =16
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                Children:
+                  - conJobHeaderV2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =16
+                      Children:
+                        - lblJobCustomerV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =32
+                              LayoutMinWidth: =100
+                              Size: =18
+                              Text: =varSelectedAssignment.'Service Request'.'Customer Name'
+                        - lblJobAppointmentV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =32
+                              LayoutMinWidth: =100
+                              Size: =11
+                              Text: |-
+                                =If(
+                                    IsBlank(varSelectedAssignment.'Appointment Start'),
+                                    Blank(),
+                                    Text(
+                                        DateAdd(
+                                            varSelectedAssignment.'Appointment Start',
+                                            TimeZoneOffset(varSelectedAssignment.'Appointment Start'),
+                                            TimeUnit.Minutes
+                                        ),
+                                        "h:mm AM/PM"
+                                    ) &
+                                    " – " &
+                                    Text(
+                                        DateAdd(
+                                            varSelectedAssignment.'Appointment End',
+                                            TimeZoneOffset(varSelectedAssignment.'Appointment End'),
+                                            TimeUnit.Minutes
+                                        ),
+                                        "h:mm AM/PM"
+                                    )
+                                )
+                  - lblJobAddressV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =38
+                        LayoutMinWidth: =100
+                        Size: =11
+                        Text: =varSelectedAssignment.'Service Request'.'Service Address'
+                  - conJobContactActionsV2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =44
+                        LayoutMinWidth: =16
+                      Children:
+                        - btnJobNavigateV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Fill: =RGBA(56, 96, 178, 1)
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              LayoutMinWidth: =80
+                              OnSelect: |-
+                                =Launch(
+                                    "https://www.google.com/maps/search/?api=1&query=" &
+                                    EncodeUrl(
+                                        varSelectedAssignment.'Service Request'.'Service Address'
+                                    )
+                                )
+                              Text: ="Navigate"
+                        - btnJobCallV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              DisplayMode: |-
+                                =If(
+                                    IsBlank(varSelectedAssignment.'Service Request'.'Customer Phone'),
+                                    DisplayMode.Disabled,
+                                    DisplayMode.Edit
+                                )
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              LayoutMinWidth: =80
+                              OnSelect: |-
+                                =Launch(
+                                    "tel:" &
+                                    varSelectedAssignment.'Service Request'.'Customer Phone'
+                                )
+                              Text: ="Call"
+                        - btnJobTextV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              DisplayMode: |-
+                                =If(
+                                    IsBlank(varSelectedAssignment.'Service Request'.'Customer Phone'),
+                                    DisplayMode.Disabled,
+                                    DisplayMode.Edit
+                                )
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              LayoutMinWidth: =80
+                              OnSelect: |-
+                                =Launch(
+                                    "sms:" &
+                                    varSelectedAssignment.'Service Request'.'Customer Phone'
+                                )
+                              Text: ="Text"
+                  - lblJobApplianceHeadingV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =22
+                        LayoutMinWidth: =100
+                        Size: =10
+                        Text: ="APPLIANCE"
+                  - lblJobApplianceTypeV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =28
+                        LayoutMinWidth: =100
+                        Text: |-
+                          =varSelectedAssignment.'Service Request'.'Appliance Brand' &
+                          " • " &
+                          varSelectedAssignment.'Service Request'.'Appliance Type'
+                        Width: =Parent.Width
+                        Wrap: =false
+                  - lblJobEquipmentDetailsV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =24
+                        LayoutMinWidth: =100
+                        Size: =11
+                        Text: |-
+                          ="Model: " &
+                          Coalesce(
+                              varSelectedAssignment.'Service Request'.'Model Number',
+                              "—"
+                          ) &
+                          "    •    S/N: " &
+                          Coalesce(
+                              varSelectedAssignment.'Service Request'.'Serial Number',
+                              "—"
+                          )
+                        Width: =Parent.Width
+                        Wrap: =false
+                  - lblJobModelV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =24
+                        LayoutMinWidth: =100
+                        Size: =11
+                        Text: |-
+                          ="Model: " &
+                          varSelectedAssignment.'Service Request'.'Model Number'
+                        Visible: =false
+                  - lblJobSerialV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =24
+                        LayoutMinWidth: =100
+                        Size: =11
+                        Text: |-
+                          =If(
+                              IsBlank(varSelectedAssignment.'Service Request'.'Serial Number'),
+                              "S/N: —",
+                              "S/N: " &
+                              varSelectedAssignment.'Service Request'.'Serial Number'
+                          )
+                        Visible: =false
+                  - lblJobComplaintHeadingV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =22
+                        LayoutMinWidth: =100
+                        Size: =10
+                        Text: ="COMPLAINT"
+                  - lblJobComplaintV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Font: =Font.'Open Sans'
+                        Height: '=90  '
+                        LayoutMinHeight: =70
+                        LayoutMinWidth: =100
+                        Size: =12
+                        Text: =varSelectedAssignment.'Service Request'.Complaint
+                        VerticalAlign: =VerticalAlign.Top
+            - conJobWorkV2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinWidth: =16
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                Children:
+                  - conJobWorkHeaderV2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =42
+                        LayoutMinWidth: =16
+                      Children:
+                        - lblJobWorkHeadingV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =30
+                              LayoutMinWidth: =100
+                              Size: =14
+                              Text: ="WORK"
+                        - btnJobAddNoteV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              LayoutMinHeight: =38
+                              LayoutMinWidth: =110
+                              OnSelect: =Navigate(AddNoteScreen, ScreenTransition.Fade)
+                              Text: ="+ Add Note"
+                              Width: =120
+                        - btnJobPhotosV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              LayoutMinHeight: =38
+                              LayoutMinWidth: =100
+                              OnSelect: =Navigate(JobPhotosScreen, ScreenTransition.Fade)
+                              Text: |-
+                                ="Photos (" & CountRows(
+                                    Filter(
+                                        'Job Photos',
+                                        'Service Request'.'Service Request' =
+                                            varSelectedAssignment.'Service Request'.'Service Request'
+                                    )
+                                ) & ")"
+                              Width: =110
+                  - galJobNotesV2:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Items: |-
+                          =SortByColumns(
+                              Filter(
+                                  'Technician Notes',
+                                  'Service Request'.'Service Request' =
+                                      varSelectedAssignment.'Service Request'.'Service Request'
+                              ),
+                              "createdon",
+                              SortOrder.Descending
+                          )
+                        LayoutMinHeight: =210
+                        LayoutMinWidth: =16
+                        OnSelect: |-
+                          =Set(varSelectedNote, ThisItem);
+                          Navigate(NoteViewScreen, ScreenTransition.Fade)
+                      Children:
+                        - lblJobNoteTitleV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                =Text(ThisItem.'Note Type') &
+                                "  •  " &
+                                ThisItem.Technician.'Technician Name'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 40
+                              X: =16
+                              Y: =8
+                        - lblJobNoteDateV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Text: =Text(ThisItem.'Created On', "mmm d, h:mm AM/PM")
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 40
+                              X: =16
+                              Y: =lblJobNoteTitleV2.Y + lblJobNoteTitleV2.Height
+                        - lblJobNoteBodyV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =11
+                              Text: |-
+                                =With(
+                                    { noteText: ThisItem.'Note Text' },
+                                    If(
+                                        Len(noteText) > 140,
+                                        Left(noteText, 140) & "…",
+                                        noteText
+                                    )
+                                )
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 40
+                              X: =16
+                              Y: =lblJobNoteDateV2.Y + lblJobNoteDateV2.Height
+                        - sepJobNoteV2:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Height: =1
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+            - conJobBottomActionsV2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  LayoutMinHeight: =64
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =8
+                Children:
+                  - btnJobPartsV2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        Height: =44
+                        LayoutMinHeight: =44
+                        LayoutMinWidth: =120
+                        OnSelect: =Navigate(PartsScreen, ScreenTransition.Fade)
+                        Text: ="Parts"
+                        Width: =140
+                  - conJobBottomSpacerV2:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        Height: =44
+                        LayoutMinHeight: =44
+                        LayoutMinWidth: =16
+                  - btnJobFinishV2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =44
+                        LayoutMinHeight: =44
+                        LayoutMinWidth: =180
+                        Text: ="Continue / Finish Job"
+                        Width: =200
