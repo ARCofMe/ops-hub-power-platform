@@ -1,6 +1,6 @@
 # FieldDesk 1.0.0.2 — sanitization and restore reference
 
-The sanitized source package is `ARCOMOPSHUB_1_0_0_2_scrubbed_source.zip` (provided in the ChatGPT project conversation). This repository document is the permanent record of the changes. The original unmanaged export `ARCOMOPSHUB_1_0_0_2.zip` must be stored **privately**, outside GitHub, as the recovery artifact.
+The sanitized source package is `ARCOMOPSHUB_1_0_0_2_scrubbed_source.zip`. This repository document is the permanent record of the changes. The original unmanaged export `ARCOMOPSHUB_1_0_0_2.zip` must be stored **privately**, outside GitHub, as the recovery artifact.
 
 **The sanitized package is partial extracted source, not a complete Power Platform CLI unpack or an importable solution.**
 
