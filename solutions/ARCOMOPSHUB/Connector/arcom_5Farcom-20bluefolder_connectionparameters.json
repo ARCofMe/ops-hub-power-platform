@@ -1,0 +1,1 @@
+{"api_key":{"type":"securestring","uiDefinition":{"displayName":"ARCoM API Key","description":"The ARCoM API Key for this api","tooltip":"Provide your ARCoM API Key","constraints":{"tabIndex":2,"clearText":false,"required":"true"}}}}
