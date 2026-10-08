@@ -1,0 +1,354 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  JobPhotosScreen:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - conPhotosPage:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =24
+            PaddingLeft: =32
+            PaddingRight: =32
+            PaddingTop: =24
+            Width: =Parent.Width
+          Children:
+            - conPhotosHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutMinHeight: =48
+                  LayoutMinWidth: =16
+                Children:
+                  - conPhotosBack:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =180
+                      Children:
+                        - icnPhotosBack:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =RGBA(0, 18, 107, 1)
+                              Height: =32
+                              Icon: =Icon.BackArrow
+                              OnSelect: =Back()
+                              Width: =32
+                        - lblPhotosBack:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Size: =18
+                              Text: ="Job Detail"
+                  - lblPhotosTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =18
+                        Text: ="PHOTOS"
+                        Width: =180
+            - conPhotosJob:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  LayoutMinHeight: =80
+                  LayoutMinWidth: =16
+                Children:
+                  - lblPhotosCustomer:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        Size: =22
+                        Text: =varSelectedServiceRequest.'Customer Name'
+                        Width: =Parent.Width
+                  - lblPhotosSR:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        Height: =28
+                        Size: =14
+                        Text: =varSelectedServiceRequest.'Service Request Number'
+                        Width: =Parent.Width
+            - lblRequirements:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  Size: =15
+                  Text: ="PHOTO REQUIREMENTS"
+                  Width: =Parent.Width
+            - conPhotoRequirements:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =230
+                  LayoutMinWidth: =16
+                Children:
+                  - btnModelSerial:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Left
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        OnSelect: |-
+                          =Set(
+                              varPhotoType,
+                              'Photo Type (Job Photos)'.'Model / Serial'
+                          );
+                          Navigate(CapturePhotoScreen, ScreenTransition.Fade)
+                        Text: |-
+                          =If(
+                              CountRows(
+                                  Filter(
+                                      'Job Photos',
+                                      'Service Request'.'Service Request' =
+                                          varSelectedServiceRequest.'Service Request' &&
+                                      'Photo Type' =
+                                          'Photo Type (Job Photos)'.'Model / Serial'
+                                  )
+                              ) > 0,
+                              "✓  Model / Serial",
+                              "○  Model / Serial"
+                          )
+                        Width: =Parent.Width
+                  - btnUnitOverview:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Left
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        OnSelect: |-
+                          =Set(
+                              varPhotoType,
+                              'Photo Type (Job Photos)'.'Unit Overview'
+                          );
+                          Navigate(CapturePhotoScreen, ScreenTransition.Fade)
+                        Text: |-
+                          =If(
+                              CountRows(
+                                  Filter(
+                                      'Job Photos',
+                                      'Service Request'.'Service Request' =
+                                          varSelectedServiceRequest.'Service Request' &&
+                                      'Photo Type' =
+                                          'Photo Type (Job Photos)'.'Unit Overview'
+                                  )
+                              ) > 0,
+                              "✓  Unit Overview",
+                              "○  Unit Overview"
+                          )
+                        Width: =Parent.Width
+                  - btnIssuePhoto:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Left
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        OnSelect: |-
+                          =Set(
+                              varPhotoType,
+                              'Photo Type (Job Photos)'.'Issue / Failed Part'
+                          );
+                          Navigate(CapturePhotoScreen, ScreenTransition.Fade)
+                        Text: |-
+                          =If(
+                              CountRows(
+                                  Filter(
+                                      'Job Photos',
+                                      'Service Request'.'Service Request' =
+                                          varSelectedServiceRequest.'Service Request' &&
+                                      'Photo Type' =
+                                          'Photo Type (Job Photos)'.'Issue / Failed Part'
+                                  )
+                              ) > 0,
+                              "✓  Issue / Failed Part",
+                              "○  Issue / Failed Part"
+                          )
+                        Width: =Parent.Width
+            - lblPhotoProgress:
+                Control: Label@2.5.1
+                Properties:
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  Size: =14
+                  Text: |-
+                    =With(
+                        {
+                            modelCount:
+                                CountRows(
+                                    Filter(
+                                        'Job Photos',
+                                        'Service Request'.'Service Request' =
+                                            varSelectedServiceRequest.'Service Request' &&
+                                        'Photo Type' =
+                                            'Photo Type (Job Photos)'.'Model / Serial'
+                                    )
+                                ),
+                            overviewCount:
+                                CountRows(
+                                    Filter(
+                                        'Job Photos',
+                                        'Service Request'.'Service Request' =
+                                            varSelectedServiceRequest.'Service Request' &&
+                                        'Photo Type' =
+                                            'Photo Type (Job Photos)'.'Unit Overview'
+                                    )
+                                ),
+                            issueCount:
+                                CountRows(
+                                    Filter(
+                                        'Job Photos',
+                                        'Service Request'.'Service Request' =
+                                            varSelectedServiceRequest.'Service Request' &&
+                                        'Photo Type' =
+                                            'Photo Type (Job Photos)'.'Issue / Failed Part'
+                                    )
+                                )
+                        },
+                        With(
+                            {
+                                completed:
+                                    If(modelCount > 0, 1, 0) +
+                                    If(overviewCount > 0, 1, 0) +
+                                    If(issueCount > 0, 1, 0)
+                            },
+                            If(
+                                completed = 3,
+                                "✓ Required photos complete",
+                                completed & " of 3 required photos"
+                            )
+                        )
+                    )
+                  Width: =Parent.Width
+            - conOtherPhotoHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutMinHeight: =52
+                  LayoutMinWidth: =16
+                Children:
+                  - lblOtherPhotos:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =15
+                        Text: ="JOB PHOTOS"
+                  - btnAddOtherPhoto:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =42
+                        OnSelect: |-
+                          =Set(
+                              varPhotoType,
+                              'Photo Type (Job Photos)'.Other
+                          );
+                          Navigate(CapturePhotoScreen, ScreenTransition.Fade)
+                        Text: ="+ Add Photo"
+                        Width: =150
+            - galOtherPhotos:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+                Properties:
+                  Items: |-
+                    =SortByColumns(
+                        Filter(
+                            'Job Photos',
+                            'Service Request'.'Service Request' =
+                                varSelectedServiceRequest.'Service Request'
+                        ),
+                        "createdon",
+                        SortOrder.Descending
+                    )
+                  LayoutMinHeight: =180
+                  LayoutMinWidth: =16
+                  TemplatePadding: =4
+                  TemplateSize: =96
+                Children:
+                  - lblPhotoType_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        Text: =Text(ThisItem.'Photo Type')
+                        Width: =Parent.TemplateWidth - 64
+                        X: =16
+                        Y: =8
+                  - lblPhotoCreated_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(90, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =20
+                        Size: =10
+                        Text: =Text(ThisItem.'Created On', "mmm d, yyyy • h:mm AM/PM")
+                        Width: =Parent.TemplateWidth - 64
+                        X: =16
+                        Y: =32
+                  - lblPhotoCaption_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        Height: =24
+                        Size: =11
+                        Text: =ThisItem.Caption
+                        Visible: =!IsBlank(ThisItem.Caption)
+                        Width: =Parent.TemplateWidth - 64
+                        X: =16
+                        Y: =54
+                  - icoPhotoOpen:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(90, 90, 90, 1)
+                        Height: =24
+                        Icon: =Icon.ChevronRight
+                        OnSelect: =Select(Parent)
+                        Width: =24
+                        X: =Parent.TemplateWidth - 40
+                        Y: =30
+                  - shpPhotoSeparator:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =RGBA(225, 225, 225, 1)
+                        Height: =1
+                        Width: =Parent.TemplateWidth - 32
+                        X: =16
+                        Y: =90

@@ -1,0 +1,412 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  TodayScreen:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - galTodayJobs:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Items: |-
+              =SortByColumns(
+                  Filter(
+                      Assignments,
+                      'Appointment Start' >= varRouteDate &&
+                      'Appointment Start' < DateAdd(varRouteDate, 1, TimeUnit.Days) &&
+                      Completed = false
+                  ),
+                  "arcom_appointmentstart",
+                  SortOrder.Ascending
+              )
+            TemplatePadding: =8
+            TemplateSize: =160
+            Visible: =false
+            X: =24
+            Y: =105
+          Children:
+            - lblTodayJobCustomer:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: |+
+                    =ThisItem.'Service Request'.'Customer Name'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 86
+                  X: =20
+                  Y: =42
+            - lblTodayJobAddress:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =ThisItem.'Service Request'.'Service Address'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =lblTodayJobCustomer.Width
+                  X: =lblTodayJobCustomer.X
+                  Y: =lblTodayJobCustomer.Y + lblTodayJobCustomer.Height
+            - lblJobAppliance:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =18
+                  Text: |-
+                    =ThisItem.'Service Request'.'Appliance Brand' &
+                    " • " &
+                    ThisItem.'Service Request'.'Appliance Type' &
+                    " • " &
+                    ThisItem.'Service Request'.'Model Number'
+                  Width: =lblTodayJobAddress.Width
+                  X: = lblTodayJobAddress.X
+                  Y: =lblTodayJobAddress.Y + lblTodayJobAddress.Height + 2
+            - lblJobComplaint:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =ThisItem.'Service Request'.Complaint
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =lblTodayJobCustomer.Width
+                  X: =lblTodayJobCustomer.X
+                  Y: =lblJobAppliance.Y + lblJobAppliance.Height + 4
+            - icoJobOpen:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: =Self.Tooltip
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(166, 166, 166, 1)
+                  Height: =50
+                  Icon: =Icon.ChevronRight
+                  OnSelect: |-
+                    =Set(varSelectedAssignment, ThisItem);
+                    Set(varSelectedServiceRequest, ThisItem.'Service Request');
+                    Navigate(JobDetailScreen, ScreenTransition.Fade)
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  Tooltip: ="View item details"
+                  Width: =50
+                  X: =Parent.TemplateWidth - Self.Width - 12
+                  Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            - shpJobAccent:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(0, 18, 107, 1)
+                  Height: =Parent.TemplateHeight
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+            - lblJobTime:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Appointment Start'),
+                        Blank(),
+                        Text(
+                            DateAdd(
+                                ThisItem.'Appointment Start',
+                                TimeZoneOffset(ThisItem.'Appointment Start'),
+                                TimeUnit.Minutes
+                            ),
+                            "h:mm AM/PM"
+                        ) &
+                        " – " &
+                        Text(
+                            DateAdd(
+                                ThisItem.'Appointment End',
+                                TimeZoneOffset(ThisItem.'Appointment End'),
+                                TimeUnit.Minutes
+                            ),
+                            "h:mm AM/PM"
+                        ) &
+                        "  •  " &
+                        ThisItem.'Appointment Window'
+                    )
+                  Width: =250
+                  X: =20
+                  Y: =12
+      - lblJobCount:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            Text: |+
+              =CountRows(galTodayJobs.AllItems) &
+              If(CountRows(galTodayJobs.AllItems) = 1, " stop", " stops")
+            X: =500
+            Y: =28
+      - lblTodayDate:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            Height: =35
+            Size: =14
+            Text: |+
+              =Text(varRouteDate, "dddd, mmmm d")
+            Width: =180
+            X: =32
+            Y: =66
+      - lblTodayTitle:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Size: =20
+            Text: |-
+              =If(
+                  varRouteDate = Today(),
+                  "Today",
+                  varRouteDate = DateAdd(Today(), 1, TimeUnit.Days),
+                  "Tomorrow",
+                  varRouteDate = DateAdd(Today(), -1, TimeUnit.Days),
+                  "Yesterday",
+                  Text(varRouteDate, "dddd")
+              )
+            X: =32
+            Y: =24
+      - icnDateBack:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(0, 18, 107, 1)
+            Icon: =Icon.ArrowLeft
+            OnSelect: =Set(varRouteDate, DateAdd(varRouteDate, -1, TimeUnit.Days))
+            Width: =24
+            X: =lblTodayDate.X - Self.Width - 6
+            Y: =lblTodayDate.Y + (lblTodayDate.Height - Self.Height) / 2
+      - icnDateNext:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =RGBA(0, 18, 107, 1)
+            Height: =24
+            Icon: =Icon.ArrowRight
+            OnSelect: =Set(varRouteDate, DateAdd(varRouteDate, 1, TimeUnit.Days))
+            Width: =24
+            X: =lblTodayDate.X + lblTodayDate.Width + 6
+            Y: =lblTodayDate.Y + (lblTodayDate.Height - Self.Height) / 2
+      - galTodayJobsFlex:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Flexible_SocialFeed_ver5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Height: =galTodayJobs.Height
+            Items: |-
+              =Filter(
+                  Assignments,
+                  'Appointment Start' >= varRouteDate &&
+                  'Appointment Start' < DateAdd(varRouteDate, 1, TimeUnit.Days) &&
+                  'Technician BlueFolder ID' = varCurrentTechnician.'BlueFolder User ID'
+              )
+            TemplateFill: =RGBA(80, 80, 80, 0.5)
+            TemplateSize: =lblJobComplaint_1.Y + lblJobComplaint_1.Height + 8
+            Width: =galTodayJobs.Width
+            X: = galTodayJobs.X
+            Y: = galTodayJobs.Y
+          Children:
+            - lblTodayJobCustomer_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =20
+                  Text: |-
+                    =LookUp(
+                        'Service Requests',
+                        'Service Request Number' = ThisItem.'Service Request'.'Service Request Number',
+                        'Customer Name'
+                    )
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 86
+                  X: =lblJobTime_1.X
+                  Y: =lblJobTime_1.Y + lblJobTime_1.Height + 2
+            - lblTodayJobAddress_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: |-
+                    =LookUp(
+                        'Service Requests',
+                        'Service Request Number' = ThisItem.'Service Request'.'Service Request Number',
+                        'Service Address'
+                    )
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =lblTodayJobCustomer_1.Width
+                  X: =lblTodayJobCustomer_1.X
+                  Y: =lblTodayJobCustomer_1.Y + lblTodayJobCustomer_1.Height + 2
+            - lblJobAppliance_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =18
+                  Text: |-
+                    =With(
+                        {
+                            sr: LookUp(
+                                'Service Requests',
+                                'Service Request Number' = ThisItem.'Service Request'.'Service Request Number'
+                            )
+                        },
+                        sr.'Appliance Brand' &
+                        " • " &
+                        sr.'Appliance Type' &
+                        " • " &
+                        sr.'Model Number'
+                    )
+                  Width: =lblTodayJobAddress_1.Width
+                  X: =lblTodayJobAddress_1.X
+                  Y: '=lblTodayJobAddress_1.Y + lblTodayJobAddress_1.Height + 2    '
+            - lblJobComplaint_1:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: |-
+                    =LookUp(
+                        'Service Requests',
+                        'Service Request Number' = ThisItem.'Service Request'.'Service Request Number',
+                        Complaint
+                    )
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =lblTodayJobCustomer_1.Width
+                  X: =lblTodayJobCustomer_1.X
+                  Y: =lblJobAppliance_1.Y + lblJobAppliance_1.Height + 4
+            - icoJobOpen_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: =Self.Tooltip
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(166, 166, 166, 1)
+                  Height: =50
+                  Icon: =Icon.ChevronRight
+                  OnSelect: |-
+                    =Set(varSelectedAssignment, ThisItem);
+                    Set(varSelectedServiceRequest, ThisItem.'Service Request');
+                    Navigate(JobDetailScreen, ScreenTransition.Fade)
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  Tooltip: ="View item details"
+                  Width: =50
+                  X: =Parent.TemplateWidth - Self.Width - 12
+                  Y: |-
+                    =(
+                        lblJobComplaint_1.Y +
+                        lblJobComplaint_1.Height +
+                        8 -
+                        Self.Height
+                    ) / 2
+            - shpJobAccent_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(0, 18, 107, 1)
+                  Height: =lblJobComplaint_1.Y + lblJobComplaint_1.Height + 8
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+                  X: =20
+            - lblJobTime_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Appointment Start'),
+                        Blank(),
+                        Text(
+                            DateAdd(
+                                ThisItem.'Appointment Start',
+                                TimeZoneOffset(ThisItem.'Appointment Start'),
+                                TimeUnit.Minutes
+                            ),
+                            "h:mm AM/PM"
+                        ) &
+                        " – " &
+                        Text(
+                            DateAdd(
+                                ThisItem.'Appointment End',
+                                TimeZoneOffset(ThisItem.'Appointment End'),
+                                TimeUnit.Minutes
+                            ),
+                            "h:mm AM/PM"
+                        ) &
+                        "  •  " &
+                        ThisItem.'Appointment Window'
+                    )
+                  Width: =250
+                  X: =24
+                  Y: =8

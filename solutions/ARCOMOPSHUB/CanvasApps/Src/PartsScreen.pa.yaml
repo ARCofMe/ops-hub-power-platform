@@ -1,0 +1,863 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  PartsScreen:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - conPartsHeader:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =150
+            LayoutDirection: =LayoutDirection.Vertical
+            PaddingBottom: =16
+            PaddingLeft: =24
+            PaddingRight: =24
+            PaddingTop: =16
+            Visible: =false
+            Width: =Parent.Width
+          Children:
+            - conPartsTopBar:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =0
+                  Height: =44
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                Children:
+                  - btnPartsBack:
+                      Control: Button@0.0.45
+                      Properties:
+                        Appearance: ='ButtonCanvas.Appearance'.Transparent
+                        OnSelect: =Back()
+                        Text: ="‹ Job Detail"
+                        Width: =130
+                  - lblPartsTitle:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        FillPortions: =1
+                        Size: =18
+                        Text: ="PARTS"
+                        Weight: ='TextCanvas.Weight'.Semibold
+            - lblPartsCustomer:
+                Control: Text@0.0.51
+                Properties:
+                  Size: =22
+                  Text: =varSelectedServiceRequest.'Customer Name'
+                  Weight: ='TextCanvas.Weight'.Semibold
+            - lblPartsServiceRequest:
+                Control: Text@0.0.51
+                Properties:
+                  Text: =varSelectedServiceRequest.'Service Request Number'
+      - galPartRequests:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Height: =220
+            Items: |-
+              =Filter(
+                  'Part Requests',
+                  'Service Request'.'Service Request' =
+                      varSelectedServiceRequest.'Service Request'
+              )
+            Visible: =false
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =530
+          Children:
+            - Title4:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(50, 49, 48, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =ThisItem.'Part Number'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 86
+                  X: =16
+                  Y: =(Parent.TemplateHeight - (Self.Size*1.8 + Subtitle4.Size*1.8 + 2 + Body3.Size*1.8)) / 2
+            - Subtitle4:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: =ThisItem.'Description'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Title4.Width
+                  X: =Title4.X
+                  Y: =Title4.Y + Title4.Height
+            - Body3:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =Self.Size * 1.8
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: =ThisItem.'Request Status'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Title4.Width
+                  X: =Title4.X
+                  Y: =Subtitle4.Y + Subtitle4.Height
+            - NextArrow4:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: =Self.Tooltip
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(166, 166, 166, 1)
+                  Height: =50
+                  Icon: =Icon.ChevronRight
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =16
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =16
+                  Tooltip: ="View item details"
+                  Width: =50
+                  X: =Parent.TemplateWidth - Self.Width - 12
+                  Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            - Separator3:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =8
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+            - Rectangle4:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(0, 18, 107, 1)
+                  Height: =Parent.TemplateHeight - Separator3.Height
+                  OnSelect: =Select(Parent)
+                  Visible: =ThisItem.IsSelected
+                  Width: =4
+      - lblPartsOnJob:
+          Control: Text@0.0.51
+          Properties:
+            FontColor: =RGBA(40, 40, 40, 1)
+            Size: =16
+            Text: ="PARTS ON JOB"
+            Visible: =false
+            Weight: ='TextCanvas.Weight'.Semibold
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =170
+      - galServiceMaterials:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =260
+            Items: |+
+              =Filter(
+                  'Service Materials',
+                  'Service Request'.'Service Request' =
+                      varSelectedServiceRequest.'Service Request'
+              )
+            TemplatePadding: =8
+            TemplateSize: =150
+            Visible: =false
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =210
+          Children:
+            - lblMaterialPartNumber:
+                Control: Label@2.5.1
+                Properties:
+                  FontWeight: =FontWeight.Semibold
+                  Height: =28
+                  Size: =14
+                  Text: =ThisItem.'Material Name'
+                  Width: =300
+                  X: =12
+                  Y: =10
+            - lblMaterialDescription:
+                Control: Label@2.5.1
+                Properties:
+                  Height: =26
+                  Size: =12
+                  Text: =ThisItem.'BlueFolder Item ID'
+                  Width: =500
+                  X: =12
+                  Y: =38
+            - lblMaterialQuantity:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Height: =28
+                  Size: =12
+                  Text: =ThisItem.'Created On'
+                  Width: =100
+                  X: =Parent.TemplateWidth - 120
+                  Y: =10
+            - btnMaterialNotUsed:
+                Control: Button@0.0.45
+                Properties:
+                  Appearance: |-
+                    =If(
+                        Text(
+                            First(
+                                SortByColumns(
+                                    Filter(
+                                        'Part Dispositions',
+                                        'Service Material'.'Service Material' =
+                                            ThisItem.'Service Material'
+                                    ),
+                                    "arcom_dispositiondate",
+                                    SortOrder.Descending
+                                )
+                            ).Disposition
+                        ) = "Not Used",
+                        'ButtonCanvas.Appearance'.Primary,
+                        'ButtonCanvas.Appearance'.Secondary
+                    )
+                  Height: =40
+                  OnSelect: |+
+                    =
+                    With(
+                        {
+                            existingDisposition: LookUp(
+                                'Part Dispositions',
+                                'Service Material'.'Service Material' =
+                                    ThisItem.'Service Material'
+                            )
+                        },
+                        IfError(
+                            Patch(
+                                'Part Dispositions',
+                                If(
+                                    IsBlank(existingDisposition),
+                                    Defaults('Part Dispositions'),
+                                    existingDisposition
+                                ),
+                                {
+                                    'Disposition Name':
+                                        ThisItem.'Part Number' & " - Not Used",
+                                    'Service Material': ThisItem,
+                                    'Service Request':
+                                        varSelectedAssignment.'Service Request',
+                                    Assignment: varSelectedAssignment,
+                                    Technician: varCurrentTechnician,
+                                    Disposition:
+                                        'Disposition (Part Dispositions)'.'Not Used',
+                                    'Disposition Date': Now(),
+                                    'Replacement Required': false
+                                }
+                            ),
+                            Notify(
+                                "Could not save part disposition",
+                                NotificationType.Error
+                            ),
+                            With(
+                                {
+                                    pendingRequests: Filter(
+                                        'Part Requests',
+                                        'Source Material'.'Service Material' =
+                                            ThisItem.'Service Material' &&
+                                        'Request Reason' =
+                                            'Request Reason (Part Requests)'.'DOA Replacement' &&
+                                        'Request Status' =
+                                            'Request Status (Part Requests)'.Requested
+                                    )
+                                },
+                                If(
+                                    CountRows(pendingRequests) > 0,
+                                    IfError(
+                                        ForAll(
+                                            pendingRequests As pending,
+                                            Patch(
+                                                'Part Requests',
+                                                pending,
+                                                {
+                                                    'Request Status':
+                                                        'Request Status (Part Requests)'.Cancelled
+                                                }
+                                            )
+                                        ),
+                                        Notify(
+                                            "Part saved, but replacement cancellation failed",
+                                            NotificationType.Warning
+                                        ),
+                                        Notify(
+                                            "Part marked Not Used; pending replacement cancelled",
+                                            NotificationType.Success
+                                        )
+                                    ),
+                                    Notify(
+                                        "Part marked as Not Used",
+                                        NotificationType.Success
+                                    )
+                                )
+                            );
+                            Refresh('Part Dispositions');
+                            Refresh('Part Requests')
+                        )
+                    )
+                  Text: ="NOT USED"
+                  Width: =120
+                  X: =12
+                  Y: =82
+            - btnMaterialUsed:
+                Control: Button@0.0.45
+                Properties:
+                  Appearance: |-
+                    =If(
+                        Text(
+                            First(
+                                SortByColumns(
+                                    Filter(
+                                        'Part Dispositions',
+                                        'Service Material'.'Service Material' =
+                                            ThisItem.'Service Material'
+                                    ),
+                                    "arcom_dispositiondate",
+                                    SortOrder.Descending
+                                )
+                            ).Disposition
+                        ) = "Used",
+                        'ButtonCanvas.Appearance'.Primary,
+                        'ButtonCanvas.Appearance'.Secondary
+                    )
+                  Height: =40
+                  OnSelect: |+
+                    =
+                    With(
+                        {
+                            existingDisposition: LookUp(
+                                'Part Dispositions',
+                                'Service Material'.'Service Material' =
+                                    ThisItem.'Service Material'
+                            )
+                        },
+                        IfError(
+                            Patch(
+                                'Part Dispositions',
+                                If(
+                                    IsBlank(existingDisposition),
+                                    Defaults('Part Dispositions'),
+                                    existingDisposition
+                                ),
+                                {
+                                    'Disposition Name': ThisItem.'Part Number' & " - Used",
+                                    'Service Material': ThisItem,
+                                    'Service Request': varSelectedAssignment.'Service Request',
+                                    Assignment: varSelectedAssignment,
+                                    Technician: varCurrentTechnician,
+                                    Disposition: 'Disposition (Part Dispositions)'.Used,
+                                    'Disposition Date': Now(),
+                                    'Replacement Required': false
+                                }
+                            ),
+                            Notify(
+                                "Could not save part disposition",
+                                NotificationType.Error
+                            ),
+                            With(
+                                {
+                                    pendingRequests: Filter(
+                                        'Part Requests',
+                                        'Source Material'.'Service Material' =
+                                            ThisItem.'Service Material' &&
+                                        'Request Reason' =
+                                            'Request Reason (Part Requests)'.'DOA Replacement' &&
+                                        'Request Status' =
+                                            'Request Status (Part Requests)'.Requested
+                                    )
+                                },
+                                If(
+                                    CountRows(pendingRequests) > 0,
+                                    IfError(
+                                        ForAll(
+                                            pendingRequests As pending,
+                                            Patch(
+                                                'Part Requests',
+                                                pending,
+                                                {
+                                                    'Request Status':
+                                                        'Request Status (Part Requests)'.Cancelled
+                                                }
+                                            )
+                                        ),
+                                        Notify(
+                                            "Part saved, but replacement cancellation failed",
+                                            NotificationType.Warning
+                                        ),
+                                        Notify(
+                                            "Part marked Used; pending replacement cancelled",
+                                            NotificationType.Success
+                                        )
+                                    ),
+                                    Notify(
+                                        "Part marked as Used",
+                                        NotificationType.Success
+                                    )
+                                )
+                            );
+                            Refresh('Part Dispositions');
+                            Refresh('Part Requests')
+                        )
+                    )
+                  Text: ="USED"
+                  Width: =100
+                  X: =144
+                  Y: =82
+            - btnMaterialDOA:
+                Control: Button@0.0.45
+                Properties:
+                  Appearance: |-
+                    =If(
+                        Text(
+                            First(
+                                SortByColumns(
+                                    Filter(
+                                        'Part Dispositions',
+                                        'Service Material'.'Service Material' =
+                                            ThisItem.'Service Material'
+                                    ),
+                                    "arcom_dispositiondate",
+                                    SortOrder.Descending
+                                )
+                            ).Disposition
+                        ) = "DOA",
+                        'ButtonCanvas.Appearance'.Primary,
+                        'ButtonCanvas.Appearance'.Secondary
+                    )
+                  Height: =40
+                  OnSelect: |-
+                    =Set(varDOAMaterial, ThisItem);
+                    Navigate(DOAScreen, ScreenTransition.Fade)
+                  Text: ="DOA"
+                  Width: =100
+                  X: =256
+                  Y: =82
+      - lblPartRequests:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            Text: ="PART REQUESTS"
+            Visible: =false
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =490
+      - conPartsWorkspaceV2:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =Parent.Height - 32
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            PaddingBottom: =16
+            PaddingLeft: =20
+            PaddingRight: =20
+            PaddingTop: =16
+            Width: =Parent.Width - 48
+            X: =24
+            Y: =16
+          Children:
+            - conPartsHeaderV2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =0
+                  Height: =105
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  LayoutMinHeight: =105
+                  LayoutMinWidth: =16
+                Children:
+                  - conPartsTopBarV2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =16
+                      Children:
+                        - btnPartsBackV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              Height: =36
+                              OnSelect: =Back()
+                              Text: ="← Job Detail"
+                              Width: =130
+                        - conPartsHeaderSpacerV2:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Height: =36
+                              LayoutMinHeight: =36
+                              LayoutMinWidth: =16
+                        - lblPartsTitleV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =36
+                              Size: =18
+                              Text: ="PARTS"
+                              Width: =120
+                  - lblPartsCustomerV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        Size: =18
+                        Text: =varSelectedAssignment.'Service Request'.'Customer Name'
+                        Width: =Parent.Width
+                  - lblPartsSRV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Font: =Font.'Open Sans'
+                        Height: =24
+                        Size: =11
+                        Text: ="SR " & varSelectedAssignment.'Service Request'.'Service Request Number'
+                        Width: =Parent.Width
+            - conPartsOnJobV2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =220
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =8
+                Children:
+                  - conPartsOnJobHeaderV2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =16
+                      Children:
+                        - lblPartsOnJobV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =32
+                              Size: =14
+                              Text: ="PARTS ON JOB"
+                        - lblPartsOnJobCountV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Font: =Font.'Open Sans'
+                              Height: =32
+                              Size: =11
+                              Text: |-
+                                =CountRows(
+                                    Filter(
+                                        'Service Materials',
+                                        'Service Request'.'Service Request' =
+                                            varSelectedAssignment.'Service Request'.'Service Request'
+                                    )
+                                ) & " part(s)"
+                              Width: =100
+                  - galServiceMaterialsV2:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Filter(
+                              'Service Materials',
+                              'Service Request'.'Service Request' =
+                                  varSelectedAssignment.'Service Request'.'Service Request'
+                          )
+                        LayoutMinHeight: =150
+                        LayoutMinWidth: =16
+                        TemplatePadding: =6
+                        TemplateSize: =92
+                      Children:
+                        - lblMaterialNameV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              Text: =ThisItem.'Material Name'
+                              Width: =Parent.TemplateWidth - 170
+                              X: =8
+                              Y: =6
+                        - lblMaterialIDV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              Height: =22
+                              Size: =10
+                              Text: =ThisItem.Description
+                              Width: =Parent.TemplateWidth - 170
+                              X: =8
+                              Y: =32
+                        - btnMaterialUsedV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Fill: |+
+                                =
+                                If(
+                                    LookUp(
+                                        'Part Dispositions',
+                                        'Service Material'.'Service Material' = ThisItem.'Service Material',
+                                        Disposition
+                                    ) = 'Disposition (Part Dispositions)'.Used,
+                                    ColorValue("#237A4B"),
+                                    ColorValue("#496D8E")
+                                )
+                              Height: =32
+                              OnSelect: |
+                                =
+                                With(
+                                    {
+                                        existingDisposition: LookUp(
+                                    'Part Dispositions',
+                                    'Service Material'.'Service Material' = ThisItem.'Service Material'
+                                )
+                                    },
+                                    Patch(
+                                        'Part Dispositions',
+                                        If(
+                                            IsBlank(existingDisposition),
+                                            Defaults('Part Dispositions'),
+                                            existingDisposition
+                                        ),
+                                        {
+                                            'Disposition Name': ThisItem.'Part Number' & " - Used",
+                                            'Service Material': ThisItem,
+                                            'Service Request': varSelectedAssignment.'Service Request',
+                                            Assignment: varSelectedAssignment,
+                                            Technician: varCurrentTechnician,
+                                            Disposition: 'Disposition (Part Dispositions)'.Used,
+                                            'Disposition Date': Now(),
+                                            'Replacement Required': false
+                                        }
+                                    )
+                                );
+                                Refresh('Part Dispositions');
+                                Notify("Part marked as used", NotificationType.Success)
+                              Text: ="USED"
+                              Width: =80
+                              X: =Parent.TemplateWidth - 254
+                              Y: =54
+                        - btnMaterialNotUsedV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Fill: |+
+                                =
+                                If(
+                                    LookUp(
+                                        'Part Dispositions',
+                                        'Service Material'.'Service Material' = ThisItem.'Service Material',
+                                        Disposition
+                                    ) = 'Disposition (Part Dispositions)'.'Not Used',
+                                    ColorValue("#D18B27"),
+                                    ColorValue("#496D8E")
+                                )
+                              Height: =32
+                              OnSelect: |
+                                =
+                                With(
+                                    {
+                                        existingDisposition: LookUp(
+                                            'Part Dispositions',
+                                            'Service Material'.'Service Material' = ThisItem.'Service Material'
+                                        )
+                                    },
+                                    Patch(
+                                        'Part Dispositions',
+                                        If(
+                                            IsBlank(existingDisposition),
+                                            Defaults('Part Dispositions'),
+                                            existingDisposition
+                                        ),
+                                        {
+                                            'Disposition Name': ThisItem.'Part Number' & " - Not Used",
+                                            'Service Material': ThisItem,
+                                            'Service Request': varSelectedAssignment.'Service Request',
+                                            Assignment: varSelectedAssignment,
+                                            Technician: varCurrentTechnician,
+                                            Disposition: 'Disposition (Part Dispositions)'.'Not Used',
+                                            'Disposition Date': Now(),
+                                            'Replacement Required': false
+                                        }
+                                    )
+                                );
+                                Refresh('Part Dispositions');
+                                Notify("Part marked as not used", NotificationType.Success)
+                              Text: ="NOT USED"
+                              Width: =90
+                              X: =Parent.TemplateWidth - 168
+                              Y: =54
+                        - btnMaterialDOAV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Fill: |+
+                                =
+                                With(
+                                    {
+                                        savedDisposition: LookUp(
+                                            'Part Dispositions',
+                                            'Service Material'.'Service Material' =
+                                                ThisItem.'Service Material'
+                                        )
+                                    },
+                                    If(
+                                        !IsBlank(savedDisposition) &&
+                                        Text(savedDisposition.Disposition) = "DOA / Damaged" &&
+                                        Text(savedDisposition.Reason) = "DOA",
+                                        ColorValue("#C0392B"),
+                                        ColorValue("#496D8E")
+                                    )
+                                )
+                              Height: =32
+                              OnSelect: |-
+                                =Set(varDOAMaterial, ThisItem);
+                                Navigate(DOAScreen, ScreenTransition.Fade)
+                              Text: ="DOA"
+                              Width: =64
+                              X: =Parent.TemplateWidth - 72
+                              Y: =54
+                        - sepMaterialV2:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(90, 90, 90, 1)
+                              Height: =1
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - 1
+            - conPartRequestsV2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutMinHeight: =180
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =8
+                Children:
+                  - conPartRequestsHeaderV2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =16
+                      Children:
+                        - lblPartRequestsV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              FillPortions: =1
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =32
+                              Size: =14
+                              Text: ="PART REQUESTS"
+                        - btnRequestPartV2:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Height: =34
+                              Text: ="+ Request Part"
+                              Width: =140
+                  - galPartRequestsV2:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Filter(
+                              'Part Requests',
+                              'Service Request'.'Service Request' =
+                                  varSelectedAssignment.'Service Request'.'Service Request'
+                          )
+                        LayoutMinHeight: =120
+                        LayoutMinWidth: =16
+                        TemplatePadding: =6
+                        TemplateSize: =76
+                      Children:
+                        - lblPartRequestNumberV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =24
+                              Text: =ThisItem.'Part Number'
+                              Width: =Parent.TemplateWidth - 40
+                              X: =8
+                              Y: =6
+                        - lblPartRequestDescriptionV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              Height: =22
+                              Size: =11
+                              Text: =ThisItem.Description
+                              Width: =Parent.TemplateWidth - 40
+                              X: =8
+                              Y: =30
+                        - lblPartRequestStatusV2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Font: =Font.'Open Sans'
+                              Height: =20
+                              Size: =10
+                              Text: =ThisItem.'Request Status'
+                              Width: =Parent.TemplateWidth - 40
+                              X: =8
+                              Y: =52
+                        - sepPartRequestV2:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(90, 90, 90, 1)
+                              Height: =1
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - 1
