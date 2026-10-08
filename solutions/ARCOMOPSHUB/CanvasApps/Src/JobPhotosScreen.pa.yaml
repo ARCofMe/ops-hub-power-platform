@@ -1,9 +1,9 @@
 # ************************************************************************************************
 # Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
 # Use the maker portal to create and edit your Power Apps.
-# 
+#
 # The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
-# 
+#
 # For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
 # ************************************************************************************************
 Screens:
@@ -136,8 +136,8 @@ Screens:
                                           'Photo Type (Job Photos)'.'Model / Serial'
                                   )
                               ) > 0,
-                              "✓  Model / Serial",
-                              "○  Model / Serial"
+                              "âœ“  Model / Serial",
+                              "â—‹  Model / Serial"
                           )
                         Width: =Parent.Width
                   - btnUnitOverview:
@@ -164,8 +164,8 @@ Screens:
                                           'Photo Type (Job Photos)'.'Unit Overview'
                                   )
                               ) > 0,
-                              "✓  Unit Overview",
-                              "○  Unit Overview"
+                              "âœ“  Unit Overview",
+                              "â—‹  Unit Overview"
                           )
                         Width: =Parent.Width
                   - btnIssuePhoto:
@@ -192,8 +192,8 @@ Screens:
                                           'Photo Type (Job Photos)'.'Issue / Failed Part'
                                   )
                               ) > 0,
-                              "✓  Issue / Failed Part",
-                              "○  Issue / Failed Part"
+                              "âœ“  Issue / Failed Part",
+                              "â—‹  Issue / Failed Part"
                           )
                         Width: =Parent.Width
             - lblPhotoProgress:
@@ -246,7 +246,7 @@ Screens:
                             },
                             If(
                                 completed = 3,
-                                "✓ Required photos complete",
+                                "âœ“ Required photos complete",
                                 completed & " of 3 required photos"
                             )
                         )
@@ -319,7 +319,7 @@ Screens:
                         Font: =Font.'Open Sans'
                         Height: =20
                         Size: =10
-                        Text: =Text(ThisItem.'Created On', "mmm d, yyyy • h:mm AM/PM")
+                        Text: =Text(ThisItem.'Created On', "mmm d, yyyy â€¢ h:mm AM/PM")
                         Width: =Parent.TemplateWidth - 64
                         X: =16
                         Y: =32

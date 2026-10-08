@@ -1,9 +1,9 @@
 # ************************************************************************************************
 # Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
 # Use the maker portal to create and edit your Power Apps.
-# 
+#
 # The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
-# 
+#
 # For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
 # ************************************************************************************************
 Screens:
@@ -79,9 +79,9 @@ Screens:
                   Height: =18
                   Text: |-
                     =ThisItem.'Service Request'.'Appliance Brand' &
-                    " • " &
+                    " â€¢ " &
                     ThisItem.'Service Request'.'Appliance Type' &
-                    " • " &
+                    " â€¢ " &
                     ThisItem.'Service Request'.'Model Number'
                   Width: =lblTodayJobAddress.Width
                   X: = lblTodayJobAddress.X
@@ -150,7 +150,7 @@ Screens:
                             ),
                             "h:mm AM/PM"
                         ) &
-                        " – " &
+                        " â€“ " &
                         Text(
                             DateAdd(
                                 ThisItem.'Appointment End',
@@ -159,7 +159,7 @@ Screens:
                             ),
                             "h:mm AM/PM"
                         ) &
-                        "  •  " &
+                        "  â€¢  " &
                         ThisItem.'Appointment Window'
                     )
                   Width: =250
@@ -310,9 +310,9 @@ Screens:
                             )
                         },
                         sr.'Appliance Brand' &
-                        " • " &
+                        " â€¢ " &
                         sr.'Appliance Type' &
-                        " • " &
+                        " â€¢ " &
                         sr.'Model Number'
                     )
                   Width: =lblTodayJobAddress_1.Width
@@ -395,7 +395,7 @@ Screens:
                             ),
                             "h:mm AM/PM"
                         ) &
-                        " – " &
+                        " â€“ " &
                         Text(
                             DateAdd(
                                 ThisItem.'Appointment End',
@@ -404,7 +404,7 @@ Screens:
                             ),
                             "h:mm AM/PM"
                         ) &
-                        "  •  " &
+                        "  â€¢  " &
                         ThisItem.'Appointment Window'
                     )
                   Width: =250

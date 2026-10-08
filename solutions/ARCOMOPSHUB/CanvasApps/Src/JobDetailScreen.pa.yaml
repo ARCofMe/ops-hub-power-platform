@@ -1,9 +1,9 @@
 # ************************************************************************************************
 # Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
 # Use the maker portal to create and edit your Power Apps.
-# 
+#
 # The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
-# 
+#
 # For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
 # ************************************************************************************************
 Screens:
@@ -47,7 +47,7 @@ Screens:
                   Size: =14
                   Text: |-
                     =Text(ThisItem.'Note Type') &
-                    "  •  " &
+                    "  â€¢  " &
                     ThisItem.Technician.'Technician Name'
                   VerticalAlign: =VerticalAlign.Top
                   Width: =Parent.TemplateWidth - 86
@@ -146,9 +146,9 @@ Screens:
             Size: =16
             Text: |-
               =Text(varSelectedAssignment.'Appointment Start', "h:mm AM/PM") &
-              " – " &
+              " â€“ " &
               Text(varSelectedAssignment.'Appointment End', "h:mm AM/PM") &
-              "  •  " &
+              "  â€¢  " &
               varSelectedAssignment.'Appointment Window'
             Visible: =false
             Width: =300
@@ -455,7 +455,7 @@ Screens:
                                   varSelectedAssignment.'Appointment Start',
                                   "h:mm AM/PM"
                               ) &
-                              " – " &
+                              " â€“ " &
                               Text(
                                   varSelectedAssignment.'Appointment End',
                                   "h:mm AM/PM"
@@ -550,9 +550,9 @@ Screens:
                   LayoutMinWidth: =100
                   Text: |-
                     =varSelectedAssignment.'Service Request'.'Appliance Brand' &
-                    " • " &
+                    " â€¢ " &
                     varSelectedAssignment.'Service Request'.'Appliance Type' &
-                    " • " &
+                    " â€¢ " &
                     varSelectedAssignment.'Service Request'.'Model Number'
                   Visible: =false
             - lblJobApplianceType:
@@ -564,7 +564,7 @@ Screens:
                   LayoutMinWidth: =100
                   Text: |-
                     =varSelectedAssignment.'Service Request'.'Appliance Brand' &
-                    " • " &
+                    " â€¢ " &
                     varSelectedAssignment.'Service Request'.'Appliance Type'
                   Width: =Parent.Width
                   Wrap: =false
@@ -588,7 +588,7 @@ Screens:
                   Text: |-
                     =If(
                         IsBlank(varSelectedAssignment.'Service Request'.'Serial Number'),
-                        "S/N: —",
+                        "S/N: â€”",
                         "S/N: " &
                         varSelectedAssignment.'Service Request'.'Serial Number'
                     )
@@ -680,7 +680,7 @@ Screens:
                                         ),
                                         "h:mm AM/PM"
                                     ) &
-                                    " – " &
+                                    " â€“ " &
                                     Text(
                                         DateAdd(
                                             varSelectedAssignment.'Appointment End',
@@ -776,7 +776,7 @@ Screens:
                         LayoutMinWidth: =100
                         Text: |-
                           =varSelectedAssignment.'Service Request'.'Appliance Brand' &
-                          " • " &
+                          " â€¢ " &
                           varSelectedAssignment.'Service Request'.'Appliance Type'
                         Width: =Parent.Width
                         Wrap: =false
@@ -791,12 +791,12 @@ Screens:
                           ="Model: " &
                           Coalesce(
                               varSelectedAssignment.'Service Request'.'Model Number',
-                              "—"
+                              "â€”"
                           ) &
-                          "    •    S/N: " &
+                          "    â€¢    S/N: " &
                           Coalesce(
                               varSelectedAssignment.'Service Request'.'Serial Number',
-                              "—"
+                              "â€”"
                           )
                         Width: =Parent.Width
                         Wrap: =false
@@ -821,7 +821,7 @@ Screens:
                         Text: |-
                           =If(
                               IsBlank(varSelectedAssignment.'Service Request'.'Serial Number'),
-                              "S/N: —",
+                              "S/N: â€”",
                               "S/N: " &
                               varSelectedAssignment.'Service Request'.'Serial Number'
                           )
@@ -939,7 +939,7 @@ Screens:
                               Size: =12
                               Text: |-
                                 =Text(ThisItem.'Note Type') &
-                                "  •  " &
+                                "  â€¢  " &
                                 ThisItem.Technician.'Technician Name'
                               VerticalAlign: =VerticalAlign.Top
                               Width: =Parent.TemplateWidth - 40
@@ -976,7 +976,7 @@ Screens:
                                     { noteText: ThisItem.'Note Text' },
                                     If(
                                         Len(noteText) > 140,
-                                        Left(noteText, 140) & "…",
+                                        Left(noteText, 140) & "â€¦",
                                         noteText
                                     )
                                 )
