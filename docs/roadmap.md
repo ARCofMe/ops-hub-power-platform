@@ -151,6 +151,39 @@ Today -> Job -> Start Visit -> Diagnose/Repair -> Parts -> Photos -> Write-Up ->
 
 Normal field documentation should not require duplicate entry into BlueFolder.
 
+## FieldDesk exceptions — Confirmed / planned
+
+FieldDesk must support real appointments where service cannot proceed normally. Exceptions should capture a structured reason, technician notes/evidence where appropriate, office handoff, and the required next action rather than forcing the technician to misuse Completed or Need Parts.
+
+### No Answer / Customer Not Home
+
+Current operational workflow:
+1. Technician arrives and cannot reach the customer.
+2. Technician notifies the office.
+3. Office attempts to contact the customer, typically by phone and/or email, and tells them the technician is on site.
+4. Technician remains on site for approximately 15 minutes after notification/contact attempts.
+5. If the customer still cannot be reached, the technician leaves.
+6. Appointment requires customer/office rescheduling.
+
+FieldDesk should eventually make this a defined exception flow and preserve arrival/contact/wait/leave timestamps where useful without requiring the technician to manually reconstruct the sequence in notes.
+
+### Unit Not in Serviceable Position / Access Blocked
+
+Service may be impossible even when the customer is present. Examples include:
+- stacked washer/dryer where the dryer must be removed and no assistance is available
+- refrigerator enclosed by cabinetry or installation conditions that prevent removal/access
+- other installation/access conditions that prevent safe or practical service
+
+Requirements:
+- distinct exception reason such as **Unit Not Serviceable/Accessible**
+- technician can document the specific access/installation problem
+- photos may be attached when useful
+- capture the required corrective action before the return visit when known
+- route to office/reschedule workflow
+- support cases where a second technician/helper may be required on the return visit
+
+This is different from No Answer: the customer may be present, but the appliance/site condition prevents service.
+
 ## FieldDesk Alpha 2 / near-term
 
 ### Today's Parts — Confirmed / planned
