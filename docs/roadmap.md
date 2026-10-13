@@ -192,7 +192,29 @@ Initial outcome/reason set:
 - **No Answer / Customer Not Home** — tech arrived, office/customer contact attempted, 15-minute wait policy observed, then leave and reschedule.
 - **Unit Not Serviceable / Accessible** — appliance/site conditions prevent safe or practical service.
 - **Second Technician / Helper Required** — service cannot proceed until appropriately staffed; may be selected as a required corrective action for a non-serviceable/access exception.
+- **Warranty -> COD Conversion** — job was dispatched as warranty, but the on-site finding is not payable/covered under the manufacturer program and responsibility shifts to the customer. Preserve the original warranty context and record the conversion rather than silently replacing it.
 - **Other Field Exception** — temporary escape hatch requiring technician notes; review usage before promoting recurring reasons to first-class choices.
+
+### Warranty -> COD conversion — Confirmed exception pattern
+
+A job may arrive as a manufacturer-warranty call but become customer-pay based on the field finding or manufacturer reimbursement rules. Whirlpool No Defect Found is a known operational example: the workflow must support collecting a customer service fee when the warranty claim will not pay the service visit. Exact manufacturer rules remain configurable/subject to verification rather than being hard-coded globally.
+
+Capture:
+- original warranty/manufacturer status
+- conversion reason/disposition (for example No Defect Found or non-covered/environmental condition)
+- manufacturer/case/reference number when applicable
+- technician notes/evidence
+- customer informed/approval state
+- service fee due/collected state and payment reference where available
+- conversion timestamp and technician
+
+Behavior:
+1. Do not erase the original warranty dispatch context.
+2. Record a discrete Warranty -> COD conversion event/reason.
+3. Require the applicable customer-pay/service-fee workflow before treating the visit as financially complete.
+4. Preserve the field outcome separately from billing responsibility (for example, No Defect Found can be the technical outcome while COD is the payer/billing state).
+5. Route unresolved payment/authorization or office-accounting changes to RouteDesk/office attention.
+6. BlueFolder invoice/status write-back must be verified before FieldDesk assumes it can convert the external record automatically.
 
 For every exception capture, where applicable:
 - Service Request and Assignment
