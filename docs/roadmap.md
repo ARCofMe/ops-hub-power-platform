@@ -147,6 +147,7 @@ Requirements:
 - Initial appointment: first hour is covered by the service fee.
 - Time beyond the first hour and subsequent trips: $100/hour.
 - Extra-man fee may apply for two-tech work.
+- For out-of-warranty/COD work, a required second technician/helper may trigger an additional extra-man charge. FieldDesk should capture **Extra-Man Fee Applicable** (and whether it was disclosed/approved where needed) as a billing fact tied to the staffing requirement; do not hard-code or calculate the fee amount until the pricing rule is explicitly configured.
 - Warranty-to-COD conversion may require the technician to collect the service fee on site.
 - Do not over-automate billing in the first alpha; preserve enough structured facts to support it correctly.
 
@@ -245,6 +246,8 @@ For every exception capture, where applicable:
 - corrective action / prerequisite for return
 - whether rescheduling is required
 - whether a second technician/helper is required
+- specialty equipment/tool required for a return visit
+- for COD/out-of-warranty work, whether the staffing requirement makes an extra-man fee applicable
 
 RouteDesk must surface unresolved exceptions in an attention queue and distinguish **needs reschedule**, **needs customer action/access correction**, and **needs staffing change**. FieldDesk should not force these visits into Completed or Need Parts simply to end the technician's assignment.
 
