@@ -184,6 +184,29 @@ Requirements:
 
 This is different from No Answer: the customer may be present, but the appliance/site condition prevents service.
 
+### Exception outcome model — Confirmed
+
+Exceptions are visit outcomes, not administrative closure states. FieldDesk should capture the field event once and hand the resulting work to RouteDesk/office staff.
+
+Initial outcome/reason set:
+- **No Answer / Customer Not Home** — tech arrived, office/customer contact attempted, 15-minute wait policy observed, then leave and reschedule.
+- **Unit Not Serviceable / Accessible** — appliance/site conditions prevent safe or practical service.
+- **Second Technician / Helper Required** — service cannot proceed until appropriately staffed; may be selected as a required corrective action for a non-serviceable/access exception.
+- **Other Field Exception** — temporary escape hatch requiring technician notes; review usage before promoting recurring reasons to first-class choices.
+
+For every exception capture, where applicable:
+- Service Request and Assignment
+- exception reason
+- arrival/exception/leave timestamps
+- technician notes
+- supporting photos
+- office notified timestamp/state
+- corrective action / prerequisite for return
+- whether rescheduling is required
+- whether a second technician/helper is required
+
+RouteDesk must surface unresolved exceptions in an attention queue and distinguish **needs reschedule**, **needs customer action/access correction**, and **needs staffing change**. FieldDesk should not force these visits into Completed or Need Parts simply to end the technician's assignment.
+
 ## FieldDesk Alpha 2 / near-term
 
 ### Today's Parts — Confirmed / planned
