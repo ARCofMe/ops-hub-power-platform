@@ -117,14 +117,17 @@ Samsung/vendor invoice and inventory-lot accounting must not burden the field te
 On the initial on-site visit, before service work begins, FieldDesk should present a separate pre-service acknowledgment/waiver covering the risk of incidental damage to the appliance surroundings during access, movement, diagnosis, or repair (for example flooring, walls, cabinetry, counters, trim, or other nearby property).
 
 Requirements:
-- display the current approved waiver language before work begins
-- capture customer/authorized-adult signature
+- use the company's existing pre-service waiver/form; FieldDesk needs to present it and capture acknowledgment/signature rather than author new waiver language
+- apply the waiver step to residential visits; commercial accounts/visits (for example Lowe's) skip it
+- prompt for the waiver on every applicable residential visit, ideally before service work begins
+- capture customer/authorized-adult signature when available
 - capture signer name and signature timestamp
 - associate the acknowledgment with the Service Request and specific visit
 - preserve the exact waiver version/text accepted for audit/history
 - do not treat this as the end-of-visit work authorization/signature; they are separate acknowledgments
-- define an explicit exception path if no authorized adult is available or the customer declines to sign
-- office/legal review is required before final production wording is locked; FieldDesk should not invent legal waiver language
+- the waiver is expected but **not a hard workflow gate**: allow the technician to continue when the customer/authorized adult is unavailable
+- when unsigned, require an explicit reason/state such as Customer Unavailable / Unable to Sign or Customer Declined rather than silently skipping the step
+- commercial/non-residential exemption and unsigned residential exceptions should remain visible in the visit record
 
 **Target flow:** Open Job -> Start Visit / arrival -> Pre-Service Waiver -> Service Work -> Customer Completion / final signature.
 
