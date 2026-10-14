@@ -2,7 +2,7 @@
 
 This roadmap is the central product/status reference for the ARCoM Power Platform rebuild. It tracks direction rather than fixed delivery dates. GitHub issues/PRs should carry implementation-level work; this document records confirmed workflow requirements, current status, sequencing, open decisions, and exit criteria.
 
-_Last updated: 2026-10-13_
+_Last updated: 2026-10-14_
 
 ## Status legend
 
@@ -19,6 +19,18 @@ _Last updated: 2026-10-13_
 - **PartsDesk** — parts operations: requests, ordering, receiving, assignment/staging, returns/DOA/cores, replenishment, and the operational inventory surface.
 - **Ops Hub / Dataverse** — shared workflow/data layer and integration/orchestration boundary.
 - **Customer Portal** — future customer-facing request/scheduling surface. It proposes acceptable dates/windows; RouteDesk remains responsible for operational feasibility and confirmation.
+
+---
+
+## Discovery update — 2026-10-14: pre-visit triage and readiness handoff
+
+- **Confirmed:** RouteDesk/office intake owns pre-visit triage. Use questions conditioned by appliance/subtype, complaint, brand/model, and installation rather than one generic mandatory checklist. First-time fix is the primary goal.
+- **Confirmed:** PartsDesk processes receipt and signals **Ready to Schedule** when all required parts are ready and other blockers are clear. Dispatch controls the calendar; prebooked return appointments require separate consideration.
+- **Confirmed:** FieldDesk produces technician visit outcomes (Need Parts, Completed, Reschedule/exception), not receiving, tracking, or purchasing status updates.
+- **Confirmed:** Waiting on Customer and Waiting for Payment can block a parts-ready job. Exact BlueFolder status values (including in-transit status) and any write-back behavior need verification. Receipt must not blindly overwrite a blocker.
+- **Confirmed examples:** stacked laundry installation and wall-oven corner access change service preparation; symptom questions may include available power, water, blinking lights and fault codes.
+- **Proposed:** model parts readiness, scheduling blockers and appointment state separately within shared workflow data; evaluate rules-based status suggestions only after status ownership is established.
+- **Record / open questions:** [2026-10-14 triage + parts-to-dispatch discovery](triage-parts-dispatch-discovery-2026-10-14.md).
 
 ---
 
