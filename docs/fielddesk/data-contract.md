@@ -23,3 +23,6 @@ Readiness label is confirmed as `Received`. Next verify how a received request l
 
 ## Data migration
 BlueFolder IDs are integration metadata and should not be required for native OpsHub record creation. Verify each column's actual requiredness and dependencies before schema changes.
+
+## 2026-11-01 schema checkpoint
+User confirmed creation and publication of an optional `Service Material` lookup on `Part Request Lines`, related to `Service Materials`. This is a tenant-side change; solution export and source-control synchronization are pending. The lookup enables explicit mapping but does not itself create a Service Material or populate the lookup. Verify the lookup in a test line before using it in FieldDesk.
