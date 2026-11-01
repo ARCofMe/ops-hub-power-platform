@@ -14,12 +14,12 @@ Legend: **Verified** means confirmed through Studio formula, tenant screenshot o
 ## Choice contract
 - **Verified in formulas:** Part Requests.Request Status has Requested and Cancelled. Other states are referenced in earlier notes, but not independently validated here.
 - **Verified in formula:** Part Requests.Request Reason includes DOA Replacement.
-- **Verified in UI:** Part Request Lines.Part Status includes Requested.
-- **Pending:** exact Part Request Lines.Part Status value signifying technician-ready/received. Do not assume spelling or numeric choice value.
+- **Verified in tenant UI (2026-11-01):** Part Request Lines.Part Status choices are Requested, Approved, Ordered, Backordered, Received, Cancelled.
+- **Chosen readiness contract:** FieldDesk treats `Received` as the initial readiness signal for controlled testing. This does not independently establish allocation to a particular technician/visit. Numeric option values have not been inspected.
 - **Pending:** whether part-line status alone is sufficient to prove physical allocation to a particular technician/visit.
 
 ## Required implementation check
-Open Dataverse > Tables > Part Request Lines > Columns > Part Status > choice definition. Record the full set of labels and numeric values here. Then identify the one readiness label, and separately verify allocation/Service Material mapping before enabling technician disposition.
+Readiness label is confirmed as `Received`. Next verify how a received request line maps to the correct technician-available Service Material and return assignment; do not enable disposition of unrelated parts. Numeric choice values remain unverified.
 
 ## Data migration
 BlueFolder IDs are integration metadata and should not be required for native OpsHub record creation. Verify each column's actual requiredness and dependencies before schema changes.
