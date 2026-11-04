@@ -47,3 +47,20 @@ The technician may initiate a return before physical handoff. The office must co
 5. Export/unpack fresh solution and compare with GitHub; tenant changes described here are **not** source-controlled flow/schema changes yet. Review authorization, concurrent edits across flows, and full test matrix.
 
 Related existing documentation: `docs/partsdesk/inventory-consumption-checkpoint-2026-11-01.md`. Its old 'Return Pending/Returned' lifecycle wording is superseded by the decisions above; its verified consumption test remains valid.
+
+---
+
+## Update — 2026-11-03 (supersedes old Step 169 pause instructions above)
+
+**Tenant work reported configured/saved, not re-exported or independently tested:**
+
+- Allocation Status choice labels/values now: Reserved 151650000; Issued 151650001; Released 151650002; Consumed 151650003; Returned to Vendor 151650004; Scrapped 151650005; Awaiting Check-In 151650006; Checked In 151650007; Restocked 151650008; Quarantined 151650009. Thus the earlier proposed rename/status creation steps have been performed.
+- Reusable return path was retested with `ALLOC-RESTOCK-TEST-001`: physical receipt timestamp/employee and **Restocked** status confirmed. This replaces the earlier semantically incorrect Returned status for reusable receipts. This does **not** verify inventory availability accounting.
+- Damaged branch built with inspection result 151650002, no-prior-receipt guard, user lookup by trigger header `x-ms-user-id`, receipt timestamp/receiver update, verification conditions, and final Quarantined 151650009 update. Error/duplicate termination branches configured. **No end-to-end damaged-return test reported.**
+- Incomplete branch (inspection 151650003) built with duplicate guard, user lookup, receipt timestamp/receiver update and checks. **Important structural problem:** nesting exceeded Power Automate's 8-level limit (actions reached level 9). User removed inner branch placement to save; then deleted incorrectly positioned `STOP - Incomplete Return Receiver Not Recorded` and `UPDATE - Quarantine Incomplete Return` actions that were outside their intended conditions. This path is **incomplete and untested**.
+- The user agreed to redesign around **one shared physical receipt process** followed by a `Switch` on inspection result: Reusable → Restocked; Damaged/Incomplete → Quarantined; Pending Inspection → Checked In (not available for allocation). Flow should reject unknown results. Record receipt once and avoid duplicate lookup/update branches.
+- **Pause point: Step 212 not started.** Proposed first action: add empty `SCOPE - Process Physical Receipt` inside `CHECK - Physical Return Confirmed → If yes`, before the existing `CHECK - Return Inspection Is Reusable`. Preserve existing working path until shared replacement is built and tested.
+- **Keep flow disabled** during refactor, confirm actual live enabled state before editing/testing. Do not assume prior conversation configuration equals deployed or running state. Recheck current designer structure and action dependencies before moving/deleting.
+- **Safety/consistency:** A receipt timestamp may already have been written before a later guard fails; Terminate does not roll back Dataverse updates. Refactor must plan idempotent retries, concurrency, audit, and recovery. Stock availability restoration and quarantine exclusion remain unimplemented/untested.
+
+**Related FieldDesk checkpoint:** [waiver-checkpoint-2026-11-03.md](../fielddesk/waiver-checkpoint-2026-11-03.md).
