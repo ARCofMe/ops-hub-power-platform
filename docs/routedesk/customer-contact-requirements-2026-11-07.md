@@ -28,3 +28,11 @@ User explicitly requires landlord/tenant situations and additional contact names
 
 ## Next implementation step
 Inventory live Accounts/Contacts/customer/location tables, existing SR lookups and BlueFolder contact mappings. Then agree minimum relationships and role/authority fields before adding schema or UI. No tenant changes, contact imports or production communications were performed by this documentation update.
+
+## Live schema inspection — user screenshots (2026-11-07)
+- Standard Account and Contact appear in environment table list outside the custom solution table listing. Contact Properties confirms schema Contact, logical name contact, standard table with user/team ownership.
+- Contact All columns screenshots confirm Full Name (primary name), Email and additional email fields, Mobile Phone, Home Phone, Business Phone, Business Phone 2 and communication preference fields. Logical names for individual channel columns were not independently opened.
+- Company Name is schema ParentCustomerId, data type Customer, optional. Standard Customer lookups can target Account or Contact; this single parent relationship cannot represent all contextual property/request roles.
+- Service Request Custom columns screenshot shows Customer Name (arcom_CustomerName, text), Customer Phone (arcom_CustomerPhone, phone), Service Address (arcom_ServiceAddress, text) and Linked To Service Request lookup; no customer/contact lookup is visible in that custom-column listing. This is not proof of absence from All columns/relationships.
+- Preserve imported customer name/phone/address. Contact import, matching/deduplication, relationship creation and source reconciliation have not been implemented.
+- Next guided setup: add existing Contact and Account tables to ARCOM OPS HUB solution, selecting only required objects rather than all objects. Then inspect/define request-contact relationship table to support multiple people and contextual roles; location/occupancy modeling remains proposed.
