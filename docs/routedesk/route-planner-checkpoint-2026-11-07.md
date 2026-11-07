@@ -83,3 +83,10 @@ This section supersedes the earlier description of direct gallery evaluation. Ev
 - Screenshot confirms Add to Draft Route button, draft count label and Clear Draft button present. Clear formula supplied: Clear(colPlannerDraftStops). Clear behavior and blocked-add test have not been separately confirmed.
 - No Dataverse draft route records, appointment writes, technician coverage/availability checks, route optimization or BlueFolder mutation added. Technician selection is manual; it does not establish eligibility or availability.
 - Next supplied work: display session draft stop list and empty state. This UI has not yet been implemented/verified.
+
+## Studio follow-up — draft stop display (2026-11-07)
+- Latest screenshot confirms Your Draft Route heading, Draft route: 0 stops, Clear Draft, and empty message positioned together below selected-request detail; David Durost remains selected.
+- Supplied galPlannerDraftStops.Items sorts colPlannerDraftStops by StopOrder ascending; row label displays StopOrder, RequestNumber, CustomerName and ServiceAddress. No populated row has yet been observed.
+- Corrected property placement errors: gallery Width references lblPlannerDraftHeading.Width; outside empty label Width references galPlannerDraftStops.Width; only the row label uses Parent.TemplateWidth. Outside empty label OnSelect set to false to avoid Select(Parent) error.
+- Empty message Y follows galPlannerDraftStops.Y. Visit gallery Height was instructed to stop before draft heading; populated history/draft coexistence remains unverified.
+- Ready to Schedule list is empty in the screenshot. Successful add, duplicate prevention, selector lock/unlock and blocked-add paths remain unverified. Next test no-selection and known Waiting Parts rejection without altering service request status.
