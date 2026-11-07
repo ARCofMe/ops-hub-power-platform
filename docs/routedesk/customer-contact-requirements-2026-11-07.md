@@ -53,3 +53,9 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Multiple contacts per request and multi-select role rendering are observed. Priority order is consistent with intended 1/2 setup; exact stored numeric values were not separately inspected.
 - Gallery overlaps existing request-detail fields and clips landlord instructions. Next supplied layout fix places gallery in a right-side column with larger row height; not yet verified.
 - Actual authorization, billing liability, phone actions, role-specific communication routing, property/occupancy relationships, and tenant export remain pending.
+
+## Studio follow-up — contact layout and phone display (2026-11-07)
+- Screenshots confirm galRequestContacts moved to a separate right column, with readable roles and full test instructions, resolving prior overlap/clipping for these rows.
+- Updated row Text reads Contact.Full Name, multi-select Roles, Contact.Mobile Phone, Contact.Business Phone and Contact Instructions. Latest screenshot confirms both test contacts show Mobile: Not provided and Business: Not provided, independently of the SR Customer Phone field.
+- This verifies blank-phone rendering; populated numbers, updates, and call actions have not been tested.
+- Next verification: switch to an unrelated SR and confirm test contacts disappear, then return to TEST-CONTACT-001 and confirm tenant/landlord reappear. No result for that isolation test yet.
