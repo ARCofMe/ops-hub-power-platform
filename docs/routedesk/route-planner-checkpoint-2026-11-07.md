@@ -59,3 +59,10 @@ This section supersedes the earlier description of direct gallery evaluation. Ev
 - Eligibility logic is duplicated rather than centralized. Action-time authoritative checks and queue alignment remain required before operational scheduling.
 - First/return classification, shared eligibility, live route-schema inventory, draft route stops, date/technician selection and durable route publishing remain unfinished.
 - Changes are documented Studio observations and supplied formulas, not an exported or deployable Canvas solution. Saved/published app state remains unverified.
+
+## Studio follow-up — Visits history test (2026-11-07)
+- User added existing Visits data source to RouteDesk and created galPlannerVisits. Gallery filters Visits by Service Request.Service Request Number captured as a scalar from galPlannerMainList.Selected.Title, sorted by Arrival Time descending.
+- Row label displays Visit Number, Visit Status, Arrival Time and Departure Time. Default gallery controls initially overlapped the custom label; removal was instructed.
+- A temporary hard-coded query for test SR 103745 returned Visit 2 and Visit 1, both Completed, with arrival/departure timestamps on October 31. Screenshot confirms data retrieval and row rendering.
+- Selection-based query was then supplied for restoration. Subsequent screenshot with SR 103557 selected shows no visit rows, consistent with no matching history; exact final Studio formula was not exported.
+- An empty-history message is the next UI change; not yet confirmed implemented. No automated first/return or diagnostic classification has been added. Absence of imported visits is not proof of a first visit, and Completed visit status is not proof of completed diagnosis.
