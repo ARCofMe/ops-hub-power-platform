@@ -59,3 +59,12 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Updated row Text reads Contact.Full Name, multi-select Roles, Contact.Mobile Phone, Contact.Business Phone and Contact Instructions. Latest screenshot confirms both test contacts show Mobile: Not provided and Business: Not provided, independently of the SR Customer Phone field.
 - This verifies blank-phone rendering; populated numbers, updates, and call actions have not been tested.
 - Next verification: switch to an unrelated SR and confirm test contacts disappear, then return to TEST-CONTACT-001 and confirm tenant/landlord reappear. No result for that isolation test yet.
+
+## Studio follow-up — contact isolation and editing (2026-11-07)
+- User confirmed request-switch isolation test: unrelated SR hides test contacts; returning to TEST-CONTACT-001 restores them.
+- Contacts source and ContactEditScreen/frmContactEdit added. Form fields supplied: First Name, Last Name, Mobile Phone, Business Phone, Home Phone, Email. Item is varContactToEdit.
+- Corrected initial Edit Person placement/scope confusion: original request gallery galRequestContacts on DispatchQueueScreen owns row button btnEditRequestPerson; button sets varContactToEdit = ThisItem.Contact, calls EditForm, then navigates. Extra control named galCERequestContacts on edit screen was instructed to clear OnSelect/remove; final removal not independently verified.
+- Screenshot confirms form opens TEST Tenant. Supplied Save uses SubmitForm; form OnSuccess sets variable from LastSubmit, refreshes Contacts and Service Request Contacts, notifies and Back(). OnFailure displays form error. Cancel resets form and Back(). Save DisplayMode depends on form.Valid.
+- Two screenshots verify successful persisted name edit (TEST edit Tenant), refreshed request-contact display, then restoration to TEST Tenant, each with Contact saved banner. Phone/email edits, Cancel discard and failure handling remain untested.
+- Gallery TemplateSize 210 and edit button Y 160/Height 36 were supplied to avoid text overlap; screenshot shows edit button below contact text.
+- This edits the shared person, not per-request roles. In-app creation/linking of existing or new Contacts, editing request roles/priority/instructions, authority and billing records, and property/occupancy modeling remain pending.
