@@ -68,3 +68,10 @@ This section supersedes the earlier description of direct gallery evaluation. Ev
 - An empty-history message is the next UI change; not yet confirmed implemented. No automated first/return or diagnostic classification has been added. Absence of imported visits is not proof of a first visit, and Completed visit status is not proof of completed diagnosis.
 
 - Follow-up screenshot confirms `lblPlannerNoVisits` displays the empty-history message for selected SR 103557: no recorded Dataverse visit history; visit type needs review. Empty-state UI is now observed, superseding the pending UI note above.
+
+## Studio follow-up — Dispatch Queue readiness alignment (2026-11-07)
+- Supplied complete galServiceRequests.Items replacement retains existing search and All Requests / Scheduled / Needs Action branches, adding an IsEmpty(Filter('Readiness Blockers', ...)) check to Ready to Schedule.
+- Related blockers match Service Request Number captured as srNumber; Open and In Progress exclude the request. Existing Ready stage, completed triage and BlueFolder Waiting Parts/Scheduled/Closed exclusions retained.
+- User confirmed the result as correct after the paste/test instruction. No detailed test matrix or delegation-warning screenshot was supplied.
+- This supersedes the earlier pending queue filter alignment note. Rules now match in intent, but remain duplicated; no centralized authoritative eligibility implementation or action-time route assignment validation exists.
+- Related-table filtering may introduce delegation and performance limits. Full inventory completeness, production-scale behavior, and saved/published/exported app state remain unverified. Needs Action retains its broad unscheduled-backlog behavior.
