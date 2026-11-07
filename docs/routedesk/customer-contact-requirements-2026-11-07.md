@@ -45,3 +45,11 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - User replied done after instruction to confirm multi-select, save, and Publish all customizations. Treat as user-reported completion, not an independently inspected publish or export.
 - Roles identify contact purposes; Repair Approval Contact does not record actual repair authorization, and Billing Contact does not establish liability. Separate authority/payment fields remain undesigned/unimplemented.
 - No contact or relationship test rows, request UI, phone actions, deduplication, data migration or portal access have been verified. Next test: two clearly synthetic Contacts linked to the same dedicated test SR with multiple contextual roles. Never infer landlord/tenant roles for an existing customer.
+
+## Studio test — request contact gallery (2026-11-07)
+- User screenshot confirms synthetic SR TEST-CONTACT-001, labeled TEST ONLY with no service location, appears in DispatchQueueScreen. Screenshot shows Needs Action selection, blank customer phone, complaint warning not to dispatch.
+- Service Request Contacts source and galRequestContacts gallery were supplied. Items filters by scalar galServiceRequests.Selected.Service Request Number and sorts Contact Priority ascending. Row label uses Contact.Full Name, Concat(Roles, Text(Value), ", "), and Contact Instructions.
+- Screenshot verifies TEST Tenant before TEST Landlord. Tenant roles display Tenant / Occupant, Scheduling Contact, Access Contact. Landlord roles display Landlord / Owner, Repair Approval Contact, Billing Contact (the latter is an additional test role visible in screenshot).
+- Multiple contacts per request and multi-select role rendering are observed. Priority order is consistent with intended 1/2 setup; exact stored numeric values were not separately inspected.
+- Gallery overlaps existing request-detail fields and clips landlord instructions. Next supplied layout fix places gallery in a right-side column with larger row height; not yet verified.
+- Actual authorization, billing liability, phone actions, role-specific communication routing, property/occupancy relationships, and tenant export remain pending.
