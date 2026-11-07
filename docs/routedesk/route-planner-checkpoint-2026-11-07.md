@@ -75,3 +75,11 @@ This section supersedes the earlier description of direct gallery evaluation. Ev
 - User confirmed the result as correct after the paste/test instruction. No detailed test matrix or delegation-warning screenshot was supplied.
 - This supersedes the earlier pending queue filter alignment note. Rules now match in intent, but remain duplicated; no centralized authoritative eligibility implementation or action-time route assignment validation exists.
 - Related-table filtering may introduce delegation and performance limits. Full inventory completeness, production-scale behavior, and saved/published/exported app state remain unverified. Needs Action retains its broad unscheduled-backlog behavior.
+
+## Studio follow-up — session draft route controls (2026-11-07)
+- Technicians source connected; combo cmbPlannerTechnician uses Technician Name (arcom_technicianname), single selection. Screenshot confirms David Durost selected; date picker dpPlannerRouteDate shows November 7, 2026.
+- Supplied btnPlannerAddStop.OnSelect refreshes Service Requests and Readiness Blockers, checks missing selections, duplicate request, current status/triage/dispatch eligibility and unresolved blockers, then Collects into colPlannerDraftStops. Fields: StopOrder, RequestNumber, CustomerName, ServiceAddress, RequestRecord, TechnicianRecord, RouteDate. Formula remains duplicated eligibility logic, subject to related-query limits.
+- Date and technician DisplayMode formulas lock selection when draft count > 0. No successful add or locking test has been observed: screenshot shows Ready to Schedule list empty and Draft route: 0 stops.
+- Screenshot confirms Add to Draft Route button, draft count label and Clear Draft button present. Clear formula supplied: Clear(colPlannerDraftStops). Clear behavior and blocked-add test have not been separately confirmed.
+- No Dataverse draft route records, appointment writes, technician coverage/availability checks, route optimization or BlueFolder mutation added. Technician selection is manual; it does not establish eligibility or availability.
+- Next supplied work: display session draft stop list and empty state. This UI has not yet been implemented/verified.
