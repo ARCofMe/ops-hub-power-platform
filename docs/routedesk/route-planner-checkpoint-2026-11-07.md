@@ -29,3 +29,33 @@
 - Not verified: saved/published app, exported screen source, Dataverse route tables, scheduling mutation, geocoding/geofences, map route, portal, performance/delegation, production readiness.
 - Screenshots and chat formulas are implementation evidence but **not a replacement for tenant exports**.
 - BlueFolder is authoritative operationally during migration; Dataverse/OpsHub is the intended future canonical platform (see `docs/routedesk/foundation-architecture-2026-11-04.md`).
+
+## Studio follow-up — readiness filters and request detail (2026-11-07)
+
+This section supersedes the earlier description of direct gallery evaluation. Evidence is user confirmation and screenshots in the follow-up chat; no fresh tenant export or exact complete screen snapshot was captured.
+
+### Implemented and observed
+- Added classic dropdown `drpPlannerReadiness`: Ready to Schedule / Needs Attention / All Unscheduled.
+- Moved the existing request projection into `colPlannerRequests`, loaded by `RoutePlanningScreen.OnVisible`. Gallery filters the collection locally; other tabs retain static demo content.
+- Collection records contain Title, Detail, RequestRecord and IsPlannerReady. Backlog excludes BlueFolder Scheduled and Closed. Ready requires no Open/In Progress Readiness Blockers, BlueFolder status other than Waiting Parts, completed Triage Status, and Dispatch Stage Ready to Schedule. Needs Attention is the complement within the loaded backlog.
+- Blocker lookup uses Service Request.Service Request Number and choices `'Blocker Status (Readiness Blockers)'.Open` / `'In Progress'`. Request choices use `'Triage Status (Service Requests)'.Complete` and `'Dispatch Stage (Service Requests)'.'Ready to Schedule'`.
+- OnVisible uses varPlannerLoading with IfError; corrected a syntax error using a complete formula. User confirmed it worked. Initial load remains slow due to per-request blocker queries.
+- Added DispatchQueueScreen navigation button to RoutePlanningScreen and a planner Refresh Requests button. Refresh reloads Service Requests and Readiness Blockers before rebuilding the collection; user confirmed it worked. Dropdown and refresh button disable while loading.
+- Selected detail resolves RequestRecord through `LookUp(colPlannerRequests, Title = galPlannerMainList.Selected.Title).RequestRecord`; direct gallery Selected.RequestRecord was not recognized with mixed tab schemas.
+- Detail displays Customer Name, full Service Address, readiness reason, BlueFolder Status, Triage Status and Dispatch Stage. AutoHeight enabled; instruction labels positioned below detail.
+- Screenshot confirms a request with Waiting Parts, Triage In Progress and Dispatch Ready to Schedule displays Needs attention: waiting parts. Explicit disappearance from the Ready filter was requested but not separately confirmed.
+- Dispatch gallery is `galServiceRequests`. Its supplied Ready to Schedule filter checks stage, triage and BlueFolder Waiting Parts/Scheduled/Closed, but does NOT check unresolved Readiness Blockers. Alignment remains pending.
+- No route assignment, route persistence, BlueFolder mutation or appointment publishing was added.
+
+### Visit history discovery and next work
+- User confirmed visit classification currently relies on notes and visit history.
+- Existing repository contracts: `docs/fielddesk/data-contract.md` documents Visits with Assignment, Service Request, Visit Status, Arrival Time, Departure Time, Visit Number and Return Visit Required; Assignments owns appointment times and Visit Outcome.
+- `docs/fielddesk-exceptions-service-history-checkpoint-2026-10-29.md` documents Technician Notes linked to Service Request and Assignment and a verified ServiceHistoryScreen notes filter.
+- `docs/fielddesk-assignment-trip-numbering.md` records assignment-based TRIP N, which is distinct from completed visits or diagnostic classification. Historical import gaps were observed; absent Dataverse visits do not prove a first visit. No-show exceptions should not count as completed service.
+- Do not add another visit-history table. Next inspect existing Visits and related notes for the selected request, then define classification with dispatcher review. No visit-classification formula has yet been implemented or validated in RouteDesk.
+
+### Remaining limits
+- Collection loading still uses nondelegable ForAll and repeated blocker queries. Data-row limits may omit requests; local filtering improves responsiveness without proving complete inventory.
+- Eligibility logic is duplicated rather than centralized. Action-time authoritative checks and queue alignment remain required before operational scheduling.
+- First/return classification, shared eligibility, live route-schema inventory, draft route stops, date/technician selection and durable route publishing remain unfinished.
+- Changes are documented Studio observations and supplied formulas, not an exported or deployable Canvas solution. Saved/published app state remains unverified.
