@@ -66,3 +66,5 @@ This section supersedes the earlier description of direct gallery evaluation. Ev
 - A temporary hard-coded query for test SR 103745 returned Visit 2 and Visit 1, both Completed, with arrival/departure timestamps on October 31. Screenshot confirms data retrieval and row rendering.
 - Selection-based query was then supplied for restoration. Subsequent screenshot with SR 103557 selected shows no visit rows, consistent with no matching history; exact final Studio formula was not exported.
 - An empty-history message is the next UI change; not yet confirmed implemented. No automated first/return or diagnostic classification has been added. Absence of imported visits is not proof of a first visit, and Completed visit status is not proof of completed diagnosis.
+
+- Follow-up screenshot confirms `lblPlannerNoVisits` displays the empty-history message for selected SR 103557: no recorded Dataverse visit history; visit type needs review. Empty-state UI is now observed, superseding the pending UI note above.
