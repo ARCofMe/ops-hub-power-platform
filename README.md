@@ -6,7 +6,7 @@ Power Platform implementation of the ARCoM Ops Hub ecosystem.
 
 Rebuild the proven Ops Hub workflows on Microsoft Power Platform without blindly porting the existing UI or technical debt.
 
-BlueFolder remains the business system of record. Dataverse becomes the shared operational/workflow layer, with role-focused Power Apps for technicians, dispatch/service management, and parts operations.
+BlueFolder remains the operational system of record during development and migration. Dataverse/OpsHub is the intended future canonical platform, subject to verified migration and reconciliation; role-focused Power Apps support technicians, dispatch/service management, and parts operations.
 
 ## Target architecture
 
@@ -58,7 +58,7 @@ Shared workflow/data model rather than another busy operator UI. Dataverse and a
 ## Development principles
 
 1. Preserve proven workflows and business rules, not legacy screen layouts.
-2. Keep BlueFolder as the system of record for BlueFolder-owned data.
+2. Keep BlueFolder authoritative for its operational data until a verified migration and cutover; avoid unapproved production write-back.
 3. Do not make every screen wait on a live BlueFolder API call.
 4. Keep role-specific apps focused and simple.
 5. Put shared workflow state in Dataverse instead of duplicating it across apps.
@@ -86,3 +86,7 @@ The first milestone is read-focused. Mutation workflows (notes, photos, parts, c
 - `tests/` integration fixtures and verification notes
 
 See `docs/development-setup.md` for the starting workflow.
+
+## Latest RouteDesk implementation checkpoint
+
+The [November 7 Route Planner Studio checkpoint](docs/routedesk/route-planner-checkpoint-2026-11-07.md) records a working four-tab canvas prototype and a live Dataverse backlog gallery. Territory/zone/technician coverage, draft routes, readiness filters, capacity, and customer tentative scheduling remain planned. The Studio screen has **not** yet been exported into the repository; documentation is not a deployable app snapshot.
