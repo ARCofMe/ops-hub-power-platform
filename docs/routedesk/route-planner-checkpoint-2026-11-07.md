@@ -90,3 +90,9 @@ This section supersedes the earlier description of direct gallery evaluation. Ev
 - Corrected property placement errors: gallery Width references lblPlannerDraftHeading.Width; outside empty label Width references galPlannerDraftStops.Width; only the row label uses Parent.TemplateWidth. Outside empty label OnSelect set to false to avoid Select(Parent) error.
 - Empty message Y follows galPlannerDraftStops.Y. Visit gallery Height was instructed to stop before draft heading; populated history/draft coexistence remains unverified.
 - Ready to Schedule list is empty in the screenshot. Successful add, duplicate prevention, selector lock/unlock and blocked-add paths remain unverified. Next test no-selection and known Waiting Parts rejection without altering service request status.
+
+## Studio follow-up — draft rejection tests and overlap fix (2026-11-07)
+- Screenshot verifies Add to Draft Route with no selection shows "Select a service request first."
+- Subsequent screenshot verifies selected SR 103557 (Waiting Parts, Triage In Progress, Dispatch Ready to Schedule) is rejected with "This request is not ready to schedule."; draft count remains 0. This verifies the combined status/triage rejection path, not an isolated unresolved-blocker test.
+- Expanded detail initially overlapped draft section. Supplied draft heading Y = Max(490, lblPlannerSelectedDetail.Y + lblPlannerSelectedDetail.Height + 140); draft count and Clear Draft follow heading Y, stop gallery follows heading + 36, empty label follows gallery Y. Latest screenshot shows separated request detail, empty visit history, and draft section.
+- Successful eligible add, populated stop rendering, duplicate prevention, date/technician locking, Clear Draft unlock, isolated blocker rejection, and production-scale completeness remain unverified. No eligible requests currently visible in Ready filter; this alone does not establish tenant-wide absence because collection loading is nondelegable.
