@@ -112,3 +112,10 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Effective To specified inclusive; blank boundaries unspecified. Date validity/current-filter enforcement is not yet implemented. End-date occupancy relationships instead of deleting; past SR contact links remain separate.
 - These are user-reported Studio setup results, not exported/live metadata inspection. Exact schema names, column requiredness/behavior and final Location Contact publish are not independently verified.
 - Next: optional Service Location lookup on Service Request, synthetic property/unit data and location-contact rows, then UI/current-date validation. No SR location link, populated location test, automatic contact copying or historical migration is yet verified.
+
+## Location test follow-up — 2026-11-08
+- User reported completing optional Service Request.Service Location lookup setup and synthetic test data: TEST PROPERTY – Unit 2 plus landlord/tenant Location Contacts. Supplied dates start November 8, 2026 with no end dates; these relationship fields have not been separately inspected.
+- Screenshot confirms TEST-CONTACT-001 displays "Linked location: TEST PROPERTY – Unit 2" through galServiceRequests.Selected.Service Location.Service Location Name. Original synthetic Service Address remains intact.
+- Added/refresh data sources instructed: Service Requests, Service Locations and Location Contacts. No current-location-contact query has yet been observed.
+- Latest contact panel screenshot shows request tenant roles Tenant / Occupant and Access Contact (Scheduling Contact no longer visible); do not assume current roles exactly match earlier test setup.
+- Next UI guidance: separate read-only LocationContactsScreen with effective-date filtering, keeping location defaults distinct from request contacts. No automatic copying or migration introduced.
