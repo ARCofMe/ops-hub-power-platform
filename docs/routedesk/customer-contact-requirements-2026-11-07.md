@@ -92,3 +92,13 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Guided test used TEST Alternate with Alternate Contact role, Contact Priority 3 and TEST ONLY backup-contact instructions; confirmation establishes successful creation/display and expected ordering, though exact persisted column values/generated primary name were not separately inspected.
 - Existing-person link success and duplicate rejection have now both been user-verified. New person was created via Dataverse table data, not through RouteDesk.
 - Next slice remains in-app creation of a new Contact followed by explicit request linking, keeping shared-person creation separate from relationship save and handling cancellation without silent duplicate people.
+
+## End-of-session checkpoint — in-app new person flow
+- Added New Person action on RequestContactEditScreen using varCreatingContactForRequest = true, blank varContactToEdit, NewForm(frmContactEdit), navigation to ContactEditScreen.
+- Supplied person-form OnSuccess sets varContactToEdit from LastSubmit, refreshes Contacts/relationships, provides creation-specific instruction, clears creation flag and Back() to relationship form. Existing-person edit sets flag false; Cancel resets form, clears flag and returns.
+- Person creation and relationship linking are explicit separate saves. User was instructed to create TEST New Person, return and select it, assign Alternate Contact / priority 4, then save. User reported success for this flow. Detailed screenshot/four-row count was not separately supplied.
+- Creating person then cancelling relationship intentionally leaves reusable Contact record. Contact selection remains manual after create; auto-selection and person duplicate matching are not implemented.
+- Verified during session: relationship display/isolation; edit shared person name and restore; edit relationship instructions and restore; duplicate link rejection; successful third-contact linking/order; user-reported in-app create-and-link success.
+- Not independently tested: phone/email edits or call actions, changed Roles/priority persistence, Cancel discard, submit failures, concurrent duplicate enforcement, permissions/security, full theme coverage, live solution export/publish.
+- Resume here: polish new-person selection/search and duplicate-person checks, then plan property/unit/occupancy relationships and explicit authorization/billing facts. Current per-request roles do not implement the full landlord/tenant property model.
+- No further UI steps requested tonight. Current Studio remains authoritative; this document records user-observed tests and supplied formulas, not an exported deployable app.
