@@ -76,3 +76,13 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Both Edit Person and Edit Request Roles buttons render separately below each contact's details.
 - This verifies relationship instruction save/refresh/restoration. Actual Roles or Contact Priority changes, Cancel discard, failure handling and cross-request shared-person behavior remain untested.
 - Next functional slice: link an existing Contact to a selected SR from RouteDesk, with duplicate relationship prevention and optional new-person flow. No implementation of this next slice is claimed.
+
+## Studio follow-up — add existing contact and duplicate safeguard
+- User accepted current partial light/dark theme and layout as sufficient for now. Theme palette and session toggle were supplied; screenshot showed dark surfaces, then fixed label/separator color guidance was supplied. Full dark-mode contrast coverage and persistent preference are not verified.
+- Reused RequestContactEditScreen/form for NewForm relationship creation. Added Service Request Contact Name, Service Request and Contact cards. Add Contact captures selected SR as varRequestForContact, blanks relationship edit variable, invokes NewForm and navigates.
+- Corrected request combo DefaultSelectedItems to table values in both If branches: [varRequestForContact] for new, [Parent.Default] otherwise. Screenshot verifies TEST-CONTACT-001 prefilled read-only on new form.
+- Contact combo instructed renamed cmbRequestContactPerson, editable for new links and view-only during relationship edits.
+- Primary name card Update instructed to generate SR number plus selected Contact.Full Name for new links, retaining Self.Default on edit; card hidden.
+- Save checks form validity, refreshes relationships and checks existing same-request/same-contact lookup before SubmitForm for New mode. Existing mode submits form directly. Duplicate detection uses scalar srNumber and selected Contact GUID (Selected.Contact).
+- User confirmed duplicate rejection test for TEST Tenant on TEST-CONTACT-001 as correct. No successful new-link creation through this form has yet been observed.
+- Duplicate prevention is app-level only; concurrent-create database uniqueness remains pending. Related-query delegation/runtime completeness also remains unverified. Cancel and edit behavior after adding new cards should be regression-tested.
