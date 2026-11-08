@@ -68,3 +68,11 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Two screenshots verify successful persisted name edit (TEST edit Tenant), refreshed request-contact display, then restoration to TEST Tenant, each with Contact saved banner. Phone/email edits, Cancel discard and failure handling remain untested.
 - Gallery TemplateSize 210 and edit button Y 160/Height 36 were supplied to avoid text overlap; screenshot shows edit button below contact text.
 - This edits the shared person, not per-request roles. In-app creation/linking of existing or new Contacts, editing request roles/priority/instructions, authority and billing records, and property/occupancy modeling remain pending.
+
+## Studio follow-up — request relationship editing
+- Supplied RequestContactEditScreen with frmRequestContactEdit bound to Service Request Contacts and varRequestContactToEdit; fields Roles, Contact Priority, Contact Instructions. Row button btnEditRequestRoles captures ThisItem, calls EditForm and navigates.
+- Supplied Save/Cancel and form success/failure handlers. Save submits relationship form; OnSuccess refreshes relationship source, notifies and returns.
+- User screenshots verify TEST Tenant instructions changed to include an edit-test suffix, then restored to original text in queue display. Tenant's three roles remain displayed; landlord row remains unchanged.
+- Both Edit Person and Edit Request Roles buttons render separately below each contact's details.
+- This verifies relationship instruction save/refresh/restoration. Actual Roles or Contact Priority changes, Cancel discard, failure handling and cross-request shared-person behavior remain untested.
+- Next functional slice: link an existing Contact to a selected SR from RouteDesk, with duplicate relationship prevention and optional new-person flow. No implementation of this next slice is claimed.
