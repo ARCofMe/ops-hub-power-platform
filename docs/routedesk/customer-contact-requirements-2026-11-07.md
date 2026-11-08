@@ -86,3 +86,9 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Save checks form validity, refreshes relationships and checks existing same-request/same-contact lookup before SubmitForm for New mode. Existing mode submits form directly. Duplicate detection uses scalar srNumber and selected Contact GUID (Selected.Contact).
 - User confirmed duplicate rejection test for TEST Tenant on TEST-CONTACT-001 as correct. No successful new-link creation through this form has yet been observed.
 - Duplicate prevention is app-level only; concurrent-create database uniqueness remains pending. Related-query delegation/runtime completeness also remains unverified. Cancel and edit behavior after adding new cards should be regression-tested.
+
+## Studio follow-up — successful existing-person link
+- User explicitly confirmed three contacts listed on TEST-CONTACT-001 with alternate last after the successful-add test.
+- Guided test used TEST Alternate with Alternate Contact role, Contact Priority 3 and TEST ONLY backup-contact instructions; confirmation establishes successful creation/display and expected ordering, though exact persisted column values/generated primary name were not separately inspected.
+- Existing-person link success and duplicate rejection have now both been user-verified. New person was created via Dataverse table data, not through RouteDesk.
+- Next slice remains in-app creation of a new Contact followed by explicit request linking, keeping shared-person creation separate from relationship save and handling cancellation without silent duplicate people.
