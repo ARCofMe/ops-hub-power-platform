@@ -119,3 +119,30 @@ Inventory live Accounts/Contacts/customer/location tables, existing SR lookups a
 - Added/refresh data sources instructed: Service Requests, Service Locations and Location Contacts. No current-location-contact query has yet been observed.
 - Latest contact panel screenshot shows request tenant roles Tenant / Occupant and Access Contact (Scheduling Contact no longer visible); do not assume current roles exactly match earlier test setup.
 - Next UI guidance: separate read-only LocationContactsScreen with effective-date filtering, keeping location defaults distinct from request contacts. No automatic copying or migration introduced.
+
+## Current location contacts verified — 2026-11-08
+- Location Contacts button initially failed to receive clicks inside request detail form. Moving it outside the form enabled diagnostic Notify; original Set(varSelectedServiceLocation, galServiceRequests.Selected.Service Location)/Navigate restored.
+- LocationContactsScreen heading correctly shows selected service location; unfiltered Location Contacts gallery showed landlord and tenant but initial display-name ID filter failed.
+- Column screenshot confirms Service Location primary GUID: schema cr746_ServiceLocationId, logical cr746_servicelocationid. Display name Service Location was not recognized as ID in Canvas expressions; use confirmed logical name.
+- Diagnostic row/selected GUIDs matched for both test relationships. Direct record equality had returned empty; no duplicate-location issue was evidenced.
+- Final screenshot verifies filtered results with TEST Tenant first and TEST Landlord second. Query:
+```powerfx
+With(
+    {
+        locationId: varSelectedServiceLocation.cr746_servicelocationid,
+        asOfDate: Today()
+    },
+    Sort(
+        Filter(
+            'Location Contacts',
+            'Service Location'.cr746_servicelocationid = locationId &&
+            (IsBlank('Effective From') || 'Effective From' <= asOfDate) &&
+            (IsBlank('Effective To') || 'Effective To' >= asOfDate)
+        ),
+        'Contact Priority',
+        SortOrder.Ascending
+    )
+)
+```
+- Current query works for test data; date boundary/expired/future relationship exclusion and different-location isolation still require explicit tests. Delegation/production-scale completeness not verified.
+- Temporary GUID diagnostic label still visible in latest screenshot; removal instructed next. No location-contact edit/end-date UI or automatic request-contact inheritance yet implemented.
