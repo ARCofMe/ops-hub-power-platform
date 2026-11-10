@@ -1,0 +1,800 @@
+Screens:
+  RequestContactEditScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+    - frmRequestContactEdit:
+        Control: Form@2.4.4
+        Variant: Classic
+        Layout: Vertical
+        Properties:
+          BorderColor: =varTheme.Border
+          DataSource: ='Service Request Contacts'
+          Height: =Max(180, Parent.Height - 280)
+          Item: =varRequestContactToEdit
+          OnFailure: |-
+            =Notify(
+                Coalesce(
+                    frmRequestContactEdit.Error,
+                    "Request contact roles could not be saved."
+                ),
+                NotificationType.Error
+            )
+          OnSuccess: |-
+            =Refresh('Service Request Contacts');
+            Notify(
+                "Request contact roles saved.",
+                NotificationType.Success
+            );
+            Back()
+          Width: =Min(1080, Parent.Width - 48)
+          X: =(Parent.Width - Self.Width) / 2
+          Y: =184
+          NumberOfColumns: =2
+          Fill: =varTheme.Surface
+          BorderThickness: =1
+        Children:
+        - Service Request_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicComboBoxEdit
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_ServiceRequest"
+              Default: =ThisItem.'Service Request'
+              DisplayName: =DataSourceInfo([@'Service Request Contacts'],DataSourceInfo.DisplayName,'arcom_ServiceRequest')
+              Required: =false
+              Update: =DataCardValue19.Selected
+              Width: =Parent.Width / 2
+              X: =0
+              Y: =0
+              Height: =106
+              Fill: =varTheme.Surface
+            Children:
+            - DataCardKey19:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  Wrap: =false
+                  X: =20
+                  Y: =12
+                  Size: =11
+            - DataCardValue19:
+                Control: Classic/ComboBox@2.4.0
+                MetadataKey: FieldValue
+                Properties:
+                  BorderColor: =varTheme.Border
+                  ChevronBackground: =RGBA(56, 96, 178, 1)
+                  ChevronFill: =RGBA(255, 255, 255, 1)
+                  ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                  ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                  Color: =varTheme.Text
+                  DefaultSelectedItems: |-
+                    =If(
+                        frmRequestContactEdit.Mode = FormMode.New,
+                        [varRequestForContact],
+                        [Parent.Default]
+                    )
+                  DisplayFields: =["arcom_servicerequestnumber"]
+                  DisplayMode: =DisplayMode.View
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Items: =Choices([@'Service Request Contacts'].'Service Request')
+                  PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(0, 18, 107, 1)
+                  SearchFields: =["arcom_servicerequestnumber"]
+                  SelectMultiple: =false
+                  SelectionColor: =RGBA(255, 255, 255, 1)
+                  SelectionFill: =RGBA(56, 96, 178, 1)
+                  Tooltip: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =42
+                  Height: =38
+                  Size: =11
+            - ErrorMessage19:
+                Control: Label@2.5.1
+                MetadataKey: ErrorMessage
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(168, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =10
+                  Live: =Live.Assertive
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =Parent.Error
+                  Visible: =Parent.DisplayMode=DisplayMode.Edit
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =DataCardValue19.Y + DataCardValue19.Height
+            - StarVisible19:
+                Control: Label@2.5.1
+                MetadataKey: FieldRequired
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =DataCardKey19.Height
+                  Text: ="*"
+                  Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                  Width: =30
+                  Wrap: =false
+                  Y: =DataCardKey19.Y
+        - Contact_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicComboBoxEdit
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_Contact"
+              Default: =ThisItem.Contact
+              DisplayName: =DataSourceInfo([@'Service Request Contacts'],DataSourceInfo.DisplayName,'arcom_Contact')
+              Required: =false
+              Update: =cmbRequestContactPerson.Selected
+              Width: =Parent.Width / 2
+              X: =1
+              Y: =0
+              Height: =106
+              Fill: =varTheme.Surface
+            Children:
+            - DataCardKey20:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  Wrap: =false
+                  X: =20
+                  Y: =12
+                  Size: =11
+            - cmbRequestContactPerson:
+                Control: Classic/ComboBox@2.4.0
+                MetadataKey: FieldValue
+                Properties:
+                  BorderColor: =varTheme.Border
+                  ChevronBackground: =RGBA(56, 96, 178, 1)
+                  ChevronFill: =RGBA(255, 255, 255, 1)
+                  ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                  ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                  Color: =varTheme.Text
+                  DefaultSelectedItems: =Parent.Default
+                  DisplayFields: =["fullname"]
+                  DisplayMode: |-
+                    =If(
+                        frmRequestContactEdit.Mode = FormMode.New,
+                        DisplayMode.Edit,
+                        DisplayMode.View
+                    )
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Items: =Choices([@'Service Request Contacts'].Contact)
+                  PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(0, 18, 107, 1)
+                  SearchFields: =["fullname"]
+                  SelectMultiple: =false
+                  SelectionColor: =RGBA(255, 255, 255, 1)
+                  SelectionFill: =RGBA(56, 96, 178, 1)
+                  Tooltip: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =42
+                  Height: =38
+                  Size: =11
+            - ErrorMessage20:
+                Control: Label@2.5.1
+                MetadataKey: ErrorMessage
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(168, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =10
+                  Live: =Live.Assertive
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =Parent.Error
+                  Visible: =Parent.DisplayMode=DisplayMode.Edit
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =cmbRequestContactPerson.Y + cmbRequestContactPerson.Height
+            - StarVisible20:
+                Control: Label@2.5.1
+                MetadataKey: FieldRequired
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =DataCardKey20.Height
+                  Text: ="*"
+                  Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                  Width: =30
+                  Wrap: =false
+                  Y: =DataCardKey20.Y
+            - Icon1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Accent
+                  Height: =36
+                  Icon: =Icon.AddUser
+                  OnSelect: |-
+                    =Set(varCreatingContactForRequest, true);
+                    Set(varContactToEdit, Blank());
+                    NewForm(frmContactEdit);
+                    Navigate(
+                        ContactEditScreen,
+                        ScreenTransition.Fade
+                    )
+                  Width: =36
+                  X: =302
+                  Y: =53
+        - Roles_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicComboBoxOptionSetMultiEdit
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_roles"
+              Default: =ThisItem.Roles
+              DisplayName: =DataSourceInfo([@'Service Request Contacts'],DataSourceInfo.DisplayName,'arcom_roles')
+              Required: =false
+              Update: =DataCardValue15.SelectedItems.Value
+              Width: =Parent.Width / 2
+              X: =0
+              Y: =1
+              Height: =106
+              Fill: =varTheme.Surface
+            Children:
+            - DataCardKey14:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  Wrap: =false
+                  X: =20
+                  Y: =12
+                  Size: =11
+            - DataCardValue15:
+                Control: Classic/ComboBox@2.4.0
+                MetadataKey: FieldValue
+                Properties:
+                  BorderColor: =varTheme.Border
+                  ChevronBackground: =RGBA(56, 96, 178, 1)
+                  ChevronFill: =RGBA(255, 255, 255, 1)
+                  ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                  ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                  Color: =varTheme.Text
+                  DefaultSelectedItems: =Parent.Default
+                  DisplayMode: =Parent.DisplayMode
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  IsSearchable: =false
+                  Items: =Choices('Roles (Service Request Contacts)')
+                  PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(0, 18, 107, 1)
+                  SelectionColor: =RGBA(255, 255, 255, 1)
+                  SelectionFill: =RGBA(56, 96, 178, 1)
+                  Tooltip: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =42
+                  Height: =38
+                  Size: =11
+            - ErrorMessage14:
+                Control: Label@2.5.1
+                MetadataKey: ErrorMessage
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(168, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =10
+                  Live: =Live.Assertive
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =Parent.Error
+                  Visible: =Parent.DisplayMode=DisplayMode.Edit
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =DataCardValue15.Y + DataCardValue15.Height
+            - StarVisible14:
+                Control: Label@2.5.1
+                MetadataKey: FieldRequired
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =DataCardKey14.Height
+                  Text: ="*"
+                  Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                  Width: =30
+                  Wrap: =false
+                  Y: =DataCardKey14.Y
+        - Contact Priority_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicNumberEdit
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_contactpriority"
+              Default: =ThisItem.'Contact Priority'
+              DisplayName: =DataSourceInfo([@'Service Request Contacts'],DataSourceInfo.DisplayName,'arcom_contactpriority')
+              Required: =false
+              Update: =Value(DataCardValue14.Text)
+              Width: =Parent.Width / 2
+              X: =1
+              Y: =1
+              Height: =106
+              Fill: =varTheme.Surface
+            Children:
+            - DataCardKey13:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  Wrap: =false
+                  X: =20
+                  Y: =12
+                  Size: =11
+            - DataCardValue14:
+                Control: Classic/TextInput@2.3.2
+                MetadataKey: FieldValue
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.Text
+                  Default: =Parent.Default
+                  DelayOutput: =true
+                  DisplayMode: =Parent.DisplayMode
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Format: =TextFormat.Number
+                  HoverBorderColor: =RGBA(0, 18, 107, 1)
+                  HoverFill: =varTheme.SurfaceAlt
+                  PaddingLeft: =5
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Tooltip: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =42
+                  Height: =38
+                  Size: =11
+            - ErrorMessage13:
+                Control: Label@2.5.1
+                MetadataKey: ErrorMessage
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(168, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =10
+                  Live: =Live.Assertive
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =Parent.Error
+                  Visible: =Parent.DisplayMode=DisplayMode.Edit
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =DataCardValue14.Y + DataCardValue14.Height
+            - StarVisible13:
+                Control: Label@2.5.1
+                MetadataKey: FieldRequired
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =DataCardKey13.Height
+                  Text: ="*"
+                  Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                  Width: =30
+                  Wrap: =false
+                  Y: =DataCardKey13.Y
+        - Contact Instructions_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualMultilineEdit
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_contactinstructions"
+              Default: =ThisItem.'Contact Instructions'
+              DisplayName: =DataSourceInfo([@'Service Request Contacts'],DataSourceInfo.DisplayName,'arcom_contactinstructions')
+              Fill: =varTheme.Surface
+              Height: =212
+              Required: =false
+              Update: =DataCardValue13.Text
+              Width: =Parent.Width
+              X: =0
+              Y: =2
+            Children:
+            - DataCardKey12:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  Wrap: =false
+                  X: =20
+                  Y: =12
+                  Size: =11
+            - DataCardValue13:
+                Control: Classic/TextInput@2.3.2
+                MetadataKey: FieldValue
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.Text
+                  Default: =Parent.Default
+                  DelayOutput: =true
+                  DisplayMode: =Parent.DisplayMode
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Height: =140
+                  HoverBorderColor: =RGBA(0, 18, 107, 1)
+                  HoverFill: =varTheme.SurfaceAlt
+                  Mode: =TextMode.MultiLine
+                  PaddingLeft: =5
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Tooltip: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =42
+                  Size: =11
+            - ErrorMessage12:
+                Control: Label@2.5.1
+                MetadataKey: ErrorMessage
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(168, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =10
+                  Live: =Live.Assertive
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =Parent.Error
+                  Visible: =Parent.DisplayMode=DisplayMode.Edit
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =DataCardValue13.Y + DataCardValue13.Height
+            - StarVisible12:
+                Control: Label@2.5.1
+                MetadataKey: FieldRequired
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =DataCardKey12.Height
+                  Text: ="*"
+                  Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                  Width: =30
+                  Wrap: =false
+                  Y: =DataCardKey12.Y
+        - Service Request Contact Name_DataCard2:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_servicerequestcontactname"
+              Default: =ThisItem.'Service Request Contact Name'
+              DisplayName: =DataSourceInfo([@'Service Request Contacts'],DataSourceInfo.DisplayName,'arcom_servicerequestcontactname')
+              Height: =106
+              MaxLength: =DataSourceInfo([@'Service Request Contacts'], DataSourceInfo.MaxLength, 'arcom_servicerequestcontactname')
+              Required: =false
+              Update: |-
+                =If(
+                    frmRequestContactEdit.Mode = FormMode.New,
+                    varRequestForContact.'Service Request Number' &
+                    " – " &
+                    cmbRequestContactPerson.Selected.'Full Name',
+                    Self.Default
+                )
+              Visible: =false
+              Width: =Parent.Width / 2
+              X: =1
+              Y: =2
+              Fill: =varTheme.Surface
+            Children:
+            - DataCardKey18:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  Wrap: =false
+                  X: =20
+                  Y: =12
+                  Size: =11
+            - DataCardValue18:
+                Control: Classic/TextInput@2.3.2
+                MetadataKey: FieldValue
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.Text
+                  Default: =Parent.Default
+                  DelayOutput: =true
+                  DisplayMode: =Parent.DisplayMode
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  HoverBorderColor: =RGBA(0, 18, 107, 1)
+                  HoverFill: =varTheme.SurfaceAlt
+                  MaxLength: =Parent.MaxLength
+                  PaddingLeft: =5
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Tooltip: =Parent.DisplayName
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =42
+                  Height: =38
+                  Size: =11
+            - ErrorMessage18:
+                Control: Label@2.5.1
+                MetadataKey: ErrorMessage
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(168, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =10
+                  Live: =Live.Assertive
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =Parent.Error
+                  Visible: =Parent.DisplayMode=DisplayMode.Edit
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =DataCardValue18.Y + DataCardValue18.Height
+            - StarVisible18:
+                Control: Label@2.5.1
+                MetadataKey: FieldRequired
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(0, 18, 107, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =DataCardKey18.Height
+                  Text: ="*"
+                  Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                  Width: =30
+                  Wrap: =false
+                  Y: =DataCardKey18.Y
+    - btnCancelRequestContact:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderColor: =varTheme.Border
+          Color: =varTheme.Text
+          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+          Fill: =varTheme.SurfaceAlt
+          Font: =Font.'Open Sans'
+          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+          HoverColor: =varTheme.Text
+          HoverFill: =varTheme.SurfaceAlt
+          OnSelect: |-
+            =ResetForm(frmRequestContactEdit);
+            Back()
+          PressedBorderColor: =Self.Fill
+          PressedColor: =Self.Fill
+          PressedFill: =Self.Color
+          Text: ="Cancel"
+          X: =btnSaveRequestContact.X - Self.Width - 12
+          Y: =Parent.Height - 72
+          Height: =40
+          Width: =156
+          Size: =11
+          BorderThickness: =1
+    - btnSaveRequestContact:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderColor: =varTheme.Accent
+          Color: =varTheme.OnAccent
+          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+          DisplayMode: |-
+            =If(
+                frmRequestContactEdit.Valid,
+                DisplayMode.Edit,
+                DisplayMode.Disabled
+            )
+          Fill: =varTheme.Accent
+          Font: =Font.'Open Sans'
+          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+          HoverColor: =varTheme.OnAccent
+          HoverFill: =ColorFade(varTheme.Accent, -10%)
+          OnSelect: |-
+            =If(
+                !frmRequestContactEdit.Valid,
+                Notify(
+                    "Complete the required fields.",
+                    NotificationType.Warning
+                ),
+
+                frmRequestContactEdit.Mode = FormMode.New,
+                With(
+                    {
+                        srNumber:
+                            varRequestForContact.'Service Request Number',
+                        personId:
+                            cmbRequestContactPerson.Selected.Contact
+                    },
+                    IfError(
+                        Refresh('Service Request Contacts');
+                        If(
+                            IsBlank(
+                                LookUp(
+                                    'Service Request Contacts',
+                                    'Service Request'.'Service Request Number' =
+                                        srNumber &&
+                                    Contact.Contact = personId
+                                )
+                            ),
+                            SubmitForm(frmRequestContactEdit),
+                            Notify(
+                                "This person is already linked to this request. Use Edit Request Roles instead.",
+                                NotificationType.Warning
+                            )
+                        ),
+                        Notify(
+                            "Could not check existing contacts. Please try again.",
+                            NotificationType.Error
+                        )
+                    )
+                ),
+
+                SubmitForm(frmRequestContactEdit)
+            )
+          PressedBorderColor: =Self.Fill
+          PressedColor: =Self.Fill
+          PressedFill: =Self.Color
+          Text: ="Save"
+          X: =frmRequestContactEdit.X + frmRequestContactEdit.Width - Self.Width
+          Y: =Parent.Height - 72
+          Height: =40
+          Width: =156
+          Size: =11
+          BorderThickness: =1
+    - btnAddRequestContact:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderColor: =varTheme.Border
+          Color: =varTheme.Text
+          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+          Fill: =varTheme.SurfaceAlt
+          Font: =Font.'Open Sans'
+          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+          HoverColor: =varTheme.Text
+          HoverFill: =varTheme.SurfaceAlt
+          OnSelect: |-
+            =Set(varCreatingContactForRequest, true);
+            Set(varContactToEdit, Blank());
+            NewForm(frmContactEdit);
+            Navigate(
+                ContactEditScreen,
+                ScreenTransition.Fade
+            )
+          PressedBorderColor: =Self.Fill
+          PressedColor: =Self.Fill
+          PressedFill: =Self.Color
+          Text: ="Create New Person"
+          Visible: =false
+          X: =frmRequestContactEdit.X
+          Y: =Parent.Height - 72
+          Height: =40
+          Width: =156
+          Size: =11
+          BorderThickness: =1
+    - lblStyledRequestLinkHeader:
+        Control: Label@2.5.1
+        Properties:
+          Text: =If(frmRequestContactEdit.Mode = FormMode.New, "Add Contact to Request", "Edit Request Contact")
+          X: =0
+          Y: =0
+          Width: =Parent.Width
+          Height: =72
+          Size: =20
+          Color: =varTheme.OnHeader
+          Font: =Font.'Open Sans'
+          PaddingLeft: =24
+          Wrap: =true
+          Fill: =varTheme.Header
+          FontWeight: =FontWeight.Semibold
+    - lblStyledRequestLinkContext:
+        Control: Label@2.5.1
+        Properties:
+          Text: =If(frmRequestContactEdit.Mode = FormMode.New, "SR " & varRequestForContact.'Service Request Number', "SR " & varRequestContactToEdit.'Service Request'.'Service Request Number' & "  •  " & varRequestContactToEdit.Contact.'Full Name')
+          X: =frmRequestContactEdit.X
+          Y: =92
+          Width: =frmRequestContactEdit.Width
+          Height: =36
+          Size: =15
+          Color: =varTheme.Text
+          Font: =Font.'Open Sans'
+          PaddingLeft: =0
+          Wrap: =true
+    - lblStyledRequestLinkHelp:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Choose the person, their roles and contact order for this request. Lower priority numbers are contacted first."
+          X: =frmRequestContactEdit.X
+          Y: =132
+          Width: =frmRequestContactEdit.Width
+          Height: =44
+          Size: =11
+          Color: =varTheme.TextMuted
+          Font: =Font.'Open Sans'
+          PaddingLeft: =0
+          Wrap: =true
