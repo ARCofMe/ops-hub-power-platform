@@ -193,3 +193,13 @@ If(
 4. 40–50 min: bring Location Contacts button above overview; smoke-test review/triage, location navigation, Edit Person and Edit Request Roles on synthetic data, plus theme toggle.
 5. 50–60 min: save app, record observed outcomes, capture current screen source/export if available. Leave a precise checkpoint.
 Do not assume proposed formulas are runtime verified. No new portal/route/inventory features before this slice is stable.
+
+## Date-clearing fix verified — 2026-11-10
+- Inspected user-supplied LocationContactEditScreen YAML. Actual date controls are modern DatePicker@0.0.46, with SelectedDate (not classic DefaultDate).
+- Root difference: icoLocationEffectiveFromReset explicitly had DisplayMode.View; To reset icon did not. Screen OnVisible initialized only To flag. Both picker SelectedDate expressions were Parent.Default.
+- Supplied correction: From reset icon DisplayMode.Edit; initialize both varClearLocationEffectiveFrom and varClearLocationEffectiveTo to false on screen entry; each picker SelectedDate = If(its clear flag, Blank(), Parent.Default).
+- Existing reset icon OnSelect sets corresponding clear flag true and Reset(picker); picker OnChange clears corresponding flag when selected date is nonblank. Each card Update returns Blank when flagged or picker blank, otherwise SelectedDate. From tooltip corrected.
+- User reported "it works" following Clear From / Save / reopen instruction. Screenshot confirms Current view now displays TEST Tenant then TEST Landlord. Exact saved null values were not independently queried.
+- Prior classic DefaultDate instructions are superseded by these inspected modern-control properties.
+- Date cards still have DateTimeEdit variants and hour/minute controls; actual Dataverse date format/behavior remains uninspected. Do not claim Date Only metadata verified.
+- Remaining morning checks: end-before-start rejection, Cancel discard, request-contact isolation after location changes, dispatch action/navigation regression and app save/source capture. Dispatch v3 screenshot verifies non-overlapping columns; Location Contacts button bring-to-front and action retests not yet confirmed.
