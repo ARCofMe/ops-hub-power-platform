@@ -1,0 +1,2530 @@
+Screens:
+  DispatchQueueScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+      OnVisible: =Set(varSavingBlocker, false);
+    Children:
+    - galServiceRequests:
+        Control: Gallery@2.15.0
+        Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+        Properties:
+          BorderColor: =varTheme.Border
+          Fill: =varTheme.Surface
+          Height: =Max(100, Parent.Height - Self.Y - 16)
+          Items: |-
+            =Filter(
+                'Service Requests' As req,
+                (
+                    IsBlank(txtSearchRequests.Text) ||
+                    StartsWith(
+                        req.'Service Request Number',
+                        txtSearchRequests.Text
+                    )
+                ) &&
+                (
+                    drpQueueView.Selected.Value = "All Requests" ||
+
+                    (
+                        drpQueueView.Selected.Value = "Scheduled" &&
+                        req.'BlueFolder Status' = "Scheduled"
+                    ) ||
+
+                    (
+                        drpQueueView.Selected.Value = "Ready to Schedule" &&
+                        req.'Dispatch Stage' =
+                            'Dispatch Stage (Service Requests)'.'Ready to Schedule' &&
+                        req.'Triage Status' =
+                            'Triage Status (Service Requests)'.Complete &&
+                        req.'BlueFolder Status' <> "Waiting Parts" &&
+                        req.'BlueFolder Status' <> "Scheduled" &&
+                        req.'BlueFolder Status' <> "Closed" &&
+                        With(
+                            {
+                                srNumber: req.'Service Request Number'
+                            },
+                            IsEmpty(
+                                Filter(
+                                    'Readiness Blockers',
+                                    'Service Request'.'Service Request Number' =
+                                        srNumber &&
+                                    (
+                                        'Blocker Status' =
+                                            'Blocker Status (Readiness Blockers)'.Open ||
+                                        'Blocker Status' =
+                                            'Blocker Status (Readiness Blockers)'.'In Progress'
+                                    )
+                                )
+                            )
+                        )
+                    ) ||
+
+                    (
+                        drpQueueView.Selected.Value = "Needs Action" &&
+                        req.'BlueFolder Status' <> "Scheduled" &&
+                        req.'BlueFolder Status' <> "Closed"
+                    )
+                )
+            )
+          OnSelect: |-
+            =Set(varSelectedRequest, ThisItem);
+            If(
+                varShowTriagePanel,
+                Set(varTriageRequest, ThisItem);
+                Set(varComplaintExpanded, false);
+                Reset(drpTriageStatus);
+                Reset(txtTriageNotes)
+            )
+          TemplateFill: |-
+            =If(
+                ThisItem.IsSelected,
+                varTheme.SurfaceAlt,
+                varTheme.Surface
+            )
+          TemplateSize: =140
+          X: =16
+          Y: =150
+          Width: =RoundDown(Parent.Width * 0.22, 0) - 24
+          BorderThickness: =1
+        Children:
+        - lblDQServiceRequestNumber:
+            Control: Label@2.5.1
+            Properties:
+              BorderColor: =RGBA(0, 0, 0, 1)
+              Color: =varTheme.Text
+              Font: =Font.'Open Sans'
+              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+              Height: =26
+              OnSelect: =Select(Parent)
+              PaddingBottom: =0
+              PaddingLeft: =0
+              PaddingRight: =0
+              PaddingTop: =0
+              Size: =11
+              Text: |-
+                =Concatenate(
+                    "Request #",
+                    ThisItem.'Service Request Number'
+                )
+              VerticalAlign: =VerticalAlign.Top
+              Width: =Parent.TemplateWidth - 24
+              X: =10
+              Y: =8
+        - lblDQCustomerName:
+            Control: Label@2.5.1
+            Properties:
+              BorderColor: =RGBA(0, 0, 0, 1)
+              Color: =varTheme.Text
+              Font: =Font.'Open Sans'
+              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+              Height: =26
+              OnSelect: =Select(Parent)
+              PaddingBottom: =0
+              PaddingLeft: =0
+              PaddingRight: =0
+              PaddingTop: =0
+              Text: =ThisItem.'Customer Name'
+              VerticalAlign: =VerticalAlign.Top
+              Width: =Parent.TemplateWidth - 24
+              X: =10
+              Y: =36
+              Size: =11
+        - lblDQApplianceInfo:
+            Control: Label@2.5.1
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Color: =varTheme.Text
+              Font: =Font.'Open Sans'
+              Height: =20
+              OnSelect: =Select(Parent)
+              PaddingBottom: =0
+              PaddingTop: =0
+              Size: =9
+              Text: =ThisItem.'Appliance Brand' & " " & ThisItem.'Appliance Type'
+              Width: =Parent.TemplateWidth - 24
+              X: =10
+              Y: =92
+        - lblDQServiceAddress:
+            Control: Label@2.5.1
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Color: =varTheme.Text
+              Font: =Font.'Open Sans'
+              Height: =20
+              OnSelect: =Select(Parent)
+              PaddingBottom: =0
+              PaddingTop: =0
+              Size: =9
+              Text: |-
+                =With(
+                    {
+                        location: Trim(
+                            Last(
+                                Split(ThisItem.'Service Address', ",")
+                            ).Value
+                        )
+                    },
+                    Trim(
+                        If(
+                            IsMatch(
+                                location,
+                                ".*\s\d{5}(-\d{4})?$"
+                            ),
+                            Left(
+                                location,
+                                Len(location) -
+                                If(
+                                    IsMatch(location, ".*\d{5}-\d{4}$"),
+                                    11,
+                                    6
+                                )
+                            ),
+                            location
+                        )
+                    )
+                )
+              Width: =Parent.TemplateWidth - 24
+              Wrap: =false
+              X: =10
+              Y: =114
+        - lblDispatchStage:
+            Control: Label@2.5.1
+            Properties:
+              Align: =Align.Center
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Color: =varTheme.Text
+              Font: =Font.'Open Sans'
+              Height: =30
+              OnSelect: =Select(Parent)
+              Text: |-
+                =If(
+                    IsBlank(ThisItem.'Dispatch Stage'),
+                    If(
+                        ThisItem.'BlueFolder Status' = "Scheduled",
+                        "Scheduled",
+                        "Needs Review"
+                    ),
+                    Text(ThisItem.'Dispatch Stage')
+                )
+              Visible: =false
+              Width: =164
+              X: =464
+              Y: =10
+        - lblBlueFolderStatus:
+            Control: Label@2.5.1
+            Properties:
+              Align: =Align.Center
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Color: =varTheme.Text
+              Font: =Font.'Open Sans'
+              Height: =48
+              OnSelect: =Select(Parent)
+              Text: |
+                =
+                "BF: " & Coalesce(
+                    ThisItem.'BlueFolder Status',
+                    "Unknown"
+                )
+              VerticalAlign: =VerticalAlign.Top
+              Visible: =false
+              Width: =lblDispatchStage.Width
+              X: =lblDispatchStage.X
+              Y: =lblDispatchStage.Y + lblDispatchStage.Height + 4
+        - lblReadiness:
+            Control: Label@2.5.1
+            Properties:
+              Align: =Align.Left
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Color: =If(ThisItem.'BlueFolder Status' = "Waiting Parts", If(varDarkMode, ColorValue("#FFBF69"), ColorValue("#8A4200")), varTheme.TextMuted)
+              Font: =Font.'Open Sans'
+              FontWeight: =FontWeight.Semibold
+              Text: |-
+                =If(
+                    ThisItem.'BlueFolder Status' = "Scheduled",
+                    "Scheduled",
+                    ThisItem.'BlueFolder Status' = "Waiting Parts",
+                    "Blocked — Parts",
+                    ThisItem.'Triage Status' <>
+                        'Triage Status (Service Requests)'.Complete,
+                    "Needs Triage",
+                    ThisItem.'Dispatch Stage' =
+                        'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                    "Ready to Schedule",
+                    "Needs Readiness Review"
+                )
+              Width: =Parent.TemplateWidth - 24
+              X: =10
+              Y: =66
+              Height: =24
+              Size: =10
+        - Separator2_2:
+            Control: Rectangle@2.3.0
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Fill: =varTheme.Border
+              Height: =1
+              OnSelect: =Select(Parent)
+              Width: =Parent.TemplateWidth
+              Y: =Parent.TemplateHeight - Self.Height
+        - Rectangle1:
+            Control: Rectangle@2.3.0
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Fill: =RGBA(0, 18, 107, 1)
+              Height: =Parent.TemplateHeight - Separator2_2.Height
+              OnSelect: =Select(Parent)
+              Visible: =ThisItem.IsSelected
+              Width: =4
+    - txtSearchRequests:
+        Control: Classic/TextInput@2.3.2
+        Properties:
+          BorderColor: =varTheme.Border
+          Color: =varTheme.Text
+          Default: '='
+          Fill: =varTheme.Surface
+          Font: =Font.'Open Sans'
+          HintText: ="Search by request number..."
+          HoverBorderColor: =RGBA(0, 18, 107, 1)
+          HoverFill: =RGBA(186, 202, 226, 1)
+          OnChange: |-
+            =Set(varShowTriagePanel, false);
+            Set(varSelectedRequest, Blank())
+          Width: =RoundDown(Parent.Width * 0.22, 0) - 24
+          X: =16
+          Y: =92
+          Height: =38
+    - frmRequestDetails:
+        Control: FormViewer@2.3.4
+        Layout: Vertical
+        Properties:
+          BorderColor: =varTheme.Border
+          DataSource: ='Service Requests'
+          Fill: =varTheme.Surface
+          Height: =Max(100, Parent.Height - Self.Y - 16)
+          Item: =galServiceRequests.Selected
+          NumberOfColumns: =2
+          Visible: =false
+          Width: =RoundDown((Parent.Width - Self.X - 32) * 0.52, 0)
+          X: =galServiceRequests.X + galServiceRequests.Width + 16
+          Y: =202
+          BorderThickness: =1
+        Children:
+        - Service Request Number_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_servicerequestnumber"
+              Default: =ThisItem.'Service Request Number'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Service Request Number')
+              Required: =true
+              Width: =Parent.Width / 2
+              X: =0
+              Y: =0
+              Height: =84
+            Children:
+            - lblDataCardDisplayName1:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue1:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Customer Name_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_customername"
+              Default: =ThisItem.'Customer Name'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Customer Name')
+              Required: =false
+              Width: =Parent.Width
+              X: =0
+              Y: =1
+              Height: =84
+            Children:
+            - lblDataCardDisplayName2:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue2:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Customer Phone_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_customerphone"
+              Default: =ThisItem.'Customer Phone'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Customer Phone')
+              Required: =false
+              Width: =Parent.Width / 2
+              X: =1
+              Y: =0
+              Height: =84
+            Children:
+            - lblDataCardDisplayName3:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue3:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Appliance Brand_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_appliancebrand"
+              Default: =ThisItem.'Appliance Brand'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Appliance Brand')
+              Required: =false
+              Width: =Parent.Width / 2
+              X: =0
+              Y: =4
+              Height: =84
+            Children:
+            - lblDataCardDisplayName5:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue5:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Appliance Type_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_appliancetype"
+              Default: =ThisItem.'Appliance Type'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Appliance Type')
+              Required: =false
+              Width: =Parent.Width / 2
+              X: =1
+              Y: =4
+              Height: =84
+            Children:
+            - lblDataCardDisplayName4:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue4:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Model Number_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_modelnumber"
+              Default: =ThisItem.'Model Number'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Model Number')
+              Required: =false
+              Width: =Parent.Width / 2
+              X: =0
+              Y: =5
+              Height: =84
+            Children:
+            - lblDataCardDisplayName6:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue6:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Serial Number_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_serialnumber"
+              Default: =ThisItem.'Serial Number'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Serial Number')
+              Required: =false
+              Width: =Parent.Width / 2
+              X: =1
+              Y: =5
+              Height: =84
+            Children:
+            - lblDataCardDisplayName7:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue7:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Complaint_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_complaint"
+              Default: =ThisItem.Complaint
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,Complaint)
+              Required: =false
+              Width: =Parent.Width
+              X: =0
+              Y: =3
+              Height: =120
+            Children:
+            - lblDataCardDisplayName8:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue8:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Service Address_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_serviceaddress"
+              Default: =ThisItem.'Service Address'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Service Address')
+              Height: =120
+              Required: =false
+              Width: =Parent.Width
+              X: =0
+              Y: =2
+            Children:
+            - lblRequestServiceLocation:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Accent
+                  Font: =Font.'Open Sans'
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Text: |-
+                    =With(
+                        {
+                            location:
+                                galServiceRequests.Selected.'Service Location'
+                        },
+                        If(
+                            IsBlank(location),
+                            "Linked location: Not linked",
+                            "Linked location: " &
+                            location.'Service Location Name'
+                        )
+                    )
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =76
+                  Size: =11
+                  Height: =32
+            - lblDataCardDisplayName10:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue10:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+        - Dispatch Stage_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicComboBoxOptionSetSingleView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="cr746_dispatchstage"
+              Default: =ThisItem.'Dispatch Stage'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'Dispatch Stage')
+              Required: =false
+              Update: =DataCardValue11.Selected
+              Width: =Parent.Width / 2
+              X: =0
+              Y: =6
+              Height: =84
+            Children:
+            - lblDataCardDisplayName11:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - DataCardValue11:
+                Control: Classic/ComboBox@2.4.0
+                MetadataKey: FieldValue
+                Properties:
+                  BorderColor: =varTheme.Border
+                  ChevronBackground: =RGBA(56, 96, 178, 1)
+                  ChevronFill: =RGBA(255, 255, 255, 1)
+                  ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                  ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                  Color: =varTheme.Text
+                  DefaultSelectedItems: =[Parent.Default]
+                  DisplayMode: =Parent.DisplayMode
+                  Fill: =varTheme.Surface
+                  Font: =Font.'Open Sans'
+                  HoverFill: =RGBA(186, 202, 226, 1)
+                  IsSearchable: =false
+                  Items: =Choices('Dispatch Stage (Service Requests)')
+                  PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(0, 18, 107, 1)
+                  SelectMultiple: =false
+                  SelectionColor: =RGBA(255, 255, 255, 1)
+                  SelectionFill: =RGBA(56, 96, 178, 1)
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Height: =32
+            - lblDataCardErrorMessage1:
+                Control: Label@2.5.1
+                MetadataKey: ErrorMessage
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =RGBA(168, 0, 0, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =10
+                  Live: =Live.Assertive
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: =Parent.Error
+                  Visible: =Parent.DisplayMode=DisplayMode.Edit
+                  Width: =Parent.Width - 60
+                  X: =30
+                  Y: =DataCardValue11.Y + DataCardValue11.Height
+            - lblStarSymbol:
+                Control: Label@2.5.1
+                MetadataKey: FieldRequired
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =lblDataCardDisplayName11.Height
+                  Text: ="*"
+                  Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                  Width: =30
+                  Wrap: =false
+                  Y: =lblDataCardDisplayName11.Y
+        - BlueFolder Status_DataCard1:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualView
+            IsLocked: true
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              DataField: ="arcom_bluefolderstatus"
+              Default: =ThisItem.'BlueFolder Status'
+              DisplayName: =DataSourceInfo([@'Service Requests'],DataSourceInfo.DisplayName,'BlueFolder Status')
+              Required: =false
+              Width: =Parent.Width / 2
+              X: =1
+              Y: =6
+              Height: =84
+            Children:
+            - lblDataCardDisplayName12:
+                Control: Label@2.5.1
+                MetadataKey: FieldName
+                Properties:
+                  AutoHeight: =false
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Text: =Parent.DisplayName
+                  Width: =Parent.Width - 32
+                  Wrap: =false
+                  X: =16
+                  Y: =8
+                  Size: =10
+            - lblDataCardDefaultValue12:
+                Control: Label@2.5.1
+                MetadataKey: FieldValue
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: =Parent.DisplayMode
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Text: =Parent.Default
+                  Width: =Parent.Width - 32
+                  X: =16
+                  Y: =34
+                  Size: =12
+    - btnLocationContacts:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderColor: =varTheme.Border
+          Color: =varTheme.Text
+          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+          DisplayMode: |-
+            =If(
+                IsBlank(galServiceRequests.Selected.'Service Location'),
+                DisplayMode.Disabled,
+                DisplayMode.Edit
+            )
+          Fill: =varTheme.Surface
+          Font: =Font.'Open Sans'
+          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+          HoverColor: =RGBA(255, 255, 255, 1)
+          HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+          OnSelect: |-
+            =Set(
+                varSelectedServiceLocation,
+                galServiceRequests.Selected.'Service Location'
+            );
+            Navigate(
+                LocationContactsScreen,
+                ScreenTransition.Fade
+            )
+          PressedBorderColor: =Self.Fill
+          PressedColor: =Self.Fill
+          PressedFill: =Self.Color
+          Text: ="Location Contacts"
+          Width: =150
+          X: =RoundDown(Parent.Width * 0.60, 0) - Self.Width - 32
+          Y: =164
+          Height: =36
+          Size: =10
+          BorderThickness: =1
+          Visible: =true
+    - drpQueueView:
+        Control: Classic/DropDown@2.3.1
+        Properties:
+          BorderColor: =varTheme.Border
+          ChevronBackground: =varTheme.Accent
+          ChevronFill: =varTheme.OnAccent
+          ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+          ChevronHoverFill: =RGBA(255, 255, 255, 1)
+          Color: =varTheme.Text
+          Default: ="Needs Action"
+          Fill: =varTheme.Surface
+          Font: =Font.'Open Sans'
+          HoverFill: =RGBA(186, 202, 226, 1)
+          Items: |-
+            =[
+                "Needs Action",
+                "Ready to Schedule",
+                "Scheduled",
+                "All Requests"
+            ]
+          Items.Value: =Value
+          OnChange: |-
+            =Set(varShowTriagePanel, false);
+            Set(varSelectedRequest, Blank())
+          PressedColor: =RGBA(255, 255, 255, 1)
+          PressedFill: =RGBA(0, 18, 107, 1)
+          SelectionColor: =varTheme.Text
+          SelectionFill: =RGBA(56, 96, 178, 1)
+          X: =galServiceRequests.X + galServiceRequests.Width + 16
+          Y: =92
+          Width: =210
+          Height: =38
+    - icoRefreshQueue:
+        Control: Classic/Icon@2.5.0
+        Properties:
+          BorderColor: =RGBA(0, 18, 107, 1)
+          Color: =varTheme.Accent
+          Height: =32
+          HoverColor: =varTheme.Text
+          Icon: =Icon.Reload
+          OnSelect: |-
+            =Set(varShowTriagePanel, false);
+            Set(varSelectedRequest, Blank());
+
+            IfError(
+                Refresh('Service Requests');
+                Notify(
+                    "Service requests refreshed.",
+                    NotificationType.Success
+                ),
+                Notify(
+                    "Unable to refresh service requests.",
+                    NotificationType.Error
+                )
+            )
+          Tooltip: ="Refresh service requests"
+          Width: =32
+          X: =drpQueueView.X + drpQueueView.Width + 12
+          Y: =95
+    - btnReviewTriage:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderColor: =varTheme.Accent
+          Color: =varTheme.OnAccent
+          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+          DisplayMode: |-
+            =If(
+                IsBlank(galServiceRequests.Selected),
+                DisplayMode.Disabled,
+                DisplayMode.Edit
+            )
+          Fill: =varTheme.Accent
+          Font: =Font.'Open Sans'
+          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+          HoverColor: =varTheme.OnAccent
+          HoverFill: =ColorFade(varTheme.Accent, -10%)
+          OnSelect: |
+            =
+            Set(varShowBlockerDetails, false);
+            Set(varSelectedBlocker, Blank());
+            Set(varShowAddBlocker, false);
+            Set(varTriageRequest, galServiceRequests.Selected);
+            Set(varShowTriagePanel, true)
+          PressedBorderColor: =Self.Fill
+          PressedColor: =Self.Fill
+          PressedFill: =Self.Color
+          Text: ="Review / Triage"
+          X: =icoRefreshQueue.X + icoRefreshQueue.Width + 16
+          Y: =92
+          Width: =155
+          Height: =38
+          Size: =11
+    - lblQueueEmpty:
+        Control: Label@2.5.1
+        Properties:
+          BorderColor: =RGBA(0, 18, 107, 1)
+          Color: =varTheme.Text
+          Font: =Font.'Open Sans'
+          HoverColor: =varTheme.Text
+          Text: ="No requests match this view and search."
+          Visible: =IsEmpty(galServiceRequests.AllItems)
+          Width: =galServiceRequests.Width - 32
+          X: =galServiceRequests.X + 16
+          Y: =galServiceRequests.Y + 24
+    - btnTerritoryRoutePlanner:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderColor: =varTheme.Accent
+          Color: =varTheme.OnAccent
+          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+          Fill: =varTheme.Accent
+          Font: =Font.'Open Sans'
+          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+          HoverColor: =varTheme.OnAccent
+          HoverFill: =ColorFade(varTheme.Accent, -10%)
+          OnSelect: |-
+            =Navigate(
+                RoutePlanningScreen,
+                ScreenTransition.Fade
+            )
+          PressedBorderColor: =Self.Fill
+          PressedColor: =Self.Fill
+          PressedFill: =Self.Color
+          Size: =11
+          Text: ="Territory & Route Planner"
+          Width: =220
+          X: =btnReviewTriage.X + btnReviewTriage.Width + 12
+          Y: =92
+          Height: =38
+    - conDQOverview:
+        Control: GroupContainer@1.5.0
+        Variant: ManualLayout
+        Properties:
+          X: =RoundDown(Parent.Width * 0.22, 0) + 8
+          Y: =150
+          Width: =RoundDown(Parent.Width * 0.38, 0) - 24
+          Height: =Parent.Height - 166
+          Fill: =varTheme.Surface
+          BorderColor: =varTheme.Border
+          BorderThickness: =1
+        Children:
+        - lblDQCardHeading:
+            Control: Label@2.5.1
+            Properties:
+              Text: ="Request Overview"
+              X: =16
+              Y: =14
+              Width: =Parent.Width - 32
+              Height: =34
+              Color: =varTheme.Text
+              Size: =17
+              VerticalAlign: =VerticalAlign.Top
+              Wrap: =true
+        - lblDQCardNumber:
+            Control: Label@2.5.1
+            Properties:
+              Text: =If(IsBlank(galServiceRequests.Selected.'Service Request Number'), "Select a request", "SR " & galServiceRequests.Selected.'Service Request Number')
+              X: =16
+              Y: =56
+              Width: =Parent.Width - 32
+              Height: =32
+              Color: =varTheme.Text
+              Size: =15
+              VerticalAlign: =VerticalAlign.Top
+              Wrap: =true
+        - lblDQCardCustomer:
+            Control: Label@2.5.1
+            Properties:
+              Text: '=Coalesce(galServiceRequests.Selected.''Customer Name'', "Customer not recorded") & Char(10) & "Phone: " & Coalesce(galServiceRequests.Selected.''Customer Phone'', "Not recorded")'
+              X: =16
+              Y: =96
+              Width: =Parent.Width - 32
+              Height: =66
+              Color: =varTheme.Text
+              Size: =12
+              VerticalAlign: =VerticalAlign.Top
+              Wrap: =true
+        - lblDQCardAddress:
+            Control: Label@2.5.1
+            Properties:
+              Text: '="SERVICE ADDRESS" & Char(10) & Coalesce(galServiceRequests.Selected.''Service Address'', "Not recorded") & Char(10) & "Linked: " & Coalesce(galServiceRequests.Selected.''Service Location''.''Service Location Name'', "Not linked")'
+              X: =16
+              Y: =174
+              Width: =Parent.Width - 32
+              Height: =94
+              Color: =varTheme.Text
+              Size: =12
+              VerticalAlign: =VerticalAlign.Top
+              Wrap: =true
+        - lblDQCardEquipment:
+            Control: Label@2.5.1
+            Properties:
+              Text: '="EQUIPMENT" & Char(10) & Coalesce(galServiceRequests.Selected.''Appliance Brand'', "") & " " & Coalesce(galServiceRequests.Selected.''Appliance Type'', "") & Char(10) & "Model: " & Coalesce(galServiceRequests.Selected.''Model Number'', "Not recorded") & Char(10) & "Serial: " & Coalesce(galServiceRequests.Selected.''Serial Number'', "Not recorded")'
+              X: =16
+              Y: =280
+              Width: =Parent.Width - 32
+              Height: =110
+              Color: =varTheme.Text
+              Size: =12
+              VerticalAlign: =VerticalAlign.Top
+              Wrap: =true
+        - lblDQCardComplaint:
+            Control: Label@2.5.1
+            Properties:
+              Text: ="COMPLAINT" & Char(10) & Coalesce(galServiceRequests.Selected.Complaint, "Not recorded")
+              X: =16
+              Y: =402
+              Width: =Parent.Width - 32
+              Height: =110
+              Color: =varTheme.Text
+              Size: =12
+              VerticalAlign: =VerticalAlign.Top
+              Wrap: =true
+        - lblDQCardReadiness:
+            Control: Label@2.5.1
+            Properties:
+              Text: '="READINESS" & Char(10) & "Triage: " & Coalesce(Text(galServiceRequests.Selected.''Triage Status''), "Not set") & Char(10) & "Dispatch: " & Coalesce(Text(galServiceRequests.Selected.''Dispatch Stage''), "Not set") & Char(10) & "BlueFolder: " & Coalesce(galServiceRequests.Selected.''BlueFolder Status'', "Unknown")'
+              X: =16
+              Y: =524
+              Width: =Parent.Width - 32
+              Height: =110
+              Color: =varTheme.Text
+              Size: =12
+              VerticalAlign: =VerticalAlign.Top
+              Wrap: =true
+    - conRequestContacts:
+        Control: GroupContainer@1.5.0
+        Variant: ManualLayout
+        Properties:
+          Height: =Max(100, Parent.Height - Self.Y - 16)
+          Width: =Parent.Width - RoundDown(Parent.Width * 0.60, 0) - 16
+          X: =RoundDown(Parent.Width * 0.60, 0)
+          Y: =150
+          Fill: =varTheme.Surface
+          BorderColor: =varTheme.Border
+          BorderThickness: =1
+        Children:
+        - conRequestContactsHeader:
+            Control: GroupContainer@1.5.0
+            Variant: ManualLayout
+            Properties:
+              Fill: =varTheme.Surface
+              RadiusBottomLeft: =0
+              RadiusBottomRight: =0
+              RadiusTopLeft: =0
+              RadiusTopRight: =0
+              X: =8
+              Y: =8
+              Height: =44
+              Width: =Parent.Width - 16
+            Children:
+            - lblRequestContactsHeader:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Text: ="Request Contacts"
+                  X: =8
+                  Y: =0
+                  Size: =15
+                  Width: =Parent.Width - 140
+                  Height: =40
+            - btnDQAddContact:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorFade(Self.Fill, -15%)
+                  Color: =varTheme.Text
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  DisplayMode: |-
+                    =If(
+                        IsBlank(galServiceRequests.Selected.'Service Request Number'),
+                        DisplayMode.Disabled,
+                        DisplayMode.Edit
+                    )
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Open Sans'
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                  OnSelect: |-
+                    =Set(
+                        varRequestForContact,
+                        galServiceRequests.Selected
+                    );
+                    Set(varRequestContactToEdit, Blank());
+                    NewForm(frmRequestContactEdit);
+                    Navigate(
+                        RequestContactEditScreen,
+                        ScreenTransition.Fade
+                    )
+                  PressedBorderColor: =Self.Fill
+                  PressedColor: =Self.Fill
+                  PressedFill: =Self.Color
+                  Size: =11
+                  Text: ="Add Contact"
+                  Width: =112
+                  X: =Parent.Width - Self.Width - 8
+                  Y: =4
+                  Height: =34
+        - galRequestContacts:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Fill: =varTheme.Surface
+              Height: =Parent.Height - 64
+              Items: |-
+                =With(
+                    {
+                        srNumber: galServiceRequests.Selected.'Service Request Number'
+                    },
+                    Sort(
+                        Filter(
+                            'Service Request Contacts',
+                            'Service Request'.'Service Request Number' = srNumber
+                        ),
+                        'Contact Priority',
+                        SortOrder.Ascending
+                    )
+                )
+              TemplateSize: =190
+              Width: =Parent.Width - 16
+              X: =8
+              Y: =56
+              TemplatePadding: =6
+              TemplateFill: =varTheme.Surface
+            Children:
+            - Title2:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Normal
+                  Height: =134
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =11
+                  Text: |-
+                    =ThisItem.Contact.'Full Name' &
+                    Char(10) &
+                    Concat(
+                        ThisItem.Roles,
+                        Text(Value),
+                        ", "
+                    ) &
+                    Char(10) &
+                    "Mobile: " &
+                    Coalesce(ThisItem.Contact.'Mobile Phone', "Not provided") &
+                    Char(10) &
+                    "Business: " &
+                    Coalesce(ThisItem.Contact.'Business Phone', "Not provided") &
+                    Char(10) &
+                    Coalesce(ThisItem.'Contact Instructions', "")
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 24
+                  X: =12
+                  Y: =8
+            - btnEditRequestPerson:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.Text
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =varTheme.OnAccent
+                  HoverFill: =varTheme.Accent
+                  OnSelect: |-
+                    =Set(
+                        varContactToEdit,
+                        ThisItem.Contact
+                    );
+                    EditForm(frmContactEdit);
+                    Navigate(
+                        ContactEditScreen,
+                        ScreenTransition.Fade
+                    )
+                  PressedBorderColor: =Self.Fill
+                  PressedColor: =Self.Fill
+                  PressedFill: =Self.Color
+                  Text: ="Edit Person"
+                  Width: =124
+                  Y: =150
+                  X: =12
+                  Size: =10
+                  BorderThickness: =1
+            - btnEditRequestRoles:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.Text
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =varTheme.OnAccent
+                  HoverFill: =varTheme.Accent
+                  OnSelect: |-
+                    =Set(varRequestContactToEdit, ThisItem);
+                    EditForm(frmRequestContactEdit);
+                    Navigate(
+                        RequestContactEditScreen,
+                        ScreenTransition.Fade
+                    )
+                  PressedBorderColor: =Self.Fill
+                  PressedColor: =Self.Fill
+                  PressedFill: =Self.Color
+                  Size: =10
+                  Text: ="Edit Request Roles"
+                  Width: =166
+                  Y: =150
+                  X: =148
+                  BorderThickness: =1
+            - Separator2_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =varTheme.Border
+                  Height: =1
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height
+    - lblDispatchQueueHeader:
+        Control: Label@2.5.1
+        Properties:
+          Color: =varTheme.OnHeader
+          Fill: =varTheme.Header
+          FontWeight: =FontWeight.Semibold
+          Height: =72
+          PaddingLeft: =24
+          Size: =21
+          Text: ="Dispatch Queue"
+          Width: =Parent.Width
+    - btnQueueTheme:
+        Control: Classic/Button@2.2.0
+        Properties:
+          BorderColor: =varTheme.Border
+          Color: =varTheme.Text
+          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+          Fill: =varTheme.Surface
+          Font: =Font.'Open Sans'
+          Height: =36
+          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+          HoverColor: =varTheme.Text
+          HoverFill: =varTheme.SurfaceAlt
+          OnSelect: |-
+            =Set(varDarkMode, !varDarkMode);
+            Set(
+                varTheme,
+                If(varDarkMode, varThemeDark, varThemeLight)
+            )
+          PressedBorderColor: =Self.Fill
+          PressedColor: =Self.Fill
+          PressedFill: =Self.Color
+          Text: =If(varDarkMode, "Light mode", "Dark mode")
+          Width: =120
+          X: =Parent.Width - Self.Width - 24
+          Y: =20
+    - lblDQOverviewHeading:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Request Overview"
+          Color: =varTheme.Text
+          FontWeight: =FontWeight.Semibold
+          Size: =16
+          X: =frmRequestDetails.X
+          Y: =150
+          Width: =Max(100, frmRequestDetails.Width - 170)
+          Height: =36
+          Visible: =false
+    - conTriagePanel:
+        Control: GroupContainer@1.5.0
+        Variant: ManualLayout
+        Properties:
+          Fill: =varTheme.Surface
+          Height: =Parent.Height
+          Visible: =varShowTriagePanel
+          Width: =440
+          X: =Parent.Width - Self.Width
+        Children:
+        - btnMarkReadyToSchedule:
+            Control: Classic/Button@2.2.0
+            Properties:
+              BorderColor: =ColorFade(Self.Fill, -15%)
+              Color: =RGBA(255, 255, 255, 1)
+              DisabledBorderColor: =RGBA(166, 166, 166, 1)
+              DisplayMode: |-
+                =If(
+                    varTriageRequest.'BlueFolder Status' = "Waiting Parts" ||
+                    varTriageRequest.'Triage Status' <>
+                        'Triage Status (Service Requests)'.Complete ||
+                    varTriageRequest.'Dispatch Stage' =
+                        'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                    DisplayMode.Disabled,
+                    DisplayMode.Edit
+                )
+              Fill: =RGBA(56, 96, 178, 1)
+              Font: =Font.'Open Sans'
+              HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+              HoverColor: =RGBA(255, 255, 255, 1)
+              HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+              OnSelect: |
+                =
+                Set(varSavingDispatch, true);
+
+                Refresh('Service Requests');
+                Refresh('Readiness Blockers');
+
+                With(
+                    {
+                        currentRequest: LookUp(
+                            'Service Requests',
+                            'Service Request Number' =
+                                varTriageRequest.'Service Request Number'
+                        )
+                    },
+                    If(
+                        IsBlank(currentRequest),
+                        Notify(
+                            "Service request could not be found.",
+                            NotificationType.Error
+                        ),
+
+                        CountRows(
+                            Filter(
+                                'Readiness Blockers',
+                                'Service Request'.'Service Request Number' =
+                                    currentRequest.'Service Request Number' &&
+                                (
+                                    'Blocker Status' =
+                                        'Blocker Status (Readiness Blockers)'.Open ||
+                                    'Blocker Status' =
+                                        'Blocker Status (Readiness Blockers)'.'In Progress'
+                                )
+                            )
+                        ) > 0,
+                        Notify(
+                            "Cannot schedule: unresolved readiness blockers exist.",
+                            NotificationType.Warning
+                        ),
+
+                        currentRequest.'BlueFolder Status' = "Waiting Parts",
+                        Notify(
+                            "Cannot schedule: BlueFolder reports Waiting Parts.",
+                            NotificationType.Warning
+                        ),
+
+                        currentRequest.'BlueFolder Status' = "Scheduled",
+                        Notify(
+                            "Cannot mark Ready to Schedule: this request is already scheduled in BlueFolder.",
+                            NotificationType.Warning
+                        ),
+
+                        currentRequest.'Triage Status' <>
+                            'Triage Status (Service Requests)'.Complete,
+                        Notify(
+                            "Complete triage before scheduling.",
+                            NotificationType.Warning
+                        ),
+
+                        currentRequest.'Dispatch Stage' =
+                            'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                        Notify(
+                            "This request is already Ready to Schedule.",
+                            NotificationType.Information
+                        ),
+
+                        IfError(
+                            Set(
+                                varSelectedRequest,
+                                Patch(
+                                    'Service Requests',
+                                    currentRequest,
+                                    {
+                                        'Dispatch Stage':
+                                            'Dispatch Stage (Service Requests)'.'Ready to Schedule'
+                                    }
+                                )
+                            );
+                            Set(varTriageRequest, varSelectedRequest);
+                            Notify(
+                                "Request marked Ready to Schedule.",
+                                NotificationType.Success
+                            ),
+                            Notify(
+                                "Failed to update dispatch stage.",
+                                NotificationType.Error
+                            )
+                        )
+                    )
+                );
+
+                Set(varSavingDispatch, false)
+              PressedBorderColor: =Self.Fill
+              PressedColor: =Self.Fill
+              PressedFill: =Self.Color
+              Size: =16
+              Text: ="Mark Ready to Schedule"
+              Width: =300
+              X: =16
+              Y: =12
+        - btnCloseTriage:
+            Control: Classic/Icon@2.5.0
+            Properties:
+              BorderColor: =RGBA(0, 18, 107, 1)
+              Color: =varTheme.TextMuted
+              Height: =32
+              HoverColor: =varTheme.Text
+              Icon: =Icon.Cancel
+              OnSelect: =Set(varShowTriagePanel, false)
+              Width: =32
+              X: =Parent.Width - Self.Width - 16
+              Y: =16
+        - btnSaveTriage:
+            Control: Classic/Button@2.2.0
+            Properties:
+              BorderColor: =ColorFade(Self.Fill, -15%)
+              Color: =RGBA(255, 255, 255, 1)
+              DisabledBorderColor: =RGBA(166, 166, 166, 1)
+              Fill: =RGBA(56, 96, 178, 1)
+              Font: =Font.'Open Sans'
+              Height: =36
+              HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+              HoverColor: =RGBA(255, 255, 255, 1)
+              HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+              OnSelect: |-
+                =IfError(
+                    Patch(
+                        'Service Requests',
+                        LookUp(
+                            'Service Requests',
+                            'Service Request Number' = varTriageRequest.'Service Request Number'
+                        ),
+                        {
+                            'Triage Status': drpTriageStatus.Selected.Value,
+                            'Triage Notes': txtTriageNotes.Text
+                        }
+                    ),
+                    Notify(
+                        "Unable to save triage.",
+                        NotificationType.Error
+                    ),
+                    Notify(
+                        "Triage saved successfully.",
+                        NotificationType.Success
+                    );
+                    Refresh('Service Requests');
+                    Set(
+                        varTriageRequest,
+                        LookUp(
+                            'Service Requests',
+                            'Service Request Number' = varTriageRequest.'Service Request Number'
+                        )
+                    )
+                )
+              PressedBorderColor: =Self.Fill
+              PressedColor: =Self.Fill
+              PressedFill: =Self.Color
+              Text: ="Save Triage"
+              Visible: =!varShowAddBlocker
+              Width: =130
+              X: =Parent.Width - Self.Width - 16
+              Y: =Parent.Height - Self.Height - 16
+        - conTriageContent:
+            Control: GroupContainer@1.5.0
+            Variant: AutoLayout
+            Properties:
+              Fill: =varTheme.SurfaceAlt
+              Height: =Parent.Height - Self.Y - 76
+              LayoutAlignItems: =LayoutAlignItems.Center
+              LayoutDirection: =LayoutDirection.Vertical
+              LayoutGap: =12
+              LayoutOverflowY: =LayoutOverflow.Scroll
+              PaddingBottom: =8
+              PaddingLeft: =8
+              PaddingRight: =8
+              PaddingTop: =8
+              Width: =Parent.Width - 32
+              X: =16
+              Y: =70
+            Children:
+            - lblTriageRequestNumber:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  Size: =18
+                  Text: '="Request #" & varSelectedRequest.''Service Request Number'''
+                  Width: =Parent.Width - 48
+                  X: =40
+                  Y: =40
+            - lblTriageCustomer:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =32
+                  Text: =varSelectedRequest.'Customer Name'
+                  Width: =Parent.Width - 48
+                  X: =40
+                  Y: =lblTriageRequestNumber.Y + lblTriageRequestNumber.Height + 8
+            - lblTriagePhone:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  DisplayMode: |-
+                    =If(
+                        IsBlank(varSelectedRequest.'Customer Phone'),
+                        DisplayMode.Disabled,
+                        DisplayMode.Edit
+                    )
+                  Font: =Font.'Open Sans'
+                  Height: =32
+                  OnSelect: =Launch("tel:" & varSelectedRequest.'Customer Phone')
+                  Text: =Coalesce(varSelectedRequest.'Customer Phone', "No phone provided")
+                  Width: =Parent.Width - 48
+                  X: =40
+                  Y: =lblTriageCustomer.Y + lblTriageCustomer.Height + 12
+            - lblTriageAddress:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Text: =Coalesce(varSelectedRequest.'Service Address', "No address provided")
+                  Width: =Parent.Width - 48
+                  X: =40
+                  Y: =lblTriagePhone.Y + lblTriagePhone.Height + 8
+            - lblTriageBFStatus:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Text: '="BlueFolder: " & Coalesce(varSelectedRequest.''BlueFolder Status'', "Unknown")'
+                  Width: =Parent.Width - 48
+                  X: =40
+                  Y: =lblTriageAddress.Y + lblTriageAddress.Height + 20
+            - lblTriageStage:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Text: '="Dispatch stage: " & Coalesce(Text(varSelectedRequest.''Dispatch Stage''), "Not set")'
+                  Width: =Parent.Width - 48
+                  X: =40
+                  Y: =lblTriageBFStatus.Y + lblTriageBFStatus.Height + 8
+            - lblTriageComplaint:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =Max(100, Parent.Height - Self.Y - 24)
+                  Overflow: =Overflow.Scroll
+                  Text: |
+                    =
+                    If(
+                        varComplaintExpanded,
+                        Coalesce(varTriageRequest.Complaint, ""),
+                        With(
+                            {
+                                complaintText: Coalesce(varTriageRequest.Complaint, "")
+                            },
+                            If(
+                                Len(complaintText) > 180,
+                                Left(complaintText, 180) & "…",
+                                complaintText
+                            )
+                        )
+                    )
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.Width - 48
+                  X: =40
+                  Y: =lblTriageStage.Y + lblTriageStage.Height + 20
+            - btnToggleComplaintDetails:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =ColorFade(Self.Fill, -15%)
+                  BorderThickness: =0
+                  Color: =ColorValue("#2563EB")
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Open Sans'
+                  Height: =30
+                  HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  OnSelect: |-
+                    =Set(
+                        varComplaintExpanded,
+                        !varComplaintExpanded
+                    )
+                  PressedBorderColor: =Self.Fill
+                  PressedColor: =Self.Fill
+                  PressedFill: =Self.Color
+                  Text: |-
+                    =If(
+                        varComplaintExpanded,
+                        "Show less ▲",
+                        "Show more ▼"
+                    )
+                  Visible: =Len(Coalesce(varTriageRequest.Complaint, "")) > 180
+                  Width: =Parent.Width - 48
+            - drpTriageStatus:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  ChevronBackground: =RGBA(56, 96, 178, 1)
+                  ChevronFill: =varTheme.Text
+                  ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                  ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                  Color: =varTheme.Text
+                  Default: |-
+                    =Coalesce(
+                        Text(varTriageRequest.'Triage Status'),
+                        "Not Started"
+                    )
+                  Fill: =varTheme.Surface
+                  Font: =Font.'Open Sans'
+                  HoverColor: =varTheme.Text
+                  HoverFill: =RGBA(186, 202, 226, 1)
+                  Items: =Choices('Service Requests'.'Triage Status')
+                  Items.Value: =Value
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(0, 18, 107, 1)
+                  SelectionColor: =RGBA(255, 255, 255, 1)
+                  SelectionFill: =RGBA(56, 96, 178, 1)
+                  Width: =Parent.Width - 40
+                  X: =40
+                  Y: =40
+            - txtTriageNotes:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.Text
+                  Default: |-
+                    =Coalesce(
+                        varTriageRequest.'Triage Notes',
+                        ""
+                    )
+                  Fill: =varTheme.Surface
+                  Font: =Font.'Open Sans'
+                  Height: =120
+                  HoverBorderColor: =RGBA(0, 18, 107, 1)
+                  HoverFill: =RGBA(186, 202, 226, 1)
+                  Mode: =TextMode.MultiLine
+                  OnSelect: =Reset(txtTriageNotes)
+                  Width: =Parent.Width - 40
+                  X: =40
+                  Y: =drpTriageStatus.Y + drpTriageStatus.Height + 35
+            - conBlockersHeaderRow:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Height: =44
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutMinHeight: =32
+                  LayoutMinWidth: =lblBlockersHeader.Width + 4
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =Parent.Width - 20
+                  X: =40
+                  Y: =40
+                Children:
+                - lblBlockersHeader:
+                    Control: Label@2.5.1
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Color: =varTheme.Text
+                      Font: =Font.'Open Sans'
+                      FontWeight: =FontWeight.Semibold
+                      Height: =32
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      Text: |
+                        =
+                        "Readiness Blockers (" &
+                        CountRows(galReadinessBlockers.AllItems) &
+                        " active)"
+                      Width: =Parent.Width - 130
+                      Wrap: =false
+                      X: =40
+                      Y: =40
+                - btnAddBlocker:
+                    Control: Classic/Button@2.2.0
+                    Properties:
+                      BorderColor: =ColorFade(Self.Fill, -15%)
+                      BorderStyle: =BorderStyle.None
+                      Color: =RGBA(39, 113, 194, 1)
+                      DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                      Fill: =RGBA(0, 0, 0, 0)
+                      Font: =Font.'Open Sans'
+                      Height: =32
+                      HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                      HoverColor: =RGBA(255, 255, 255, 1)
+                      HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      OnSelect: =Set(varShowAddBlocker, true)
+                      PressedBorderColor: =Self.Fill
+                      PressedColor: =Self.Fill
+                      PressedFill: =Self.Color
+                      Size: =13
+                      Text: ="Add Blocker"
+                      Visible: =false
+                      Width: =120
+                - icoAddBlocker:
+                    Control: Classic/Icon@2.5.0
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Color: =varTheme.Text
+                      Height: =28
+                      Icon: =Icon.Add
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      OnSelect: =Set(varShowAddBlocker, true)
+                      Tooltip: ="Add readiness blocker"
+                      Visible: =!varShowAddBlocker
+                      Width: =28
+                - icoBlockerHistory:
+                    Control: Classic/Icon@2.5.0
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Color: =varTheme.Text
+                      Height: =28
+                      Icon: =Icon.History
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      OnSelect: |
+                        =
+                        Set(
+                            varShowBlockerHistory,
+                            !Coalesce(varShowBlockerHistory, false)
+                        )
+                      Tooltip: ="View blocker history"
+                      Visible: |
+                        =
+                        varShowTriagePanel
+                      Width: =28
+            - conAddBlocker:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Height: =300
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =btnCancelBlocker.Height + drpBlockerCategory.Height + drpBlockerDepartment.Height + txtBlockerTitle.Height + txtBlockerDescription.Height + 34
+                  LayoutMinWidth: =16
+                  PaddingBottom: =10
+                  PaddingLeft: =10
+                  PaddingRight: =10
+                  PaddingTop: =10
+                  Visible: =varShowAddBlocker
+                  Width: =Parent.Width - 20
+                  X: =conBlockersHeaderRow.X
+                  Y: =conBlockersHeaderRow.Y + conBlockersHeaderRow.Height + 8
+                Children:
+                - drpBlockerCategory:
+                    Control: Classic/DropDown@2.3.1
+                    Properties:
+                      AllowEmptySelection: =true
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      ChevronBackground: =RGBA(56, 96, 178, 1)
+                      ChevronFill: =varTheme.Text
+                      ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                      ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                      Color: =varTheme.Text
+                      Default: =Blank()
+                      Fill: =varTheme.Surface
+                      Font: =Font.'Open Sans'
+                      Height: =36
+                      HoverColor: =varTheme.Text
+                      HoverFill: =RGBA(186, 202, 226, 1)
+                      Items: =Choices('Readiness Blockers'.'Blocker Category')
+                      Items.Value: =Value
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      PressedColor: =RGBA(255, 255, 255, 1)
+                      PressedFill: =RGBA(0, 18, 107, 1)
+                      SelectionColor: =varTheme.Text
+                      SelectionFill: =RGBA(56, 96, 178, 1)
+                      Tooltip: ="Select a blocker category"
+                      Width: =Parent.Width - 20
+                - drpBlockerDepartment:
+                    Control: Classic/DropDown@2.3.1
+                    Properties:
+                      AllowEmptySelection: =true
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      ChevronBackground: =RGBA(56, 96, 178, 1)
+                      ChevronFill: =varTheme.Text
+                      ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                      ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                      Color: =varTheme.Text
+                      Default: =Blank()
+                      Fill: =varTheme.Surface
+                      Font: =Font.'Open Sans'
+                      Height: =36
+                      HoverColor: =varTheme.Text
+                      HoverFill: =RGBA(186, 202, 226, 1)
+                      Items: =Choices('Readiness Blockers'.'Responsible Department')
+                      Items.Value: =Value
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      PressedColor: =RGBA(255, 255, 255, 1)
+                      PressedFill: =RGBA(0, 18, 107, 1)
+                      SelectionColor: =varTheme.Text
+                      SelectionFill: =RGBA(56, 96, 178, 1)
+                      Tooltip: ="Select a blocker department"
+                      Width: =Parent.Width - 20
+                - txtBlockerTitle:
+                    Control: Classic/TextInput@2.3.2
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Default: '='
+                      Fill: =varTheme.Surface
+                      Font: =Font.'Open Sans'
+                      Height: =36
+                      HintText: ="What is blocking scheduling?"
+                      HoverBorderColor: =RGBA(0, 18, 107, 1)
+                      HoverFill: =RGBA(186, 202, 226, 1)
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      MaxLength: =200
+                      Width: =Parent.Width - 20
+                - txtBlockerDescription:
+                    Control: Classic/TextInput@2.3.2
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Default: '='
+                      Fill: =varTheme.Surface
+                      Font: =Font.'Open Sans'
+                      Height: =90
+                      HintText: ="Describe the blocker and what needs to be resolved..."
+                      HoverBorderColor: =RGBA(0, 18, 107, 1)
+                      HoverFill: =RGBA(186, 202, 226, 1)
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      MaxLength: =2000
+                      Mode: =TextMode.MultiLine
+                      Width: =Parent.Width - 20
+                - conAddBlockActions:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      LayoutAlignItems: =LayoutAlignItems.Center
+                      LayoutDirection: =LayoutDirection.Horizontal
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      PaddingBottom: =8
+                      PaddingLeft: =8
+                      PaddingRight: =8
+                      PaddingTop: =8
+                    Children:
+                    - btnCancelBlocker:
+                        Control: Classic/Button@2.2.0
+                        Properties:
+                          BorderColor: =ColorFade(Self.Fill, -15%)
+                          Color: =RGBA(255, 255, 255, 1)
+                          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                          Fill: =RGBA(56, 96, 178, 1)
+                          Font: =Font.'Open Sans'
+                          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                          HoverColor: =RGBA(255, 255, 255, 1)
+                          HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                          LayoutMinHeight: =16
+                          LayoutMinWidth: =16
+                          OnSelect: =Set(varShowAddBlocker, false)
+                          PressedBorderColor: =Self.Fill
+                          PressedColor: =Self.Fill
+                          PressedFill: =Self.Color
+                          Text: ="Cancel"
+                          Width: =140
+                          X: =40
+                          Y: =40
+                    - btnSaveBlocker:
+                        Control: Classic/Button@2.2.0
+                        Properties:
+                          BorderColor: =ColorFade(Self.Fill, -15%)
+                          Color: =RGBA(255, 255, 255, 1)
+                          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                          DisplayMode: =If(varSavingBlocker, DisplayMode.Disabled, DisplayMode.Edit)
+                          Fill: =RGBA(56, 96, 178, 1)
+                          Font: =Font.'Open Sans'
+                          Height: =36
+                          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                          HoverColor: =RGBA(255, 255, 255, 1)
+                          HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                          LayoutMinHeight: =16
+                          LayoutMinWidth: =16
+                          OnSelect: |
+                            =
+                            If(
+                                IsBlank(drpBlockerCategory.Selected.Value) ||
+                                IsBlank(drpBlockerDepartment.Selected.Value) ||
+                                IsBlank(Trim(txtBlockerTitle.Text)),
+
+                                Notify(
+                                    "Enter a blocker title, category, and responsible department.",
+                                    NotificationType.Warning
+                                ),
+
+                                If(
+                                    IsBlank(varTriageRequest),
+                                    Notify(
+                                        "No service request selected.",
+                                        NotificationType.Error
+                                    ),
+
+                                    Set(varSavingBlocker, true);
+
+                                    IfError(
+                                        Patch(
+                                            'Readiness Blockers',
+                                            Defaults('Readiness Blockers'),
+                                            {
+                                                'Blocker Name':
+                                                    Trim(txtBlockerTitle.Text),
+
+                                                'Blocker Description':
+                                                    Trim(txtBlockerDescription.Text),
+
+                                                'Blocker Category':
+                                                    drpBlockerCategory.Selected.Value,
+
+                                                'Responsible Department':
+                                                    drpBlockerDepartment.Selected.Value,
+
+                                                'Blocker Status':
+                                                    'Blocker Status (Readiness Blockers)'.Open,
+
+                                                'Service Request':
+                                                    varTriageRequest
+                                            }
+                                        ),
+
+                                        Notify(
+                                            "Failed to save readiness blocker: " &
+                                                FirstError.Message,
+                                            NotificationType.Error
+                                        ),
+
+                                        Refresh('Readiness Blockers');
+
+                                        Reset(drpBlockerCategory);
+                                        Reset(drpBlockerDepartment);
+                                        Reset(txtBlockerTitle);
+                                        Reset(txtBlockerDescription);
+
+                                        Set(varShowAddBlocker, false);
+
+                                        Notify(
+                                            "Readiness blocker created successfully.",
+                                            NotificationType.Success
+                                        )
+                                    );
+
+                                    Set(varSavingBlocker, false)
+                                )
+                            )
+                          PressedBorderColor: =Self.Fill
+                          PressedColor: =Self.Fill
+                          PressedFill: =Self.Color
+                          Text: ="Save Blocker"
+                          Width: =140
+            - lblNoBlockers:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =35
+                  HoverColor: =varTheme.TextMuted
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Text: ="No active readiness blockers recorded."
+                  Visible: |
+                    =
+                    varShowTriagePanel &&
+                    !Coalesce(varShowBlockerHistory, false) &&
+                    CountRows(galReadinessBlockers.AllItems) = 0
+                  Width: =Parent.Width - 20
+            - galReadinessBlockers:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  FillPortions: =0
+                  Height: |
+                    =
+                    Min(
+                        230,
+                        Max(
+                            120,
+                            CountRows(galReadinessBlockers.AllItems) * 110 + 10
+                        )
+                    )
+                  Items: |
+                    =
+                    Filter(
+                        'Readiness Blockers',
+                        'Service Request'.'Service Request Number' =
+                            varTriageRequest.'Service Request Number' &&
+                        (
+                            'Blocker Status' =
+                                'Blocker Status (Readiness Blockers)'.Open ||
+                            'Blocker Status' =
+                                'Blocker Status (Readiness Blockers)'.'In Progress'
+                        )
+                    )
+                  LayoutMinHeight: =120
+                  LayoutMinWidth: =16
+                  OnSelect: |-
+                    =Set(varSelectedBlocker, ThisItem);
+                    Set(varShowBlockerDetails, true);
+                    Notify(
+                        "Selected blocker: " & ThisItem.'Blocker Name',
+                        NotificationType.Success
+                    )
+                  TemplateSize: =110
+                  Visible: |
+                    =
+                    varShowTriagePanel &&
+                    !Coalesce(varShowBlockerHistory, false)
+                Children:
+                - Title1:
+                    Control: Label@2.5.1
+                    Properties:
+                      BorderColor: =RGBA(0, 0, 0, 1)
+                      Color: =varTheme.Text
+                      Font: =Font.'Open Sans'
+                      FontWeight: =FontWeight.Semibold
+                      Height: =24
+                      HoverColor: =varTheme.Text
+                      OnSelect: =Select(Parent)
+                      PaddingBottom: =0
+                      PaddingLeft: =0
+                      PaddingRight: =0
+                      PaddingTop: =0
+                      Size: =14
+                      Text: =ThisItem.'Blocker Name'
+                      VerticalAlign: =VerticalAlign.Top
+                      Width: =Parent.TemplateWidth - 24
+                      X: =12
+                      Y: =8
+                - Subtitle1:
+                    Control: Label@2.5.1
+                    Properties:
+                      BorderColor: =RGBA(0, 0, 0, 1)
+                      Color: =varTheme.Text
+                      Font: =Font.'Open Sans'
+                      FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                      Height: =24
+                      HoverColor: =varTheme.Text
+                      OnSelect: =Select(Parent)
+                      PaddingBottom: =0
+                      PaddingLeft: =0
+                      PaddingRight: =0
+                      PaddingTop: =0
+                      Size: =11
+                      Text: |
+                        =
+                        Coalesce(
+                            Text(ThisItem.'Blocker Status'),
+                            "Unknown"
+                        ) & " · " &
+                        Coalesce(
+                            Text(ThisItem.'Responsible Department'),
+                            "Unassigned"
+                        )
+                      VerticalAlign: =VerticalAlign.Top
+                      Width: =Parent.TemplateWidth - 24
+                      X: =12
+                      Y: =36
+                - lblBlockerDescription:
+                    Control: Label@2.5.1
+                    Properties:
+                      AutoHeight: =true
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Color: =varTheme.Text
+                      Font: =Font.'Open Sans'
+                      HoverColor: =varTheme.Text
+                      Size: =10
+                      Text: =ThisItem.'Blocker Description'
+                      Width: =Parent.TemplateWidth - 24
+                      X: =12
+                      Y: =62
+                - Separator2:
+                    Control: Rectangle@2.3.0
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Fill: =varTheme.Border
+                      Height: =8
+                      OnSelect: =Select(Parent)
+                      Width: =Parent.TemplateWidth
+                      Y: =Parent.TemplateHeight - Self.Height
+                - Rectangle2:
+                    Control: Rectangle@2.3.0
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Fill: =RGBA(0, 18, 107, 1)
+                      Height: =Parent.TemplateHeight - Separator2.Height
+                      OnSelect: =Select(Parent)
+                      Visible: =ThisItem.IsSelected
+                      Width: =4
+            - conBlockerDetails:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =RGBA(245, 247, 250, 1)
+                  FillPortions: =0
+                  Height: =285
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =285
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Visible: |
+                    =
+                    varShowTriagePanel &&
+                    varShowBlockerDetails &&
+                    !IsBlank(varSelectedBlocker)
+                  Width: =Parent.Width - 20
+                Children:
+                - lblSelectedBlockerTitle:
+                    Control: Label@2.5.1
+                    Properties:
+                      AutoHeight: =true
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Font: =Font.'Open Sans'
+                      FontWeight: =FontWeight.Semibold
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      Text: =varSelectedBlocker.'Blocker Name'
+                      Width: =Parent.Width - 24
+                - lblSelectedBlockerDescription:
+                    Control: Label@2.5.1
+                    Properties:
+                      AutoHeight: =true
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Font: =Font.'Open Sans'
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      Size: =11
+                      Text: |
+                        =
+                        If(
+                            IsBlank(varSelectedBlocker.'Blocker Description'),
+                            "No description provided.",
+                            varSelectedBlocker.'Blocker Description'
+                        )
+                      Width: =Parent.Width - 24
+                - drpBlockerStatus:
+                    Control: Classic/DropDown@2.3.1
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      ChevronBackground: =RGBA(56, 96, 178, 1)
+                      ChevronFill: =RGBA(255, 255, 255, 1)
+                      ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                      ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                      Font: =Font.'Open Sans'
+                      HoverFill: =RGBA(186, 202, 226, 1)
+                      Items: =Choices('Readiness Blockers'.'Blocker Status')
+                      Items.Value: =Value
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      PressedColor: =RGBA(255, 255, 255, 1)
+                      PressedFill: =RGBA(0, 18, 107, 1)
+                      SelectionColor: =RGBA(255, 255, 255, 1)
+                      SelectionFill: =RGBA(56, 96, 178, 1)
+                - txtBlockerResolutionNotes:
+                    Control: Classic/TextInput@2.3.2
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Default: |
+                        =
+                        Coalesce(
+                            galReadinessBlockers.Selected.'Resolution Notes',
+                            ""
+                        )
+                      Font: =Font.'Open Sans'
+                      Height: =75
+                      HintText: ="What was done to resolve this blocker?"
+                      HoverBorderColor: =RGBA(0, 18, 107, 1)
+                      HoverFill: =RGBA(186, 202, 226, 1)
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      Mode: =TextMode.MultiLine
+                - btnSaveBlockerChanges:
+                    Control: Classic/Button@2.2.0
+                    Properties:
+                      BorderColor: =ColorFade(Self.Fill, -15%)
+                      Color: =RGBA(255, 255, 255, 1)
+                      DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                      Fill: =RGBA(56, 96, 178, 1)
+                      Font: =Font.'Open Sans'
+                      Height: =36
+                      HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                      HoverColor: =RGBA(255, 255, 255, 1)
+                      HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      OnSelect: |
+                        =
+                        If(
+                            IsBlank(varSelectedBlocker),
+                            Notify(
+                                "Select a blocker first.",
+                                NotificationType.Warning
+                            ),
+                            IfError(
+                                Patch(
+                                    'Readiness Blockers',
+                                    varSelectedBlocker,
+                                    {
+                                        'Blocker Status': drpBlockerStatus.Selected.Value,
+                                        'Resolution Notes': txtBlockerResolutionNotes.Text
+                                    }
+                                );
+                                Refresh('Readiness Blockers');
+                                Set(varShowBlockerDetails, false);
+                                Set(varSelectedBlocker, Blank());
+                                Notify(
+                                    "Blocker updated successfully.",
+                                    NotificationType.Success
+                                ),
+                                Notify(
+                                    "Failed to update blocker: " & FirstError.Message,
+                                    NotificationType.Error
+                                )
+                            )
+                        )
+                      PressedBorderColor: =Self.Fill
+                      PressedColor: =Self.Fill
+                      PressedFill: =Self.Color
+                      Text: ="Save Blocker Changes"
+                      Width: =Parent.Width - 24
+            - galBlockerHistory:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Items: |
+                    =
+                    Filter(
+                        'Readiness Blockers',
+                        'Service Request'.'Service Request Number' =
+                            varTriageRequest.'Service Request Number' &&
+                        'Blocker Status' =
+                            'Blocker Status (Readiness Blockers)'.Resolved
+                    )
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  OnSelect: |
+                    =
+                    Set(
+                        varShowBlockerHistory,
+                        !Coalesce(varShowBlockerHistory, false)
+                    )
+                  Visible: |
+                    =
+                    varShowTriagePanel &&
+                    Coalesce(varShowBlockerHistory, false)
+                Children:
+                - lblHistoryResolutionNotes:
+                    Control: Label@2.5.1
+                    Properties:
+                      AutoHeight: =true
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Color: =Color.Gray
+                      Font: =Font.'Open Sans'
+                      OnSelect: =Select(Parent)
+                      Size: =11
+                      Text: |
+                        =
+                        If(
+                            IsBlank(ThisItem.'Resolution Notes'),
+                            "No resolution notes recorded.",
+                            ThisItem.'Resolution Notes'
+                        )
+                      Width: =Parent.TemplateWidth - 30
+                      X: =40
+                      Y: =40
+                - lblHistoryBlockerDetails:
+                    Control: Label@2.5.1
+                    Properties:
+                      BorderColor: =RGBA(0, 0, 0, 1)
+                      Font: =Font.'Open Sans'
+                      FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                      Height: =Self.Size * 1.8
+                      OnSelect: =Select(Parent)
+                      PaddingBottom: =0
+                      PaddingLeft: =0
+                      PaddingRight: =0
+                      PaddingTop: =0
+                      Size: =12
+                      Text: |
+                        =
+                        Text(ThisItem.'Blocker Status') &
+                        " · " &
+                        Text(ThisItem.'Responsible Department')
+                      VerticalAlign: =VerticalAlign.Top
+                      Width: =lblHistoryBlockerName.Width
+                      X: =lblHistoryBlockerName.X
+                      Y: =lblHistoryBlockerName.Y + lblHistoryBlockerName.Height
+                - lblHistoryBlockerName:
+                    Control: Label@2.5.1
+                    Properties:
+                      BorderColor: =RGBA(0, 0, 0, 1)
+                      Color: =RGBA(50, 49, 48, 1)
+                      Font: =Font.'Open Sans'
+                      FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                      Height: =Self.Size * 1.8
+                      OnSelect: =Select(Parent)
+                      PaddingBottom: =0
+                      PaddingLeft: =0
+                      PaddingRight: =0
+                      PaddingTop: =0
+                      Size: =14
+                      Text: =ThisItem.'Blocker Name'
+                      VerticalAlign: =VerticalAlign.Top
+                      Width: =Parent.TemplateWidth - 173
+                      X: =103
+                      Y: =(Parent.TemplateHeight - (Self.Size * 1.8 + lblHistoryBlockerDetails.Size * 1.8)) / 2
+                - Separator3:
+                    Control: Rectangle@2.3.0
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Fill: =RGBA(255, 255, 255, 1)
+                      Height: =8
+                      OnSelect: =Select(Parent)
+                      Width: =Parent.TemplateWidth
+                      Y: =Parent.TemplateHeight - Self.Height
+                - Rectangle3:
+                    Control: Rectangle@2.3.0
+                    Properties:
+                      BorderColor: =RGBA(0, 18, 107, 1)
+                      Fill: =RGBA(0, 18, 107, 1)
+                      Height: =Parent.TemplateHeight - Separator3.Height
+                      OnSelect: =Select(Parent)
+                      Visible: =ThisItem.IsSelected
+                      Width: =4
