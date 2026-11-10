@@ -154,3 +154,42 @@ With(
 - Save uses form Updates to reject Effective To earlier than Effective From, otherwise SubmitForm. OnSuccess stores LastSubmit, refreshes Location Contacts, notifies and Back. Cancel resets and Back; OnFailure reports error.
 - Screenshots verify landlord instruction edit-test suffix saved and displayed after return, then original instructions restored with success banner. Invalid date rejection, Cancel discard and failure path remain untested.
 - Next implementation: Current / All History selector on LocationContactsScreen to reach end-dated relationships. Historical view must retain selected-location GUID filter and omit date filtering only. No history selector implementation verified yet.
+
+## Bedtime checkpoint — 2026-11-09; resume morning November 10
+User has about one hour before work. Prioritize finishing the current date/history slice; avoid expanding schema.
+
+### Dispatch layout
+- User supplied current DispatchQueueScreen YAML; original preserved at ui/dispatch-queue-before-cleanup-2026-11-09.pa.yaml.
+- Layout v1/v2 had overlap. Latest ui/dispatch-queue-layout-v3-2026-11-09.pa.yaml uses independent 22% queue / 38% overview / 40% contacts anchors.
+- Screenshot verifies separated columns, readable complaint, quieter separate Edit Person/Edit Request Roles actions, full-height contact list. Original frmRequestDetails retained hidden; conDQOverview displays read-only summary. Existing triage panel and action/query formulas retained in proposals.
+- Location Contacts button remained hidden behind overview: Bring to front instructed, not yet confirmed. Post-redesign action regression tests remain pending. No app publication/export confirmed.
+
+### Location history
+- All History screenshot shows landlord and ended tenant; current view previously showed landlord only. Selector query preserves selected-location GUID match while removing date conditions for All History.
+- In-app tenant end-date clearing blocked because picker did not readily accept blank.
+- Supplied clear pattern for Effective To:
+  - dpLocationEffectiveTo.DefaultDate = If(varClearLocationEffectiveTo, Blank(), Parent.Default)
+  - icoLocationEffectiveToReset.OnSelect = Set(varClearLocationEffectiveTo, true); Reset(dpLocationEffectiveTo)
+  - dpLocationEffectiveTo.OnChange = If(!IsBlank(Self.SelectedDate), Set(varClearLocationEffectiveTo, false))
+  - Screen OnVisible: Set(varClearLocationEffectiveTo, false) before existing EditForm.
+- Fixed scope instruction: Self.SelectedDate belongs on picker OnChange, never reset icon OnSelect.
+- Latest user error: Effective To_DataCard2.Update had original generated DateTime expression AND new If expression appended, causing Expected operator.
+- Last supplied replacement, NOT yet confirmed applied:
+```powerfx
+If(
+    varClearLocationEffectiveTo ||
+    IsBlank(dpLocationEffectiveTo.SelectedDate),
+    Blank(),
+    dpLocationEffectiveTo.SelectedDate
+)
+```
+- Original generated Update referenced HourValue4/MinuteValue4. This suggests date/time form configuration; actual Effective To column format AND behavior must be inspected, not inferred. Intended contract is Date Only; do not silently change metadata or discard meaningful timestamps before inspecting. Effective From likewise requires inspection.
+- Successful persisted blank/save/reopen/current return remains unverified. Date validation rejection, cancel discard, future start/boundary cases remain pending.
+
+### One-hour morning run
+1. 0–15 min: clear remaining formula errors; inspect Effective From/To format+behavior, reconcile intended Date Only contract.
+2. 15–30 min: clear test tenant Effective To, save/reopen to prove blank persisted; Current includes tenant, All History retains both; end-date then restore with valid test dates; ensure existing SR contacts unaffected.
+3. 30–40 min: verify end-before-start warning prevents save; Cancel discards; label Current/Ended/Upcoming only if time allows.
+4. 40–50 min: bring Location Contacts button above overview; smoke-test review/triage, location navigation, Edit Person and Edit Request Roles on synthetic data, plus theme toggle.
+5. 50–60 min: save app, record observed outcomes, capture current screen source/export if available. Leave a precise checkpoint.
+Do not assume proposed formulas are runtime verified. No new portal/route/inventory features before this slice is stable.
