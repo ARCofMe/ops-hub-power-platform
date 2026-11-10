@@ -203,3 +203,9 @@ Do not assume proposed formulas are runtime verified. No new portal/route/invent
 - Prior classic DefaultDate instructions are superseded by these inspected modern-control properties.
 - Date cards still have DateTimeEdit variants and hour/minute controls; actual Dataverse date format/behavior remains uninspected. Do not claim Date Only metadata verified.
 - Remaining morning checks: end-before-start rejection, Cancel discard, request-contact isolation after location changes, dispatch action/navigation regression and app save/source capture. Dispatch v3 screenshot verifies non-overlapping columns; Location Contacts button bring-to-front and action retests not yet confirmed.
+
+## Date validation and Cancel test — 2026-11-10
+- Screenshot verifies From Nov 10, 2026 / To Nov 8, 2026 is rejected with "Effective To cannot be before Effective From." Edit screen remains open. Instructions contain temporary --edit suffix in that unsaved form.
+- Subsequent screenshot following test instructions shows Current list with both contacts and original tenant instructions without suffix, consistent with Cancel discarding edits. Reopened form values were not separately shown.
+- Clear/save, current/history display, invalid-range rejection and Cancel/list restoration now observed. Database date behavior remains uninspected; generated hour/minute controls remain visible.
+- Next: smoke-test cleaned dispatch v3 actions using synthetic request; verify Location Contacts button stacking, Review/Triage, Edit Person, Edit Request Roles and route planner navigation; save app after checks.
