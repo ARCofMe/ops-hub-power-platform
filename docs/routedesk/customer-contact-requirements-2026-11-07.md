@@ -209,3 +209,11 @@ Do not assume proposed formulas are runtime verified. No new portal/route/invent
 - Subsequent screenshot following test instructions shows Current list with both contacts and original tenant instructions without suffix, consistent with Cancel discarding edits. Reopened form values were not separately shown.
 - Clear/save, current/history display, invalid-range rejection and Cancel/list restoration now observed. Database date behavior remains uninspected; generated hour/minute controls remain visible.
 - Next: smoke-test cleaned dispatch v3 actions using synthetic request; verify Location Contacts button stacking, Review/Triage, Edit Person, Edit Request Roles and route planner navigation; save app after checks.
+
+## Morning verification complete — 2026-11-10
+- After navigation smoke-test instructions, user confirmed "everything is working": Location Contacts, Edit Person, Edit Request Roles, Review / Triage and Territory & Route Planner navigation on synthetic request.
+- User clarified screen responsibilities: Location Contacts offers Edit Location Roles; shared Edit Person is currently on Dispatch Queue. Adding shared person edit on location screen is optional future usability work, not implemented.
+- Current slice: request contacts, shared-person editing/creation, request relationship links/editing, location lookup, date-filtered location contacts/history, location relationship editing, clear dates, invalid-range prevention and Cancel checks have user-observed test evidence.
+- Dispatch v3 screenshot demonstrates separated queue/overview/contact columns. Navigation regression now user-confirmed; full responsive/theme/performance coverage not claimed.
+- Save app was instructed; user did not explicitly report save/publish/export, so those remain unverified. No production-readiness or deployment claim.
+- Remaining: actual date column behavior inspection; date-only UI cleanup if appropriate; location-contact add flow and location creation/editing UI; explicit approval/payment evidence; database uniqueness/security; operational route readiness/delegation and successful draft-stop tests; fresh solution export comparison.
