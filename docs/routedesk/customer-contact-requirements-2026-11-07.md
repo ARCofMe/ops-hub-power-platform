@@ -146,3 +146,11 @@ With(
 ```
 - Current query works for test data; date boundary/expired/future relationship exclusion and different-location isolation still require explicit tests. Delegation/production-scale completeness not verified.
 - Temporary GUID diagnostic label still visible in latest screenshot; removal instructed next. No location-contact edit/end-date UI or automatic request-contact inheritance yet implemented.
+
+## Location contact edit checkpoint — 2026-11-09
+- User screenshot previously verified expired test tenant excluded from current contacts. Clearing end date/restoring tenant was instructed but not confirmed; latest current view still shows only landlord. Do not claim date restoration verified.
+- User confirmed reconstructed LocationContactEditScreen paYAML imported. Form frmLocationContactEdit bound to Location Contacts / varLocationContactToEdit; generated cards for Roles, Contact Priority, Contact Instructions, Effective From and Effective To were instructed added through Studio.
+- Gallery row button btnEditLocationRoles sets varLocationContactToEdit = ThisItem, EditForm and Navigate. Button outside any form.
+- Save uses form Updates to reject Effective To earlier than Effective From, otherwise SubmitForm. OnSuccess stores LastSubmit, refreshes Location Contacts, notifies and Back. Cancel resets and Back; OnFailure reports error.
+- Screenshots verify landlord instruction edit-test suffix saved and displayed after return, then original instructions restored with success banner. Invalid date rejection, Cancel discard and failure path remain untested.
+- Next implementation: Current / All History selector on LocationContactsScreen to reach end-dated relationships. Historical view must retain selected-location GUID filter and omit date filtering only. No history selector implementation verified yet.
