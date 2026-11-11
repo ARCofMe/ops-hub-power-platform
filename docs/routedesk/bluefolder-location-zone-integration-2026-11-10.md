@@ -88,3 +88,18 @@ concat('cr746_servicezones(', variables('varResolvedZoneId'), ')')
 - Current discovery requires valid staging territory even for existing zones; optimize dependency later if appropriate.
 - Blank-zone currently stops whole discovery, so locations without zones are not imported by this flow yet; native OpsHub locations remain independent of BF references.
 - No production batch/scheduled import or BF writeback enabled. No fresh flow export captured. Resume from deferred CREATE Service Location setup, not from zone discovery.
+
+## Location resolution follow-up — November 11, 2026
+- User supplied create-action output confirms Service Location creation and Country United States. It omitted both cr746_bluefolderlocationid and _cr746_servicezone_value; missing mappings were identified before further reruns.
+- Supplied corrected CREATE Service Location mappings: BlueFolder Location ID = body('GET_Customer_Location')?['customerLocation']?['id']; Service Zone = concat('cr746_servicezones(', variables('varResolvedZoneId'), ')').
+- User instructed to repair one intended existing row's source ID and zone rather than create another, and retain other candidate duplicates for review. Exact manual repair actions/zone value were not independently observed.
+- Country input made optional. Country Input Compose initially self-referenced; corrected to trigger token. Then missing optional trigger field caused failure; confirmed trigger key text_1 and supplied safe expression coalesce(triggerBody()?['text_1'], ''). User confirmed blank-input test succeeded.
+- CREATE Country expression: if(empty(trim(coalesce(outputs('Country_Input'), ''))), 'United States', trim(outputs('Country_Input'))). It is a saved-value fallback, not trigger-box prefill. No test of a fresh mapped create after all corrections was independently captured.
+- Screenshot confirms FIND Service Location / Service Location Match Count now returns 1.
+- Added instructions for top-level String varResolvedLocationId; new branch from body('CREATE_Service_Location')?['cr746_servicelocationid']; existing branch checks count=1 and uses first(body('FIND_Service_Location')?['value'])?['cr746_servicelocationid']; >1 fails. Resolved Location ID compose after branch.
+- Latest screenshot verifies resolved location GUID 5d6cd672-0ede-f111-84e8-7ced8d717fa5. This differs from the earlier attached create-output row eb64d66b-11de-f111-84e8-7ced8d717fa5; possible earlier test rows remain to review. Do not silently merge/delete or assume the resolved row is that original create.
+- Existing-location resolution reads ID only; does not overwrite native address/zone. Full actual flow definition remains unexported.
+
+### Resume here
+Link resolved location to SR using stable imported SR identity and verified source customerLocationId. Current manual flow starts from location ID only; do not arbitrarily attach a request without validating that request's source location. Inspect existing SR sync mapping to determine whether source customerLocationId is persisted or only present in connector response. Reuse existing request lookup and respect preexisting location overrides.
+Still pending: independent zone/source-ID verification on intended mapped location; corrected fresh-create test; duplicate/orphan test-row review; blank-zone handling; concurrent unique-key conflict recovery; shared flow integration, export and scheduled operation.
