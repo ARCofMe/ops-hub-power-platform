@@ -62,3 +62,29 @@ concat(
 4. Blank-zone test; do not create empty zones. Existing non-imported zones need match-key backfill before discovery.
 5. Resolve zone GUID for both new and existing paths, then design Service Location/SR identity linkage using existing customerLocationId. No address-text matching, blind source overwrite or automatic location-zone assignment is claimed.
 6. Capture actual flow definition and update checkpoint. Batch discovery, import scheduling, error/retry handling and permissions remain pending; no scheduled production sync enabled.
+
+## Leaving-for-work checkpoint — November 11, 2026
+- User verified repeat discovery: Zone Match Count=1, CHECK Zone Is New=false, CREATE Service Zone skipped; Import Territory Count=1.
+- Existing Zone Row output confirms cr746_servicezoneid and entity set cr746_servicezones, plus staging territory formatted value Imported — Territory Review. Exact source row GUID is known from user output but not needed in this checkpoint.
+- Guided existing-zone count=1 guard, duplicate failure branch, and Existing Zone Row compose.
+- varResolvedZoneId initialized as String at trigger level. Create branch sets from body('CREATE_Service_Zone')?['cr746_servicezoneid']; existing branch sets from outputs('Existing_Zone_Row')?['cr746_servicezoneid']. Resolved Zone ID compose after CHECK Zone Is New screenshot confirms correct existing GUID returned. Newly created zone branch variable output not separately retested.
+- User added optional Service Location.BlueFolder Location ID and explicitly confirmed its alternate key Active. Column screenshot: schema cr746_BlueFolderLocationID; logical cr746_bluefolderlocationid. Other proposed BF metadata columns are not confirmed.
+- FIND Service Location filters cr746_bluefolderlocationid against GET Customer Location.customerLocation.id, row count 2. Service Location Match Count screenshot confirms 0. No imported Service Location has yet been created in this flow.
+
+### Next instructions supplied, NOT YET implemented
+User explicitly deferred these until returning from work:
+1. Add manual trigger Text input Country, because inspected BF response country is blank and Service Location Country was configured business-required. Enter confirmed country for test; do not claim automatic country derivation.
+2. After Service Location Match Count, CHECK Location Is New: outputs('Service_Location_Match_Count') equals numeric 0.
+3. Yes branch CREATE Service Location, mappings: Service Location Name <- formattedAddress; BF Location ID <- id; Street Address <- address; City <- city; State/Province <- state; Postal Code <- zip; Country <- trigger Country; Location Instructions <- notes. Address Line 2/Unit remain blank rather than inferred.
+4. Service Zone lookup:
+```text
+concat('cr746_servicezones(', variables('varResolvedZoneId'), ')')
+```
+5. Save/run once and verify new location address/source ID/zone. Existing-location branch left empty pending guarded reuse/update handling.
+
+### Remaining work
+- Existing location count=1/>1 branches and zone preservation/conflict review; resolved location GUID for new/existing paths; link SR to Service Location via stable SR/location identity.
+- Location uniqueness concurrent-create recovery and zone concurrent-create recovery; blank/oversized/invalid source checks; missing required address/country handling; existing-zone match-key backfill and inactive-record behavior.
+- Current discovery requires valid staging territory even for existing zones; optimize dependency later if appropriate.
+- Blank-zone currently stops whole discovery, so locations without zones are not imported by this flow yet; native OpsHub locations remain independent of BF references.
+- No production batch/scheduled import or BF writeback enabled. No fresh flow export captured. Resume from deferred CREATE Service Location setup, not from zone discovery.
