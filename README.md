@@ -20,7 +20,7 @@ BlueFolder integration / custom connector
 Dataverse
     |
     +--> FieldDesk   (Canvas app; mobile/tablet)
-    +--> RouteDesk   (Model-driven first; custom pages where useful)
+    +--> RouteDesk   (Canvas-first dispatch UX; model-driven admin views optional)
     +--> PartsDesk   (Model-driven first; custom pages where useful)
     |
     +--> Power Automate (sync, notifications, workflow automation)
@@ -90,3 +90,10 @@ See `docs/development-setup.md` for the starting workflow.
 ## Latest RouteDesk implementation checkpoint
 
 The [November 7 Route Planner Studio checkpoint](docs/routedesk/route-planner-checkpoint-2026-11-07.md) records a working four-tab canvas prototype and a live Dataverse backlog gallery. Territory/zone/technician coverage, draft routes, readiness filters, capacity, and customer tentative scheduling remain planned. The Studio screen has **not** yet been exported into the repository; documentation is not a deployable app snapshot.
+
+
+## November 9 RouteDesk planning packet
+
+The [November 9 territory/routing/retailer discovery checkpoint](docs/routedesk/discovery-checkpoint-2026-11-09.md) records field-validated operational requirements and unresolved questions. A separate [Canvas build starter](docs/routedesk/canvas-build-starter-2026-11-09.md) provides **synthetic demo Power Fx**, a minimal **unverified** clipboard YAML example, and links to three dark-mode SVG layout concepts (dispatch board, territory coverage, retailer deadline risk).
+
+This is **design documentation only**. It does not supersede the actual November 7 Studio implementation checkpoint or imply the new screens, Dataverse tables or map controls have been deployed. Capture a fresh Studio solution export before claiming source parity.
