@@ -121,3 +121,14 @@ Still pending: independent zone/source-ID verification on intended mapped locati
 
 ### Next work
 Make missing-location discovery reusable by SR import, preserving each iteration's identity and avoiding shared loop variables. First inspect solution child-flow readiness and actual discovery trigger/response/connection configuration. Handle missing/zero source IDs, blank zones, multiple-match errors, and country defaults explicitly; maintain existing OpsHub zone/location assignments. Keep new-SR branch test pending until an appropriate new source request exists.
+
+## Child resolver parent test — November 12, 2026
+- User copied working manual discovery into solution flow RouteDesk – Resolve Service Location; original manual flow retained.
+- Run-only connection screenshot confirms both BlueFolder and Dataverse set to Use this connection, not caller-provided. Save instructed.
+- Respond to a PowerApp or flow after Resolved Location ID returns Text serviceLocationId. Test parent RouteDesk – Test Location Resolver uses manual location/Country inputs -> Run a Child Flow -> Compose outputs.
+- Action availability issue: Flows connector absent in initially opened test context but visible in resolver; corrected navigation to solution parent. Successful child-call screenshot confirms parent received location GUID.
+- Blank-zone STOP No Zone in child replaced per instructions with Respond action: Text serviceLocationId = string(null), Text resultStatus = NoZone. Existing success response adds matching Text resultStatus = Resolved. Original empty literal expression rejected by designer; string(null) supplied instead.
+- Latest parent-run screenshot verifies a returned GUID and resultStatus Resolved after response-contract changes. This verifies populated-zone success path; NoZone has NOT been tested with a genuinely blank zone.
+- Other child failure paths (territory count, duplicates, API/Dataverse failure) remain failures; do not imply every path returns success. New-zone/location races and unique-key recovery remain pending.
+- Child has NOT yet been integrated into the SR batch. Avoid shared loop variables; parent must requery location after discovery because pre-child query returns stale zero matches.
+- Next guided integration: conditional child call for valid nonzero source location ID and zero initial matches, followed by refreshed location lookup/count and rewire existing/new SR linking to that refreshed result. Keep assigned SR locations unchanged; test a bounded SR sample before full date batch.
