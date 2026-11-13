@@ -38,6 +38,7 @@ Screens:
           Height: =40
     - frmZoneEdit:
         Control: Form@2.4.4
+      Layout: Vertical
         Properties:
           DataSource: ='Service Zones'
           Item: =varZoneToEdit
