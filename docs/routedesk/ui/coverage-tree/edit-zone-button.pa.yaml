@@ -1,0 +1,23 @@
+- btnCoverageEditZone:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Edit Zone"
+      Visible: =varPlannerTab = "Territories" && varCoverageSelected.NodeKind = "Zone"
+      X: =lblCoverageDetailsSurface.X + 20
+      Y: =lblCoverageDetailsSurface.Y + lblCoverageDetailsSurface.Height - 54
+      Width: =160
+      Height: =36
+      Fill: =varTheme.Accent
+      Color: =varTheme.OnAccent
+      BorderColor: =varTheme.Accent
+      Size: =11
+      OnSelect: |-
+        =Set(
+            varZoneToEdit,
+            LookUp(
+                'Service Zones',
+                cr746_servicezoneid = GUID(varCoverageSelected.RecordId)
+            )
+        );
+        EditForm(frmZoneEdit);
+        Navigate(ZoneEditScreen, ScreenTransition.Fade)
