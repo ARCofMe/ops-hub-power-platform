@@ -11,3 +11,10 @@ Save submits; OnSuccess refreshes Service Territories and rebuilds collapsed tre
 Test on synthetic TEST territory: create with code TEST-UI; confirm root appears, reopen edit and change description, save and confirm persistence; Cancel discards; empty name blocked. No database uniqueness rule introduced. Preferred-day zone save was reported working before this proposal; generated form behavior and territory reassignment still need explicit tests.
 
 No production publication, source export or deployment claimed.
+
+## User verification
+- Screenshot confirms New Territory save succeeded and TEST – Territory Editor appears as a root beside Imported — Territory Review.
+- User confirmed subsequent test instructions: edit description and save, view persisted description, reopen/change/Cancel, and confirm last saved description retained.
+- Territory create/edit/Cancel and tree refresh are now user-confirmed on synthetic data. Actual coverage names/boundaries and zone reassignment have not yet been tested or finalized.
+- Real staging territory was instructed left unchanged. Test territory remains; do not automatically delete without checking linked zones.
+- Next: agree real territory groupings, create one confirmed territory, move one approved zone using Edit Zone, verify existing locations remain under that zone.
