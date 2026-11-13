@@ -150,7 +150,7 @@ Screens:
               Width: =Parent.Width / 2
               Height: =112
               Fill: =varTheme.Surface
-              Update: =zoneTerritoryCardValue.Selected
+              Update: =LookUp('Service Territories', cr746_serviceterritoryid = zoneTerritoryCardValue.Selected.cr746_serviceterritoryid)
             Children:
             - zoneTerritoryCardKey:
                 Control: Label@2.5.1
@@ -177,16 +177,18 @@ Screens:
                   Size: =11
                   Font: =Font.'Open Sans'
                   HoverFill: =varTheme.SurfaceAlt
-                  Items: =Choices([@'Service Zones'].'Service Territory')
-                  DefaultSelectedItems: =[Parent.Default]
+                  Items: =AddColumns('Service Territories', TerritoryLabel, 'Service Territory Name')
+                  DefaultSelectedItems: '=With({territoryId: varZoneToEdit.''Service Territory''.cr746_serviceterritoryid}, AddColumns(Filter(''Service Territories'', cr746_serviceterritoryid = territoryId), TerritoryLabel, ''Service Territory Name''))'
                   SelectMultiple: =false
-                  IsSearchable: =true
-                  DisplayFields: =["cr746_serviceterritoryname"]
-                  SearchFields: =["cr746_serviceterritoryname"]
+                  IsSearchable: =false
+                  DisplayFields: =["TerritoryLabel"]
+                  SearchFields: =["TerritoryLabel"]
                   ChevronBackground: =varTheme.SurfaceAlt
                   ChevronFill: =varTheme.Text
                   SelectionFill: =varTheme.Accent
                   SelectionColor: =varTheme.OnAccent
+                  SelectionTagColor: =varTheme.Text
+                  SelectionTagFill: =varTheme.SurfaceAlt
             - zoneTerritoryCardError:
                 Control: Label@2.5.1
                 Properties:
