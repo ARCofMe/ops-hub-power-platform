@@ -1,0 +1,278 @@
+Screens:
+  TerritoryEditScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =varTheme.Accent
+    Children:
+    - lblTerritoryEditHeader:
+        Control: Label@2.5.1
+        Properties:
+          Text: =If(frmTerritoryEdit.Mode = FormMode.New, "New Service Territory", "Edit Service Territory")
+          Fill: =varTheme.Header
+          Color: =varTheme.OnHeader
+          FontWeight: =FontWeight.Semibold
+          Size: =21
+          PaddingLeft: =24
+          X: =0
+          Y: =0
+          Width: =Parent.Width
+          Height: =72
+    - lblTerritoryEditContext:
+        Control: Label@2.5.1
+        Properties:
+          Text: =If(frmTerritoryEdit.Mode = FormMode.New, "Define a broad service coverage area", Coalesce(varTerritoryToEdit.'Service Territory Name', "Territory details"))
+          Color: =varTheme.Text
+          FontWeight: =FontWeight.Semibold
+          Size: =17
+          X: =frmTerritoryEdit.X
+          Y: =92
+          Width: =frmTerritoryEdit.Width
+          Height: =36
+    - lblTerritoryEditHelp:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Territories group zones. Saving a territory does not move zones or change appointments. Reassign zones using Edit Zone."
+          Color: =varTheme.TextMuted
+          Size: =11
+          X: =frmTerritoryEdit.X
+          Y: =132
+          Width: =frmTerritoryEdit.Width
+          Height: =40
+    - frmTerritoryEdit:
+        Control: Form@2.4.4
+        Properties:
+          DataSource: ='Service Territories'
+          Item: =varTerritoryToEdit
+          DefaultMode: =FormMode.Edit
+          NumberOfColumns: =2
+          X: =(Parent.Width - Self.Width) / 2
+          Y: =184
+          Width: =Min(1080, Parent.Width - 48)
+          Height: =Max(180, Parent.Height - 280)
+          Fill: =varTheme.Surface
+          BorderColor: =varTheme.Border
+          BorderThickness: =1
+          OnSuccess: |-
+            =Set(varTerritoryToEdit, frmTerritoryEdit.LastSubmit);
+            IfError(
+                Refresh('Service Territories');
+                ClearCollect(
+                    colCoverageTree,
+                    ForAll(
+                        'Service Territories' As t,
+                        {
+                            NodeKey: "T:" & Text(t.cr746_serviceterritoryid),
+                            RecordId: Text(t.cr746_serviceterritoryid),
+                            ParentKey: "",
+                            NodeKind: "Territory",
+                            Title: Coalesce(t.'Service Territory Name', "Unnamed territory"),
+                            Depth: 0,
+                            SortKey: Lower(Coalesce(t.'Service Territory Name', "")) & ":" & Text(t.cr746_serviceterritoryid)
+                        }
+                    )
+                );
+                Clear(colCoverageExpanded);
+                Set(varCoverageSelected, Blank());
+                Set(varCoverageLoaded, true);
+                Notify("Territory saved. Expand it to browse its zones.", NotificationType.Success);
+                true,
+                Set(varCoverageLoaded, false);
+                Notify("Territory saved, but the tree could not refresh. Use Refresh tree when you return.", NotificationType.Warning);
+                false
+            );
+            Back()
+          OnFailure: =Notify(Coalesce(frmTerritoryEdit.Error, "Territory could not be saved."), NotificationType.Error)
+        Children:
+        - territoryNameCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              DataField: ="cr746_serviceterritoryname"
+              Default: =ThisItem.'Service Territory Name'
+              DisplayName: ="Service Territory Name"
+              Required: =true
+              Update: =territoryNameCardValue.Text
+              Width: =Parent.Width / 2
+              Height: =112
+              X: =0
+              Y: =0
+              Fill: =varTheme.Surface
+            Children:
+            - territoryNameCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  FontWeight: =FontWeight.Semibold
+                  Size: =11
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - territoryNameCardValue:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =Parent.Default
+                  DisplayMode: =Parent.DisplayMode
+                  Color: =varTheme.Text
+                  Fill: =varTheme.SurfaceAlt
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  HoverFill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Size: =11
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =38
+                  Mode: =TextMode.SingleLine
+                  MaxLength: =DataSourceInfo([@'Service Territories'], DataSourceInfo.MaxLength, 'Service Territory Name')
+            - territoryNameCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =territoryNameCardValue.Y + territoryNameCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        - territoryCodeCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              DataField: ="cr746_territorycode"
+              Default: =ThisItem.'Territory Code'
+              DisplayName: ="Territory Code"
+              Required: =false
+              Update: =territoryCodeCardValue.Text
+              Width: =Parent.Width / 2
+              Height: =112
+              X: =1
+              Y: =0
+              Fill: =varTheme.Surface
+            Children:
+            - territoryCodeCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  FontWeight: =FontWeight.Semibold
+                  Size: =11
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - territoryCodeCardValue:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =Parent.Default
+                  DisplayMode: =Parent.DisplayMode
+                  Color: =varTheme.Text
+                  Fill: =varTheme.SurfaceAlt
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  HoverFill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Size: =11
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =38
+                  Mode: =TextMode.SingleLine
+                  MaxLength: =30
+            - territoryCodeCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =territoryCodeCardValue.Y + territoryCodeCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        - territoryDescriptionCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              DataField: ="cr746_description"
+              Default: =ThisItem.'Description'
+              DisplayName: ="Description"
+              Required: =false
+              Update: =territoryDescriptionCardValue.Text
+              Width: =Parent.Width
+              Height: =224
+              X: =0
+              Y: =1
+              Fill: =varTheme.Surface
+            Children:
+            - territoryDescriptionCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  FontWeight: =FontWeight.Semibold
+                  Size: =11
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - territoryDescriptionCardValue:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =Parent.Default
+                  DisplayMode: =Parent.DisplayMode
+                  Color: =varTheme.Text
+                  Fill: =varTheme.SurfaceAlt
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  HoverFill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Size: =11
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =150
+                  Mode: =TextMode.MultiLine
+                  MaxLength: =DataSourceInfo([@'Service Territories'], DataSourceInfo.MaxLength, 'Description')
+            - territoryDescriptionCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =territoryDescriptionCardValue.Y + territoryDescriptionCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        Layout: Vertical
+    - btnTerritoryEditCancel:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Cancel"
+          OnSelect: |-
+            =ResetForm(frmTerritoryEdit);
+            Back()
+          Fill: =varTheme.SurfaceAlt
+          Color: =varTheme.Text
+          BorderColor: =varTheme.Border
+          BorderThickness: =1
+          X: =btnTerritoryEditSave.X - Self.Width - 12
+          Y: =Parent.Height - 72
+          Width: =140
+          Height: =40
+          Size: =11
+    - btnTerritoryEditSave:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Save Territory"
+          OnSelect: =If(IsBlank(Trim(territoryNameCardValue.Text)), Notify("Enter a territory name.", NotificationType.Warning), SubmitForm(frmTerritoryEdit))
+          DisplayMode: =If(frmTerritoryEdit.Valid, DisplayMode.Edit, DisplayMode.Disabled)
+          Fill: =varTheme.Accent
+          Color: =varTheme.OnAccent
+          BorderColor: =varTheme.Accent
+          X: =frmTerritoryEdit.X + frmTerritoryEdit.Width - Self.Width
+          Y: =Parent.Height - 72
+          Width: =170
+          Height: =40
+          Size: =11
