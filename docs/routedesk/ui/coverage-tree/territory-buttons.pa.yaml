@@ -1,0 +1,34 @@
+- btnCoverageNewTerritory:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="New Territory"
+      Visible: =varPlannerTab = "Territories"
+      OnSelect: |-
+        =Set(varTerritoryToEdit, Blank());
+        NewForm(frmTerritoryEdit);
+        Navigate(TerritoryEditScreen, ScreenTransition.Fade)
+      X: =btnCoverageRefresh.X - Self.Width - 12
+      Y: =btnCoverageRefresh.Y
+      Width: =150
+      Height: =36
+      Size: =11
+      Fill: =varTheme.Accent
+      Color: =varTheme.OnAccent
+      BorderColor: =varTheme.Accent
+- btnCoverageEditTerritory:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Edit Territory"
+      Visible: =varPlannerTab = "Territories" && varCoverageSelected.NodeKind = "Territory"
+      OnSelect: |-
+        =Set(varTerritoryToEdit, LookUp('Service Territories', cr746_serviceterritoryid = GUID(varCoverageSelected.RecordId)));
+        EditForm(frmTerritoryEdit);
+        Navigate(TerritoryEditScreen, ScreenTransition.Fade)
+      X: =lblCoverageDetailsSurface.X + 20
+      Y: =lblCoverageDetailsSurface.Y + lblCoverageDetailsSurface.Height - 54
+      Width: =170
+      Height: =36
+      Size: =11
+      Fill: =varTheme.Accent
+      Color: =varTheme.OnAccent
+      BorderColor: =varTheme.Accent
