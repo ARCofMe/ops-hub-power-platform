@@ -31,3 +31,13 @@ YAML reparses; all 41 original controls retained; 13 new controls; 20 original a
 6. Preview both themes and desktop widths. Save app after verification.
 
 Pending runtime verification; no deployed/saved/published app claim.
+
+## Studio observations — November 12, 2026
+- User imported planner tree; screenshots verify expanding territory -> zone -> locations, selecting zone/location shows corresponding metadata, and Location Contacts action visible for location selection. Dark/light surfaces seen; complete responsive/accessibility verification not claimed.
+- Original Daily Routes screenshot showed overlaps inherited from source layout. Supplied list Y below dropdown, draft empty label below heading/gallery, and visit/draft spacing fixes. A later circular-reference warning on galPlannerVisits.Y was addressed with one-way detail -> visits/draft -> empty-label formulas; actual final screen source not re-exported.
+- Coverage tree panels were aligned below lblCoverageHint, with detail text offsets relative to details surface; final screenshot confirms separated panels and visible helper text.
+- ZoneEditScreen complete YAML supplied; initial import failed PA1011 because form Layout was missing. Corrected Layout: Vertical in repository. Edit Zone action added separately to planner; user opened correct zone.
+- Territory combo initially showed blank labels although direct diagnostic Concat proved data present. Working fix uses AddColumns Service Territories / TerritoryLabel, matching DefaultSelectedItems, and a typed LookUp in card Update. SelectionTagColor/Fill theme settings supplied and user set them. Latest repository screen incorporates those corrections.
+- Screenshots verify Save Zone success banner, tree root refresh/collapse and selection reset, then selected zone shows Scheduling notes TEST – edit check and original Imported — Territory Review parent.
+- Restoration/removal of test note, changed preferred days, changed parent territory, Cancel behavior and failure path are NOT verified yet. User must remove test note next.
+- Supplied screen artifact is an updated reconstruction; current Studio remains authoritative until new export captured. Route/flow debugging was paused at user request for design work. Child integration end-to-end verification is still pending elsewhere.
