@@ -1,0 +1,452 @@
+Screens:
+  ZoneEditScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =varTheme.Accent
+    Children:
+    - lblZoneEditHeader:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Edit Service Zone"
+          Fill: =varTheme.Header
+          Color: =varTheme.OnHeader
+          FontWeight: =FontWeight.Semibold
+          Size: =21
+          PaddingLeft: =24
+          Width: =Parent.Width
+          Height: =72
+    - lblZoneEditContext:
+        Control: Label@2.5.1
+        Properties:
+          Text: =Coalesce(varZoneToEdit.'Service Zone Name', "Select a zone from Coverage Explorer")
+          Color: =varTheme.Text
+          FontWeight: =FontWeight.Semibold
+          Size: =17
+          X: =frmZoneEdit.X
+          Y: =92
+          Width: =frmZoneEdit.Width
+          Height: =36
+    - lblZoneEditHelp:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Assign a territory and preferred days. Days are guidance, not scheduling restrictions. The import match key is preserved."
+          Color: =varTheme.TextMuted
+          Size: =11
+          X: =frmZoneEdit.X
+          Y: =132
+          Width: =frmZoneEdit.Width
+          Height: =40
+    - frmZoneEdit:
+        Control: Form@2.4.4
+        Properties:
+          DataSource: ='Service Zones'
+          Item: =varZoneToEdit
+          DefaultMode: =FormMode.Edit
+          NumberOfColumns: =2
+          X: =(Parent.Width - Self.Width) / 2
+          Y: =184
+          Width: =Min(1080, Parent.Width - 48)
+          Height: =Max(180, Parent.Height - 280)
+          Fill: =varTheme.Surface
+          BorderColor: =varTheme.Border
+          BorderThickness: =1
+          OnSuccess: |-
+            =Set(varZoneToEdit, frmZoneEdit.LastSubmit);
+            IfError(
+                Refresh('Service Zones');
+                Refresh('Service Territories');
+                ClearCollect(
+                    colCoverageTree,
+                    ForAll(
+                        'Service Territories' As t,
+                        {
+                            NodeKey: "T:" & Text(t.cr746_serviceterritoryid),
+                            RecordId: Text(t.cr746_serviceterritoryid),
+                            ParentKey: "",
+                            NodeKind: "Territory",
+                            Title: Coalesce(t.'Service Territory Name', "Unnamed territory"),
+                            Depth: 0,
+                            SortKey: Lower(Coalesce(t.'Service Territory Name', "")) & ":" & Text(t.cr746_serviceterritoryid)
+                        }
+                    )
+                );
+                Clear(colCoverageExpanded);
+                Set(varCoverageSelected, Blank());
+                Set(varCoverageLoaded, true);
+                Notify("Zone saved. Expand the territory to see its current zones.", NotificationType.Success);
+                true,
+                Set(varCoverageLoaded, false);
+                Notify("Zone saved, but the tree could not refresh. Use Refresh tree when you return.", NotificationType.Warning);
+                false
+            );
+            Back()
+          OnFailure: =Notify(Coalesce(frmZoneEdit.Error, "Zone could not be saved."), NotificationType.Error)
+        Children:
+        - zoneNameCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              DataField: ="cr746_servicezonename"
+              Default: =ThisItem.'Service Zone Name'
+              DisplayName: ="Service Zone Name"
+              Required: =true
+              X: =0
+              Y: =0
+              Width: =Parent.Width / 2
+              Height: =112
+              Fill: =varTheme.Surface
+              Update: =zoneNameCardValue.Text
+            Children:
+            - zoneNameCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - zoneNameCardValue:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  DisplayMode: =Parent.DisplayMode
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =38
+                  Fill: =varTheme.SurfaceAlt
+                  Color: =varTheme.Text
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  Size: =11
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Default: =Parent.Default
+                  Mode: =TextMode.SingleLine
+                  MaxLength: =DataSourceInfo([@'Service Zones'], DataSourceInfo.MaxLength, 'Service Zone Name')
+            - zoneNameCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =zoneNameCardValue.Y + zoneNameCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        - zoneTerritoryCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicComboBoxEdit
+            Properties:
+              DataField: ="cr746_ServiceTerritory"
+              Default: =ThisItem.'Service Territory'
+              DisplayName: ="Service Territory"
+              Required: =true
+              X: =1
+              Y: =0
+              Width: =Parent.Width / 2
+              Height: =112
+              Fill: =varTheme.Surface
+              Update: =zoneTerritoryCardValue.Selected
+            Children:
+            - zoneTerritoryCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - zoneTerritoryCardValue:
+                Control: Classic/ComboBox@2.4.0
+                Properties:
+                  DisplayMode: =Parent.DisplayMode
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =38
+                  Fill: =varTheme.SurfaceAlt
+                  Color: =varTheme.Text
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  Size: =11
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Items: =Choices([@'Service Zones'].'Service Territory')
+                  DefaultSelectedItems: =[Parent.Default]
+                  SelectMultiple: =false
+                  IsSearchable: =true
+                  DisplayFields: =["cr746_serviceterritoryname"]
+                  SearchFields: =["cr746_serviceterritoryname"]
+                  ChevronBackground: =varTheme.SurfaceAlt
+                  ChevronFill: =varTheme.Text
+                  SelectionFill: =varTheme.Accent
+                  SelectionColor: =varTheme.OnAccent
+            - zoneTerritoryCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =zoneTerritoryCardValue.Y + zoneTerritoryCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        - zoneCodeCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              DataField: ="cr746_zonecode"
+              Default: =ThisItem.'Zone Code'
+              DisplayName: ="Zone Code"
+              Required: =false
+              X: =0
+              Y: =1
+              Width: =Parent.Width / 2
+              Height: =112
+              Fill: =varTheme.Surface
+              Update: =zoneCodeCardValue.Text
+            Children:
+            - zoneCodeCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - zoneCodeCardValue:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  DisplayMode: =Parent.DisplayMode
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =38
+                  Fill: =varTheme.SurfaceAlt
+                  Color: =varTheme.Text
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  Size: =11
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Default: =Parent.Default
+                  Mode: =TextMode.SingleLine
+                  MaxLength: =30
+            - zoneCodeCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =zoneCodeCardValue.Y + zoneCodeCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        - zoneDaysCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicComboBoxOptionSetMultiEdit
+            Properties:
+              DataField: ="cr746_preferredservicedays"
+              Default: =ThisItem.'Preferred Service Days'
+              DisplayName: ="Preferred Service Days"
+              Required: =false
+              X: =1
+              Y: =1
+              Width: =Parent.Width / 2
+              Height: =112
+              Fill: =varTheme.Surface
+              Update: =zoneDaysCardValue.SelectedItems.Value
+            Children:
+            - zoneDaysCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - zoneDaysCardValue:
+                Control: Classic/ComboBox@2.4.0
+                Properties:
+                  DisplayMode: =Parent.DisplayMode
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =38
+                  Fill: =varTheme.SurfaceAlt
+                  Color: =varTheme.Text
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  Size: =11
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Items: =Choices([@'Service Zones'].'Preferred Service Days')
+                  DefaultSelectedItems: =Parent.Default
+                  SelectMultiple: =true
+                  IsSearchable: =false
+                  DisplayFields: =["Value"]
+                  SearchFields: =["Value"]
+                  ChevronBackground: =varTheme.SurfaceAlt
+                  ChevronFill: =varTheme.Text
+                  SelectionFill: =varTheme.Accent
+                  SelectionColor: =varTheme.OnAccent
+            - zoneDaysCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =zoneDaysCardValue.Y + zoneDaysCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        - zoneDescriptionCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              DataField: ="cr746_description"
+              Default: =ThisItem.'Description'
+              DisplayName: ="Description"
+              Required: =false
+              X: =0
+              Y: =2
+              Width: =Parent.Width / 2
+              Height: =190
+              Fill: =varTheme.Surface
+              Update: =zoneDescriptionCardValue.Text
+            Children:
+            - zoneDescriptionCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - zoneDescriptionCardValue:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  DisplayMode: =Parent.DisplayMode
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =112
+                  Fill: =varTheme.SurfaceAlt
+                  Color: =varTheme.Text
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  Size: =11
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Default: =Parent.Default
+                  Mode: =TextMode.MultiLine
+                  MaxLength: =DataSourceInfo([@'Service Zones'], DataSourceInfo.MaxLength, 'Description')
+            - zoneDescriptionCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =zoneDescriptionCardValue.Y + zoneDescriptionCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+        - zoneSchedulingCard:
+            Control: TypedDataCard@1.0.7
+            Variant: ClassicTextualEdit
+            Properties:
+              DataField: ="cr746_schedulingnotes"
+              Default: =ThisItem.'Scheduling Notes'
+              DisplayName: ="Scheduling Notes"
+              Required: =false
+              X: =1
+              Y: =2
+              Width: =Parent.Width / 2
+              Height: =190
+              Fill: =varTheme.Surface
+              Update: =zoneSchedulingCardValue.Text
+            Children:
+            - zoneSchedulingCardKey:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.DisplayName & If(Parent.Required, " *", "")
+                  Color: =varTheme.TextMuted
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =24
+            - zoneSchedulingCardValue:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  DisplayMode: =Parent.DisplayMode
+                  X: =20
+                  Y: =42
+                  Width: =Parent.Width - 40
+                  Height: =112
+                  Fill: =varTheme.SurfaceAlt
+                  Color: =varTheme.Text
+                  BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                  Size: =11
+                  Font: =Font.'Open Sans'
+                  HoverFill: =varTheme.SurfaceAlt
+                  Default: =Parent.Default
+                  Mode: =TextMode.MultiLine
+                  MaxLength: =DataSourceInfo([@'Service Zones'], DataSourceInfo.MaxLength, 'Scheduling Notes')
+            - zoneSchedulingCardError:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Parent.Error
+                  Color: =Color.Red
+                  Visible: =!IsBlank(Parent.Error)
+                  X: =20
+                  Y: =zoneSchedulingCardValue.Y + zoneSchedulingCardValue.Height + 2
+                  Width: =Parent.Width - 40
+                  Height: =30
+                  Size: =10
+    - btnZoneEditCancel:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Cancel"
+          OnSelect: |-
+            =ResetForm(frmZoneEdit);
+            Back()
+          Fill: =varTheme.SurfaceAlt
+          Color: =varTheme.Text
+          BorderColor: =varTheme.Border
+          BorderThickness: =1
+          Width: =140
+          Height: =40
+          X: =btnZoneEditSave.X - Self.Width - 12
+          Y: =Parent.Height - 72
+          Size: =11
+    - btnZoneEditSave:
+        Control: Classic/Button@2.2.0
+        Properties:
+          Text: ="Save Zone"
+          OnSelect: =SubmitForm(frmZoneEdit)
+          DisplayMode: =If(IsBlank(varZoneToEdit) || !frmZoneEdit.Valid, DisplayMode.Disabled, DisplayMode.Edit)
+          Fill: =varTheme.Accent
+          Color: =varTheme.OnAccent
+          BorderColor: =varTheme.Accent
+          Width: =160
+          Height: =40
+          X: =frmZoneEdit.X + frmZoneEdit.Width - Self.Width
+          Y: =Parent.Height - 72
+          Size: =11
