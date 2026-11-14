@@ -171,6 +171,7 @@ Screens:
       - galTruckIssued:
           Control: Gallery@2.15.0
           Properties:
+            OnSelect: =Set(varSelectedTruckAllocation, ThisItem); Navigate(TruckStockDetailScreen, ScreenTransition.None)
             Items: |-
               =Sort(
                   Filter(
@@ -202,6 +203,7 @@ Screens:
             - lblTruckPart:
                 Control: Label@2.5.1
                 Properties:
+                  OnSelect: =Select(Parent)
                   Text: =Coalesce(ThisItem.'Inventory Lot'.'Part Number', "Part number not recorded")
                   X: =(12 * Max(1, App.Width / 430))
                   Y: =(8 * Max(1, App.Width / 430))
@@ -214,6 +216,7 @@ Screens:
             - lblTruckLot:
                 Control: Label@2.5.1
                 Properties:
+                  OnSelect: =Select(Parent)
                   Text: |-
                     ="Lot: " & Coalesce(ThisItem.'Inventory Lot'.'Lot Number', "Not linked") & "  |  Issued quantity: " & Text(ThisItem.'Quantity Allocated')
                   X: =(12 * Max(1, App.Width / 430))
@@ -226,6 +229,7 @@ Screens:
             - lblTruckJob:
                 Control: Label@2.5.1
                 Properties:
+                  OnSelect: =Select(Parent)
                   Text: |-
                     =If(!IsBlank(ThisItem.'Service Request'), "Job: " & ThisItem.'Service Request'.'Service Request Number', !IsBlank(ThisItem.'Part Request Line'), "Job-linked part request line", "General truck stock")
                   X: =(12 * Max(1, App.Width / 430))
