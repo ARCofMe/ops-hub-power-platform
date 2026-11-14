@@ -1,0 +1,132 @@
+Screens:
+  TruckStockDetailScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+    Children:
+      - lblTruckDetailTitle:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"Stock Details\""
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=16 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=44 * Max(1, App.Width / 430)"
+            Size: "=24 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Font: "=Font.'Open Sans'"
+            FontWeight: "=FontWeight.Semibold"
+      - btnTruckDetailBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: "=\"Back\""
+            OnSelect: "=Back()"
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=72 * Max(1, App.Width / 430)"
+            Width: "=100 * Max(1, App.Width / 430)"
+            Height: "=44 * Max(1, App.Width / 430)"
+            Size: "=13 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.OnAccent"
+            Fill: "=varFDTheme.Accent"
+            BorderColor: "=varFDTheme.Accent"
+      - lblTruckDetail0:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"Part number\" & Char(10) & Coalesce(varSelectedTruckAllocation.'Inventory Lot'.'Part Number', \"Not recorded\")"
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=136 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=64 * Max(1, App.Width / 430)"
+            Size: "=14 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Fill: "=varFDTheme.Surface"
+            PaddingLeft: "=12 * Max(1, App.Width / 430)"
+            PaddingTop: "=6 * Max(1, App.Width / 430)"
+            Font: "=Font.'Open Sans'"
+            Visible: "=!IsBlank(varSelectedTruckAllocation)"
+      - lblTruckDetail1:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"Inventory lot\" & Char(10) & Coalesce(varSelectedTruckAllocation.'Inventory Lot'.'Lot Number', \"Not linked\")"
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=208 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=64 * Max(1, App.Width / 430)"
+            Size: "=14 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Fill: "=varFDTheme.Surface"
+            PaddingLeft: "=12 * Max(1, App.Width / 430)"
+            PaddingTop: "=6 * Max(1, App.Width / 430)"
+            Font: "=Font.'Open Sans'"
+            Visible: "=!IsBlank(varSelectedTruckAllocation)"
+      - lblTruckDetail2:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"Issued quantity\" & Char(10) & Text(varSelectedTruckAllocation.'Quantity Allocated')"
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=280 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=64 * Max(1, App.Width / 430)"
+            Size: "=14 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Fill: "=varFDTheme.Surface"
+            PaddingLeft: "=12 * Max(1, App.Width / 430)"
+            PaddingTop: "=6 * Max(1, App.Width / 430)"
+            Font: "=Font.'Open Sans'"
+            Visible: "=!IsBlank(varSelectedTruckAllocation)"
+      - lblTruckDetail3:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"Allocation\" & Char(10) & Coalesce(varSelectedTruckAllocation.'Allocation Name', \"Not recorded\")"
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=352 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=64 * Max(1, App.Width / 430)"
+            Size: "=14 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Fill: "=varFDTheme.Surface"
+            PaddingLeft: "=12 * Max(1, App.Width / 430)"
+            PaddingTop: "=6 * Max(1, App.Width / 430)"
+            Font: "=Font.'Open Sans'"
+            Visible: "=!IsBlank(varSelectedTruckAllocation)"
+      - lblTruckDetail4:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"Allocation date\" & Char(10) & If(IsBlank(varSelectedTruckAllocation.'Allocation Date'), \"Not recorded\", Text(varSelectedTruckAllocation.'Allocation Date', \"mmm d, yyyy\"))"
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=424 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=64 * Max(1, App.Width / 430)"
+            Size: "=14 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Fill: "=varFDTheme.Surface"
+            PaddingLeft: "=12 * Max(1, App.Width / 430)"
+            PaddingTop: "=6 * Max(1, App.Width / 430)"
+            Font: "=Font.'Open Sans'"
+            Visible: "=!IsBlank(varSelectedTruckAllocation)"
+      - lblTruckDetail5:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"Job link\" & Char(10) & If(!IsBlank(varSelectedTruckAllocation.'Service Request'), \"Service request \" & varSelectedTruckAllocation.'Service Request'.'Service Request Number', !IsBlank(varSelectedTruckAllocation.'Part Request Line'), \"Linked to a part request line\", \"General truck stock\")"
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=496 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=64 * Max(1, App.Width / 430)"
+            Size: "=14 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Fill: "=varFDTheme.Surface"
+            PaddingLeft: "=12 * Max(1, App.Width / 430)"
+            PaddingTop: "=6 * Max(1, App.Width / 430)"
+            Font: "=Font.'Open Sans'"
+            Visible: "=!IsBlank(varSelectedTruckAllocation)"
+      - lblTruckDetailEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Text: "=\"No stock item selected. Go Back and choose a stock row.\""
+            X: "=24 * Max(1, App.Width / 430)"
+            Y: "=136 * Max(1, App.Width / 430)"
+            Width: "=Parent.Width - 48 * Max(1, App.Width / 430)"
+            Height: "=110 * Max(1, App.Width / 430)"
+            Size: "=14 * Max(1, App.Width / 430)"
+            Color: "=varFDTheme.Text"
+            Visible: "=IsBlank(varSelectedTruckAllocation)"
