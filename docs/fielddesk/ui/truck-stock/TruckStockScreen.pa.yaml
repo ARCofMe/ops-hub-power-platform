@@ -1,0 +1,258 @@
+Screens:
+  TruckStockScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        Set(varTruckLoading, true);
+        Set(varTruckLoadFailed, false);
+        Clear(colTruckIssued);
+        If(
+            IsBlank(varCurrentTechnician) || IsBlank(varCurrentTechnicianBFID),
+            Notify("Your technician profile is not mapped. Contact the office.", NotificationType.Warning),
+            IfError(
+                Refresh('Stock Allocations');
+                Refresh('Inventory Lots');
+                ClearCollect(
+                    colTruckIssued,
+                    Filter(
+                        'Stock Allocations',
+                        Technician.'BlueFolder User ID' = varCurrentTechnicianBFID,
+                        'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                    )
+                );
+                true,
+                Set(varTruckLoadFailed, true);
+                Notify("Issued stock could not be loaded. Try Refresh.", NotificationType.Error);
+                false
+            )
+        );
+        Set(varTruckLoading, false)
+    Children:
+      - lblTruckTitle:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="My Truck Stock"
+            X: =24
+            Y: =16
+            Width: =Parent.Width - 48
+            Height: =44
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Size: =12
+            FontWeight: =FontWeight.Semibold
+      - btnTruckBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Back"
+            X: =24
+            Y: =76
+            Width: =90
+            Height: =40
+            OnSelect: =Back()
+            Color: =varFDTheme.OnAccent
+            Fill: =varFDTheme.Accent
+            BorderColor: =varFDTheme.Accent
+            HoverFill: =ColorFade(varFDTheme.Accent, -15%)
+            HoverColor: =varFDTheme.OnAccent
+            Size: =12
+      - btnTruckTheme:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varFDDark, "Light mode", "Dark mode")
+            X: =Parent.Width - 160
+            Y: =76
+            Width: =136
+            Height: =40
+            OnSelect: |-
+              =Set(varFDDark, !varFDDark); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+            Color: =varFDTheme.OnAccent
+            Fill: =varFDTheme.Accent
+            BorderColor: =varFDTheme.Accent
+            HoverFill: =ColorFade(varFDTheme.Accent, -15%)
+            HoverColor: =varFDTheme.OnAccent
+            Size: =12
+      - lblTruckTech:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Coalesce(varCurrentTechnician.'Technician Name', "Technician not mapped")
+            X: =24
+            Y: =124
+            Width: =Parent.Width - 48
+            Height: =32
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Size: =12
+      - lblTruckScope:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Issued allocations held by you. Job parts remain separate from general truck stock."
+            X: =24
+            Y: =162
+            Width: =Parent.Width - 48
+            Height: =48
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Size: =12
+      - txtTruckSearch:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            Default: =""
+            HintText: ="Search part or lot number"
+            X: =24
+            Y: =220
+            Width: =Max(120, Parent.Width - 168)
+            Height: =40
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.Surface
+            BorderColor: =varFDTheme.Border
+            DelayOutput: =true
+            Font: =Font.'Open Sans'
+      - btnTruckRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Refresh"
+            X: =Parent.Width - 132
+            Y: =220
+            Width: =108
+            Height: =40
+            OnSelect: |-
+              =Set(varTruckLoading, true);
+              Set(varTruckLoadFailed, false);
+              Clear(colTruckIssued);
+              If(
+                  IsBlank(varCurrentTechnician) || IsBlank(varCurrentTechnicianBFID),
+                  Notify("Your technician profile is not mapped. Contact the office.", NotificationType.Warning),
+                  IfError(
+                      Refresh('Stock Allocations');
+                      Refresh('Inventory Lots');
+                      ClearCollect(
+                          colTruckIssued,
+                          Filter(
+                              'Stock Allocations',
+                              Technician.'BlueFolder User ID' = varCurrentTechnicianBFID,
+                              'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                          )
+                      );
+                      true,
+                      Set(varTruckLoadFailed, true);
+                      Notify("Issued stock could not be loaded. Try Refresh.", NotificationType.Error);
+                      false
+                  )
+              );
+              Set(varTruckLoading, false)
+            Color: =varFDTheme.OnAccent
+            Fill: =varFDTheme.Accent
+            BorderColor: =varFDTheme.Accent
+            HoverFill: =ColorFade(varFDTheme.Accent, -15%)
+            HoverColor: =varFDTheme.OnAccent
+            Size: =12
+            DisplayMode: =If(varTruckLoading, DisplayMode.Disabled, DisplayMode.Edit)
+      - drpTruckScope:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: =["Truck stock", "Job parts", "All issued"]
+            Default: ="Truck stock"
+            X: =24
+            Y: =272
+            Width: =Parent.Width - 48
+            Height: =40
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.Surface
+            BorderColor: =varFDTheme.Border
+            ChevronBackground: =varFDTheme.Accent
+            ChevronFill: =varFDTheme.OnAccent
+            SelectionFill: =varFDTheme.Accent
+            SelectionColor: =varFDTheme.OnAccent
+            Font: =Font.'Open Sans'
+      - galTruckIssued:
+          Control: Gallery@2.15.0
+          Properties:
+            Items: |-
+              =Sort(
+                  Filter(
+                      colTruckIssued,
+                      Switch(
+                          drpTruckScope.Selected.Value,
+                          "Truck stock", IsBlank('Service Request') && IsBlank('Part Request Line'),
+                          "Job parts", !IsBlank('Service Request') || !IsBlank('Part Request Line'),
+                          true
+                      ),
+                      IsBlank(Trim(txtTruckSearch.Text)) ||
+                      StartsWith('Inventory Lot'.'Part Number', Trim(txtTruckSearch.Text)) ||
+                      StartsWith('Inventory Lot'.'Lot Number', Trim(txtTruckSearch.Text))
+                  ),
+                  'Inventory Lot'.'Part Number',
+                  SortOrder.Ascending
+              )
+            X: =24
+            Y: =328
+            Width: =Parent.Width - 48
+            Height: =Max(80, Parent.Height - 422)
+            TemplateSize: =144
+            TemplatePadding: =8
+            TemplateFill: =varFDTheme.Surface
+            Visible: =!varTruckLoading && !varTruckLoadFailed && !IsBlank(varCurrentTechnicianBFID)
+            BorderColor: =varFDTheme.Border
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Children:
+            - lblTruckPart:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Coalesce(ThisItem.'Inventory Lot'.'Part Number', "Part number not recorded")
+                  X: =12
+                  Y: =8
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =32
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  Size: =12
+                  FontWeight: =FontWeight.Semibold
+            - lblTruckLot:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Lot: " & Coalesce(ThisItem.'Inventory Lot'.'Lot Number', "Not linked") & "  |  Issued quantity: " & Text(ThisItem.'Quantity Allocated')
+                  X: =12
+                  Y: =44
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =48
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  Size: =12
+            - lblTruckJob:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(!IsBlank(ThisItem.'Service Request'), "Job: " & ThisItem.'Service Request'.'Service Request Number', !IsBlank(ThisItem.'Part Request Line'), "Job-linked part request line", "General truck stock")
+                  X: =12
+                  Y: =96
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =36
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  Size: =12
+      - lblTruckEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Text: =If(varTruckLoading, "Loading issued stock…", IsBlank(varCurrentTechnicianBFID), "No technician mapping. Ask the office to check your profile.", varTruckLoadFailed, "Stock could not be loaded. Choose Refresh to retry.", "No issued allocations match this view.")
+            X: =36
+            Y: =352
+            Width: =Parent.Width - 72
+            Height: =100
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Size: =12
+            Visible: =varTruckLoading || IsBlank(varCurrentTechnicianBFID) || varTruckLoadFailed || IsEmpty(galTruckIssued.AllItems)
+      - lblTruckLimit:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Loaded allocations only · App data-row limit applies · Quantities are allocations, not calculated available balances."
+            X: =24
+            Y: =Parent.Height - 82
+            Width: =Parent.Width - 48
+            Height: =64
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Size: =12
