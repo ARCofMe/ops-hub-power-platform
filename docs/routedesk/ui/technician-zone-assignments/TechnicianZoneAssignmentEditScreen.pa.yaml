@@ -1,0 +1,750 @@
+Screens:
+  TechnicianZoneAssignmentEditScreen:
+    Properties:
+      LoadingSpinnerColor: =varTheme.Accent
+      Fill: =varTheme.Background
+      OnVisible: |-
+        =UpdateContext({ctxAssignmentSaving: false, ctxClearFrom: false, ctxClearTo: false, ctxZoneId: Coalesce(ctxZoneId, "")}); NewForm(frmTechnicianZoneAssignment)
+    Children:
+      - lblAssignmentHeader:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Technician Zone Coverage"
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =80
+            Color: =varTheme.OnHeader
+            Font: =Font.'Open Sans'
+            Fill: =varTheme.Header
+            PaddingLeft: =24
+            Size: =24
+            FontWeight: =FontWeight.Semibold
+      - lblAssignmentHint:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Assign primary, backup, or temporary coverage. Blank dates mean no start or end limit."
+            X: =24
+            Y: =90
+            Width: =Parent.Width - 48
+            Height: =42
+            Color: =varTheme.TextMuted
+            Font: =Font.'Open Sans'
+            Size: =12
+      - frmTechnicianZoneAssignment:
+          Control: Form@2.4.4
+          Variant: Classic
+          Layout: Vertical
+          Properties:
+            BorderColor: =varTheme.Border
+            DataSource: ='Technician Zone Assignments'
+            X: =24
+            Y: =142
+            Fill: =varTheme.Surface
+            Width: =Parent.Width - 48
+            Height: =Parent.Height - 234
+            NumberOfColumns: =2
+            DefaultMode: =FormMode.New
+            Item: =Defaults('Technician Zone Assignments')
+            OnSuccess: |-
+              =UpdateContext({ctxAssignmentSaving: false}); Refresh('Technician Zone Assignments'); Notify("Technician coverage saved.", NotificationType.Success); Back()
+            OnFailure: |-
+              =UpdateContext({ctxAssignmentSaving: false}); Notify(Coalesce(Self.Error, "Coverage could not be saved."), NotificationType.Error)
+          Children:
+            - Service Zone_DataCard1:
+                Control: TypedDataCard@1.0.7
+                Variant: ClassicComboBoxEdit
+                IsLocked: false
+                Properties:
+                  BorderColor: =varTheme.Border
+                  DataField: ="arcom_ServiceZone"
+                  Default: =If(IsBlank(ctxZoneId), ThisItem.'Service Zone', LookUp('Service Zones', cr746_servicezoneid = GUID(ctxZoneId)))
+                  DisplayName: =DataSourceInfo([@'Technician Zone Assignments'],DataSourceInfo.DisplayName,'arcom_ServiceZone')
+                  Required: =true
+                  Update: =DataCardValue22.Selected
+                  Width: =Parent.Width / 2
+                  X: =0
+                  Y: =0
+                  Height: =116
+                Children:
+                  - DataCardKey27:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldName
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =34
+                        Text: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        Wrap: =false
+                        X: =30
+                        Y: =10
+                  - DataCardValue22:
+                      Control: Classic/ComboBox@2.4.0
+                      MetadataKey: FieldValue
+                      Properties:
+                        BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        ChevronHoverBackground: =varTheme.Accent
+                        ChevronHoverFill: =varTheme.OnAccent
+                        DefaultSelectedItems: =Parent.Default
+                        DisplayMode: =Parent.DisplayMode
+                        Font: =Font.'Open Sans'
+                        HoverFill: =varTheme.Surface
+                        Items: =Choices([@'Technician Zone Assignments'].'arcom_ServiceZone')
+                        PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                        PressedColor: =varTheme.OnAccent
+                        PressedFill: =varTheme.Accent
+                        SelectMultiple: =false
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                        Tooltip: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardKey27.Y + DataCardKey27.Height + 5
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =40
+                        SelectionTagColor: =varTheme.Text
+                        SelectionTagFill: =varTheme.SurfaceAlt
+                        DisplayFields: =["cr746_servicezonename"]
+                        SearchFields: =["cr746_servicezonename"]
+                  - ErrorMessage27:
+                      Control: Label@2.5.1
+                      MetadataKey: ErrorMessage
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =RGBA(230, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =10
+                        Live: =Live.Assertive
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Parent.Error
+                        Visible: =Parent.DisplayMode=DisplayMode.Edit
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardValue22.Y + DataCardValue22.Height
+                  - StarVisible27:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldRequired
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =DataCardKey27.Height
+                        Text: ="*"
+                        Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                        Width: =30
+                        Wrap: =false
+                        Y: =DataCardKey27.Y
+            - Technician_DataCard1:
+                Control: TypedDataCard@1.0.7
+                Variant: ClassicComboBoxEdit
+                IsLocked: false
+                Properties:
+                  BorderColor: =varTheme.Border
+                  DataField: ="arcom_Technician"
+                  Default: =ThisItem.Technician
+                  DisplayName: =DataSourceInfo([@'Technician Zone Assignments'],DataSourceInfo.DisplayName,'arcom_Technician')
+                  Required: =true
+                  Update: =DataCardValue21.Selected
+                  Width: =Parent.Width / 2
+                  X: =1
+                  Y: =0
+                  Height: =116
+                Children:
+                  - DataCardKey26:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldName
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =34
+                        Text: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        Wrap: =false
+                        X: =30
+                        Y: =10
+                  - DataCardValue21:
+                      Control: Classic/ComboBox@2.4.0
+                      MetadataKey: FieldValue
+                      Properties:
+                        BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        ChevronHoverBackground: =varTheme.Accent
+                        ChevronHoverFill: =varTheme.OnAccent
+                        DefaultSelectedItems: =Parent.Default
+                        DisplayMode: =Parent.DisplayMode
+                        Font: =Font.'Open Sans'
+                        HoverFill: =varTheme.Surface
+                        Items: =Choices([@'Technician Zone Assignments'].'arcom_Technician')
+                        PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                        PressedColor: =varTheme.OnAccent
+                        PressedFill: =varTheme.Accent
+                        SelectMultiple: =false
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                        Tooltip: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardKey26.Y + DataCardKey26.Height + 5
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =40
+                        SelectionTagColor: =varTheme.Text
+                        SelectionTagFill: =varTheme.SurfaceAlt
+                  - ErrorMessage26:
+                      Control: Label@2.5.1
+                      MetadataKey: ErrorMessage
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =RGBA(230, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =10
+                        Live: =Live.Assertive
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Parent.Error
+                        Visible: =Parent.DisplayMode=DisplayMode.Edit
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardValue21.Y + DataCardValue21.Height
+                  - StarVisible26:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldRequired
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =DataCardKey26.Height
+                        Text: ="*"
+                        Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                        Width: =30
+                        Wrap: =false
+                        Y: =DataCardKey26.Y
+            - Coverage Type_DataCard1:
+                Control: TypedDataCard@1.0.7
+                Variant: ClassicComboBoxOptionSetSingleEdit
+                IsLocked: false
+                Properties:
+                  BorderColor: =varTheme.Border
+                  DataField: ="arcom_coveragetype"
+                  Default: =ThisItem.'Coverage Type'
+                  DisplayName: =DataSourceInfo([@'Technician Zone Assignments'],DataSourceInfo.DisplayName,'arcom_coveragetype')
+                  Required: =true
+                  Update: =DataCardValue7.Selected.Value
+                  Width: =Parent.Width / 2
+                  X: =0
+                  Y: =1
+                  Height: =116
+                Children:
+                  - DataCardKey9:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldName
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =34
+                        Text: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        Wrap: =false
+                        X: =30
+                        Y: =10
+                  - DataCardValue7:
+                      Control: Classic/ComboBox@2.4.0
+                      MetadataKey: FieldValue
+                      Properties:
+                        BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        ChevronHoverBackground: =varTheme.Accent
+                        ChevronHoverFill: =varTheme.OnAccent
+                        DefaultSelectedItems: =[Parent.Default]
+                        DisplayMode: =Parent.DisplayMode
+                        Font: =Font.'Open Sans'
+                        HoverFill: =varTheme.Surface
+                        IsSearchable: =false
+                        Items: =Choices('Coverage Type (Technician Zone Assignments)')
+                        PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                        PressedColor: =varTheme.OnAccent
+                        PressedFill: =varTheme.Accent
+                        SelectMultiple: =false
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                        Tooltip: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardKey9.Y + DataCardKey9.Height + 5
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =40
+                        SelectionTagColor: =varTheme.Text
+                        SelectionTagFill: =varTheme.SurfaceAlt
+                  - ErrorMessage9:
+                      Control: Label@2.5.1
+                      MetadataKey: ErrorMessage
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =RGBA(230, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =10
+                        Live: =Live.Assertive
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Parent.Error
+                        Visible: =Parent.DisplayMode=DisplayMode.Edit
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardValue7.Y + DataCardValue7.Height
+                  - StarVisible9:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldRequired
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =DataCardKey9.Height
+                        Text: ="*"
+                        Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                        Width: =30
+                        Wrap: =false
+                        Y: =DataCardKey9.Y
+            - Assignment Name_DataCard1:
+                Control: TypedDataCard@1.0.7
+                Variant: ClassicTextualEdit
+                IsLocked: false
+                Properties:
+                  BorderColor: =varTheme.Border
+                  DataField: ="arcom_assignmentname"
+                  Default: =ThisItem.'Assignment Name'
+                  DisplayName: =DataSourceInfo([@'Technician Zone Assignments'],DataSourceInfo.DisplayName,'arcom_assignmentname')
+                  MaxLength: =DataSourceInfo([@'Technician Zone Assignments'], DataSourceInfo.MaxLength, 'arcom_assignmentname')
+                  Required: =false
+                  Update: =DataCardValue6.Text
+                  Width: =Parent.Width / 2
+                  X: =1
+                  Y: =1
+                  Height: =116
+                Children:
+                  - DataCardKey6:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldName
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =34
+                        Text: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        Wrap: =false
+                        X: =30
+                        Y: =10
+                  - DataCardValue6:
+                      Control: Classic/TextInput@2.3.2
+                      MetadataKey: FieldValue
+                      Properties:
+                        BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                        Default: =Parent.Default
+                        DelayOutput: =true
+                        DisplayMode: =Parent.DisplayMode
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =varTheme.Accent
+                        HoverFill: =varTheme.Surface
+                        MaxLength: =Parent.MaxLength
+                        PaddingLeft: =5
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Tooltip: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardKey6.Y + DataCardKey6.Height + 5
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =40
+                  - ErrorMessage6:
+                      Control: Label@2.5.1
+                      MetadataKey: ErrorMessage
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =RGBA(230, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =10
+                        Live: =Live.Assertive
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Parent.Error
+                        Visible: =Parent.DisplayMode=DisplayMode.Edit
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardValue6.Y + DataCardValue6.Height
+                  - StarVisible6:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldRequired
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =DataCardKey6.Height
+                        Text: ="*"
+                        Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                        Width: =30
+                        Wrap: =false
+                        Y: =DataCardKey6.Y
+            - Effective From_DataCard1:
+                Control: TypedDataCard@1.0.7
+                Variant: ClassicDateTimeEdit
+                IsLocked: false
+                Properties:
+                  BorderColor: =varTheme.Border
+                  DataField: ="arcom_effectivefrom"
+                  Default: =ThisItem.'Effective From'
+                  DisplayName: =DataSourceInfo([@'Technician Zone Assignments'],DataSourceInfo.DisplayName,'arcom_effectivefrom')
+                  Required: =false
+                  Update: =If(ctxClearFrom || IsBlank(DateValue1.SelectedDate), Blank(), DateValue1.SelectedDate)
+                  Width: =Parent.Width / 2
+                  X: =0
+                  Y: =2
+                  Height: =116
+                Children:
+                  - DataCardKey7:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldName
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =34
+                        Text: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        Wrap: =false
+                        X: =30
+                        Y: =10
+                  - DateValue1:
+                      Control: Classic/DatePicker@2.6.0
+                      MetadataKey: DateFieldValue
+                      Properties:
+                        BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                        DefaultDate: =If(ctxClearFrom, Blank(), Parent.Default)
+                        DisplayMode: =Parent.DisplayMode
+                        EndYear: =Year(Today())+100
+                        Font: =Font.'Open Sans'
+                        IconBackground: =varTheme.Accent
+                        IconFill: =varTheme.OnAccent
+                        IsEditable: =true
+                        PaddingBottom: =0
+                        PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                        StartYear: =1899
+                        Tooltip: =Parent.DisplayName
+                        Width: =Parent.Width - 154
+                        X: =30
+                        Y: =DataCardKey7.Y + DataCardKey7.Height + 5
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =40
+                        OnChange: |-
+                          =If(!IsBlank(Self.SelectedDate), UpdateContext({ctxClearFrom: false}))
+                  - ErrorMessage7:
+                      Control: Label@2.5.1
+                      MetadataKey: ErrorMessage
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =RGBA(230, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =10
+                        Live: =Live.Assertive
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Parent.Error
+                        Visible: =Parent.DisplayMode=DisplayMode.Edit
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DateValue1.Y + DateValue1.Height
+                  - StarVisible7:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldRequired
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =DataCardKey7.Height
+                        Text: ="*"
+                        Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                        Width: =30
+                        Wrap: =false
+                        Y: =DataCardKey7.Y
+                  - btnAssignmentClearDate1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Clear"
+                        X: =DateValue1.X + DateValue1.Width + 8
+                        Y: =DateValue1.Y
+                        Width: =78
+                        Height: =40
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        BorderColor: =varTheme.Border
+                        DisplayMode: =If(ctxAssignmentSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        OnSelect: |-
+                          =UpdateContext({ctxClearFrom: true}); Reset(DateValue1)
+            - Effective To_DataCard1:
+                Control: TypedDataCard@1.0.7
+                Variant: ClassicDateTimeEdit
+                IsLocked: false
+                Properties:
+                  BorderColor: =varTheme.Border
+                  DataField: ="arcom_effectiveto"
+                  Default: =ThisItem.'Effective To'
+                  DisplayName: =DataSourceInfo([@'Technician Zone Assignments'],DataSourceInfo.DisplayName,'arcom_effectiveto')
+                  Required: =false
+                  Update: =If(ctxClearTo || IsBlank(DateValue2.SelectedDate), Blank(), DateValue2.SelectedDate)
+                  Width: =Parent.Width / 2
+                  X: =1
+                  Y: =2
+                  Height: =116
+                Children:
+                  - DataCardKey8:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldName
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =34
+                        Text: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        Wrap: =false
+                        X: =30
+                        Y: =10
+                  - DateValue2:
+                      Control: Classic/DatePicker@2.6.0
+                      MetadataKey: DateFieldValue
+                      Properties:
+                        BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                        DefaultDate: =If(ctxClearTo, Blank(), Parent.Default)
+                        DisplayMode: =Parent.DisplayMode
+                        EndYear: =Year(Today())+100
+                        Font: =Font.'Open Sans'
+                        IconBackground: =varTheme.Accent
+                        IconFill: =varTheme.OnAccent
+                        IsEditable: =true
+                        PaddingBottom: =0
+                        PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                        StartYear: =1899
+                        Tooltip: =Parent.DisplayName
+                        Width: =Parent.Width - 154
+                        X: =30
+                        Y: =DataCardKey8.Y + DataCardKey8.Height + 5
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =40
+                        OnChange: |-
+                          =If(!IsBlank(Self.SelectedDate), UpdateContext({ctxClearTo: false}))
+                  - ErrorMessage8:
+                      Control: Label@2.5.1
+                      MetadataKey: ErrorMessage
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =RGBA(230, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =10
+                        Live: =Live.Assertive
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Parent.Error
+                        Visible: =Parent.DisplayMode=DisplayMode.Edit
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DateValue2.Y + DateValue2.Height
+                  - StarVisible8:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldRequired
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =DataCardKey8.Height
+                        Text: ="*"
+                        Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                        Width: =30
+                        Wrap: =false
+                        Y: =DataCardKey8.Y
+                  - btnAssignmentClearDate2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Clear"
+                        X: =DateValue2.X + DateValue2.Width + 8
+                        Y: =DateValue2.Y
+                        Width: =78
+                        Height: =40
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        BorderColor: =varTheme.Border
+                        DisplayMode: =If(ctxAssignmentSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        OnSelect: |-
+                          =UpdateContext({ctxClearTo: true}); Reset(DateValue2)
+            - Notes_DataCard1:
+                Control: TypedDataCard@1.0.7
+                Variant: ClassicTextualMultilineEdit
+                IsLocked: false
+                Properties:
+                  BorderColor: =varTheme.Border
+                  DataField: ="arcom_notes"
+                  Default: =ThisItem.Notes
+                  DisplayName: =DataSourceInfo([@'Technician Zone Assignments'],DataSourceInfo.DisplayName,'arcom_notes')
+                  Required: =false
+                  Update: =DataCardValue12.Text
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =3
+                  Height: =160
+                Children:
+                  - DataCardKey16:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldName
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =34
+                        Text: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        Wrap: =false
+                        X: =30
+                        Y: =10
+                  - DataCardValue12:
+                      Control: Classic/TextInput@2.3.2
+                      MetadataKey: FieldValue
+                      Properties:
+                        BorderColor: =If(IsBlank(Parent.Error), varTheme.Border, Color.Red)
+                        Default: =Parent.Default
+                        DelayOutput: =true
+                        DisplayMode: =Parent.DisplayMode
+                        Font: =Font.'Open Sans'
+                        Height: =80
+                        HoverBorderColor: =varTheme.Accent
+                        HoverFill: =varTheme.Surface
+                        Mode: =TextMode.MultiLine
+                        PaddingLeft: =5
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Tooltip: =Parent.DisplayName
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardKey16.Y + DataCardKey16.Height + 5
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                  - ErrorMessage16:
+                      Control: Label@2.5.1
+                      MetadataKey: ErrorMessage
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =RGBA(230, 90, 90, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =10
+                        Live: =Live.Assertive
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Parent.Error
+                        Visible: =Parent.DisplayMode=DisplayMode.Edit
+                        Width: =Parent.Width - 60
+                        X: =30
+                        Y: =DataCardValue12.Y + DataCardValue12.Height
+                  - StarVisible16:
+                      Control: Label@2.5.1
+                      MetadataKey: FieldRequired
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =DataCardKey16.Height
+                        Text: ="*"
+                        Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                        Width: =30
+                        Wrap: =false
+                        Y: =DataCardKey16.Y
+      - btnAssignmentCancel:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Cancel"
+            X: =Parent.Width - 326
+            Y: =Parent.Height - 66
+            Width: =116
+            Height: =40
+            Color: =varTheme.Text
+            Fill: =varTheme.SurfaceAlt
+            BorderColor: =varTheme.Border
+            DisplayMode: =If(ctxAssignmentSaving, DisplayMode.Disabled, DisplayMode.Edit)
+            OnSelect: =ResetForm(frmTechnicianZoneAssignment); Back()
+      - btnAssignmentSave:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(ctxAssignmentSaving, "Saving…", "Save Coverage")
+            X: =Parent.Width - 194
+            Y: =Parent.Height - 66
+            Width: =170
+            Height: =40
+            Color: =varTheme.OnAccent
+            Fill: =varTheme.Accent
+            BorderColor: =varTheme.Accent
+            DisplayMode: =If(ctxAssignmentSaving, DisplayMode.Disabled, DisplayMode.Edit)
+            OnSelect: |-
+              =If(!IsBlank(DateValue1.SelectedDate) && !IsBlank(DateValue2.SelectedDate) && DateValue2.SelectedDate < DateValue1.SelectedDate, Notify("Effective To must be on or after Effective From.", NotificationType.Error), !frmTechnicianZoneAssignment.Valid, Notify("Complete the required fields.", NotificationType.Error), UpdateContext({ctxAssignmentSaving: true}); SubmitForm(frmTechnicianZoneAssignment))
