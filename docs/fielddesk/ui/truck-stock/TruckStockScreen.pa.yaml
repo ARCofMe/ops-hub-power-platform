@@ -16,18 +16,10 @@ Screens:
                 Refresh('Inventory Lots');
                 ClearCollect(
                     colTruckIssued,
-                    ShowColumns(
-                        Filter(
-                            'Stock Allocations',
-                            Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
-                            'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
-                        ),
-                        'Allocation Name',
-                        'Allocation Date',
-                        'Inventory Lot',
-                        'Quantity Allocated',
-                        'Service Request',
-                        'Part Request Line'
+                    Filter(
+                        'Stock Allocations',
+                        Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
+                        'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
                     )
                 );
                 true,
@@ -138,18 +130,10 @@ Screens:
                       Refresh('Inventory Lots');
                       ClearCollect(
                           colTruckIssued,
-                          ShowColumns(
-                              Filter(
-                                  'Stock Allocations',
-                                  Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
-                                  'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
-                              ),
-                              'Allocation Name',
-                              'Allocation Date',
-                              'Inventory Lot',
-                              'Quantity Allocated',
-                              'Service Request',
-                              'Part Request Line'
+                          Filter(
+                              'Stock Allocations',
+                              Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
+                              'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
                           )
                       );
                       true,
