@@ -9,8 +9,8 @@ Screens:
         Set(varTruckLoadFailed, false);
         Clear(colTruckIssued);
         If(
-            IsBlank(varCurrentTechnician) || IsBlank(varCurrentTechnicianBFID),
-            Notify("Your technician profile is not mapped. Contact the office.", NotificationType.Warning),
+            IsBlank(varCurrentTechnician.arcom_technicianid),
+            Notify("Your Dataverse technician profile is not mapped. Contact the office.", NotificationType.Warning),
             IfError(
                 Refresh('Stock Allocations');
                 Refresh('Inventory Lots');
@@ -18,7 +18,7 @@ Screens:
                     colTruckIssued,
                     Filter(
                         'Stock Allocations',
-                        Technician.'BlueFolder User ID' = varCurrentTechnicianBFID,
+                        Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
                         'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
                     )
                 );
@@ -34,37 +34,37 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="My Truck Stock"
-            X: =24
-            Y: =16
-            Width: =Parent.Width - 48
-            Height: =44
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =(16 * Max(1, App.Width / 430))
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            Height: =(44 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
-            Size: =12
+            Size: =24 * Max(1, App.Width / 430)
             FontWeight: =FontWeight.Semibold
       - btnTruckBack:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Back"
-            X: =24
-            Y: =76
-            Width: =90
-            Height: =40
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =(76 * Max(1, App.Width / 430))
+            Width: =(90 * Max(1, App.Width / 430))
+            Height: =(40 * Max(1, App.Width / 430))
             OnSelect: =Back()
             Color: =varFDTheme.OnAccent
             Fill: =varFDTheme.Accent
             BorderColor: =varFDTheme.Accent
             HoverFill: =ColorFade(varFDTheme.Accent, -15%)
             HoverColor: =varFDTheme.OnAccent
-            Size: =12
+            Size: =(12 * Max(1, App.Width / 430))
       - btnTruckTheme:
           Control: Classic/Button@2.2.0
           Properties:
             Text: =If(varFDDark, "Light mode", "Dark mode")
-            X: =Parent.Width - 160
-            Y: =76
-            Width: =136
-            Height: =40
+            X: =Parent.Width - (160 * Max(1, App.Width / 430))
+            Y: =(76 * Max(1, App.Width / 430))
+            Width: =(136 * Max(1, App.Width / 430))
+            Height: =(40 * Max(1, App.Width / 430))
             OnSelect: |-
               =Set(varFDDark, !varFDDark); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
             Color: =varFDTheme.OnAccent
@@ -72,57 +72,58 @@ Screens:
             BorderColor: =varFDTheme.Accent
             HoverFill: =ColorFade(varFDTheme.Accent, -15%)
             HoverColor: =varFDTheme.OnAccent
-            Size: =12
+            Size: =(12 * Max(1, App.Width / 430))
       - lblTruckTech:
           Control: Label@2.5.1
           Properties:
             Text: =Coalesce(varCurrentTechnician.'Technician Name', "Technician not mapped")
-            X: =24
-            Y: =124
-            Width: =Parent.Width - 48
-            Height: =32
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =(124 * Max(1, App.Width / 430))
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            Height: =(32 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
-            Size: =12
+            Size: =(12 * Max(1, App.Width / 430))
       - lblTruckScope:
           Control: Label@2.5.1
           Properties:
-            Text: ="Issued allocations held by you. Job parts remain separate from general truck stock."
-            X: =24
-            Y: =162
-            Width: =Parent.Width - 48
-            Height: =48
+            Text: ="Issued parts held by you. Filter general stock or job parts."
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =(162 * Max(1, App.Width / 430))
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            Height: =(48 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
-            Size: =12
+            Size: =(12 * Max(1, App.Width / 430))
       - txtTruckSearch:
           Control: Classic/TextInput@2.3.2
           Properties:
             Default: =""
             HintText: ="Search part or lot number"
-            X: =24
-            Y: =220
-            Width: =Max(120, Parent.Width - 168)
-            Height: =40
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =(220 * Max(1, App.Width / 430))
+            Width: =Max((120 * Max(1, App.Width / 430)), Parent.Width - (168 * Max(1, App.Width / 430)))
+            Height: =(40 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
             Fill: =varFDTheme.Surface
             BorderColor: =varFDTheme.Border
             DelayOutput: =true
             Font: =Font.'Open Sans'
+            Size: =14 * Max(1, App.Width / 430)
       - btnTruckRefresh:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Refresh"
-            X: =Parent.Width - 132
-            Y: =220
-            Width: =108
-            Height: =40
+            X: =Parent.Width - (132 * Max(1, App.Width / 430))
+            Y: =(220 * Max(1, App.Width / 430))
+            Width: =(108 * Max(1, App.Width / 430))
+            Height: =(40 * Max(1, App.Width / 430))
             OnSelect: |-
               =Set(varTruckLoading, true);
               Set(varTruckLoadFailed, false);
               Clear(colTruckIssued);
               If(
-                  IsBlank(varCurrentTechnician) || IsBlank(varCurrentTechnicianBFID),
+                  IsBlank(varCurrentTechnician.arcom_technicianid),
                   Notify("Your technician profile is not mapped. Contact the office.", NotificationType.Warning),
                   IfError(
                       Refresh('Stock Allocations');
@@ -131,7 +132,7 @@ Screens:
                           colTruckIssued,
                           Filter(
                               'Stock Allocations',
-                              Technician.'BlueFolder User ID' = varCurrentTechnicianBFID,
+                              Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
                               'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
                           )
                       );
@@ -147,17 +148,17 @@ Screens:
             BorderColor: =varFDTheme.Accent
             HoverFill: =ColorFade(varFDTheme.Accent, -15%)
             HoverColor: =varFDTheme.OnAccent
-            Size: =12
+            Size: =(12 * Max(1, App.Width / 430))
             DisplayMode: =If(varTruckLoading, DisplayMode.Disabled, DisplayMode.Edit)
       - drpTruckScope:
           Control: Classic/DropDown@2.3.1
           Properties:
             Items: =["Truck stock", "Job parts", "All issued"]
             Default: ="Truck stock"
-            X: =24
-            Y: =272
-            Width: =Parent.Width - 48
-            Height: =40
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =(272 * Max(1, App.Width / 430))
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            Height: =(40 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
             Fill: =varFDTheme.Surface
             BorderColor: =varFDTheme.Border
@@ -166,6 +167,7 @@ Screens:
             SelectionFill: =varFDTheme.Accent
             SelectionColor: =varFDTheme.OnAccent
             Font: =Font.'Open Sans'
+            Size: =14 * Max(1, App.Width / 430)
       - galTruckIssued:
           Control: Gallery@2.15.0
           Properties:
@@ -186,14 +188,14 @@ Screens:
                   'Inventory Lot'.'Part Number',
                   SortOrder.Ascending
               )
-            X: =24
-            Y: =328
-            Width: =Parent.Width - 48
-            Height: =Max(80, Parent.Height - 422)
-            TemplateSize: =144
-            TemplatePadding: =8
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =(328 * Max(1, App.Width / 430))
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            Height: =Max((80 * Max(1, App.Width / 430)), Parent.Height - (422 * Max(1, App.Width / 430)))
+            TemplateSize: =(144 * Max(1, App.Width / 430))
+            TemplatePadding: =(8 * Max(1, App.Width / 430))
             TemplateFill: =varFDTheme.Surface
-            Visible: =!varTruckLoading && !varTruckLoadFailed && !IsBlank(varCurrentTechnicianBFID)
+            Visible: =!varTruckLoading && !varTruckLoadFailed && !IsBlank(varCurrentTechnician.arcom_technicianid)
             BorderColor: =varFDTheme.Border
           Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
           Children:
@@ -201,58 +203,58 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: =Coalesce(ThisItem.'Inventory Lot'.'Part Number', "Part number not recorded")
-                  X: =12
-                  Y: =8
-                  Width: =Parent.TemplateWidth - 24
-                  Height: =32
+                  X: =(12 * Max(1, App.Width / 430))
+                  Y: =(8 * Max(1, App.Width / 430))
+                  Width: =Parent.TemplateWidth - (24 * Max(1, App.Width / 430))
+                  Height: =(32 * Max(1, App.Width / 430))
                   Color: =varFDTheme.Text
                   Font: =Font.'Open Sans'
-                  Size: =12
+                  Size: =(12 * Max(1, App.Width / 430))
                   FontWeight: =FontWeight.Semibold
             - lblTruckLot:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
                     ="Lot: " & Coalesce(ThisItem.'Inventory Lot'.'Lot Number', "Not linked") & "  |  Issued quantity: " & Text(ThisItem.'Quantity Allocated')
-                  X: =12
-                  Y: =44
-                  Width: =Parent.TemplateWidth - 24
-                  Height: =48
+                  X: =(12 * Max(1, App.Width / 430))
+                  Y: =(44 * Max(1, App.Width / 430))
+                  Width: =Parent.TemplateWidth - (24 * Max(1, App.Width / 430))
+                  Height: =(48 * Max(1, App.Width / 430))
                   Color: =varFDTheme.Text
                   Font: =Font.'Open Sans'
-                  Size: =12
+                  Size: =(12 * Max(1, App.Width / 430))
             - lblTruckJob:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
                     =If(!IsBlank(ThisItem.'Service Request'), "Job: " & ThisItem.'Service Request'.'Service Request Number', !IsBlank(ThisItem.'Part Request Line'), "Job-linked part request line", "General truck stock")
-                  X: =12
-                  Y: =96
-                  Width: =Parent.TemplateWidth - 24
-                  Height: =36
+                  X: =(12 * Max(1, App.Width / 430))
+                  Y: =(96 * Max(1, App.Width / 430))
+                  Width: =Parent.TemplateWidth - (24 * Max(1, App.Width / 430))
+                  Height: =(36 * Max(1, App.Width / 430))
                   Color: =varFDTheme.Text
                   Font: =Font.'Open Sans'
-                  Size: =12
+                  Size: =(12 * Max(1, App.Width / 430))
       - lblTruckEmpty:
           Control: Label@2.5.1
           Properties:
-            Text: =If(varTruckLoading, "Loading issued stock…", IsBlank(varCurrentTechnicianBFID), "No technician mapping. Ask the office to check your profile.", varTruckLoadFailed, "Stock could not be loaded. Choose Refresh to retry.", "No issued allocations match this view.")
-            X: =36
-            Y: =352
-            Width: =Parent.Width - 72
-            Height: =100
+            Text: =If(varTruckLoading, "Loading issued stock…", IsBlank(varCurrentTechnician.arcom_technicianid), "No technician mapping. Ask the office to check your profile.", varTruckLoadFailed, "Stock could not be loaded. Choose Refresh to retry.", "No issued allocations match this view.")
+            X: =(36 * Max(1, App.Width / 430))
+            Y: =(352 * Max(1, App.Width / 430))
+            Width: =Parent.Width - (72 * Max(1, App.Width / 430))
+            Height: =(100 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
-            Size: =12
-            Visible: =varTruckLoading || IsBlank(varCurrentTechnicianBFID) || varTruckLoadFailed || IsEmpty(galTruckIssued.AllItems)
+            Size: =(12 * Max(1, App.Width / 430))
+            Visible: =varTruckLoading || IsBlank(varCurrentTechnician.arcom_technicianid) || varTruckLoadFailed || IsEmpty(galTruckIssued.AllItems)
       - lblTruckLimit:
           Control: Label@2.5.1
           Properties:
-            Text: ="Loaded allocations only · App data-row limit applies · Quantities are allocations, not calculated available balances."
-            X: =24
-            Y: =Parent.Height - 82
-            Width: =Parent.Width - 48
-            Height: =64
+            Text: ="Loaded allocations · Row limit applies · Issued quantity is not an available-stock balance."
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =Parent.Height - (82 * Max(1, App.Width / 430))
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            Height: =(64 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
-            Size: =12
+            Size: =(12 * Max(1, App.Width / 430))
