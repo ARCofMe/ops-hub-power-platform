@@ -16,10 +16,18 @@ Screens:
                 Refresh('Inventory Lots');
                 ClearCollect(
                     colTruckIssued,
-                    Filter(
-                        'Stock Allocations',
-                        Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
-                        'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                    ShowColumns(
+                        Filter(
+                            'Stock Allocations',
+                            Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
+                            'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                        ),
+                        'Allocation Name',
+                        'Allocation Date',
+                        'Inventory Lot',
+                        'Quantity Allocated',
+                        'Service Request',
+                        'Part Request Line'
                     )
                 );
                 true,
@@ -130,10 +138,18 @@ Screens:
                       Refresh('Inventory Lots');
                       ClearCollect(
                           colTruckIssued,
-                          Filter(
-                              'Stock Allocations',
-                              Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
-                              'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                          ShowColumns(
+                              Filter(
+                                  'Stock Allocations',
+                                  Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
+                                  'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                              ),
+                              'Allocation Name',
+                              'Allocation Date',
+                              'Inventory Lot',
+                              'Quantity Allocated',
+                              'Service Request',
+                              'Part Request Line'
                           )
                       );
                       true,
