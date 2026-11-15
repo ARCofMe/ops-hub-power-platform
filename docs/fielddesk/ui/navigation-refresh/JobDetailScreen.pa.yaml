@@ -39,33 +39,20 @@ Screens:
                 Properties:
                   Fill: =varFDTheme.Background
                   FillPortions: =0
-                  Height: =76 * Max(1, App.Width / 430)
+                  Height: =52 * Max(1, App.Width / 430)
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =8 * Max(1, App.Width / 430)
-                  LayoutMinHeight: =76 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =52 * Max(1, App.Width / 430)
                 Children:
-                  - btnJD2Back:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        Color: =varFDTheme.Text
-                        Fill: =varFDTheme.SurfaceAlt
-                        Height: =44 * Max(1, App.Width / 430)
-                        OnSelect: =Back()
-                        Text: ="Back"
-                        Width: =72 * Max(1, App.Width / 430)
-                        Size: =13 * Max(1, App.Width / 430)
-                        BorderColor: =varFDTheme.Border
-                        HoverFill: =ColorFade(Self.Fill, -10%)
-                        HoverColor: =Self.Color
                   - lblJD2Heading:
                       Control: Label@2.5.1
                       Properties:
                         Color: =varFDTheme.Text
                         FillPortions: =1
                         FontWeight: =FontWeight.Bold
-                        Height: =64 * Max(1, App.Width / 430)
-                        Size: =13 * Max(1, App.Width / 430)
+                        Height: =44 * Max(1, App.Width / 430)
+                        Size: =14 * Max(1, App.Width / 430)
                         Text: |-
                           ="SR #" &
                           Coalesce(
@@ -73,16 +60,17 @@ Screens:
                               "—"
                           ) &
                           " — JOB DETAILS"
-                        LayoutMinWidth: =80 * Max(1, App.Width / 430)
-                        Wrap: =true
+                        LayoutMinWidth: =0
+                        Wrap: =false
+                        Width: =Parent.Width - lblJD2VisitStatus.Width - Parent.LayoutGap
                   - lblJD2VisitStatus:
                       Control: Label@2.5.1
                       Properties:
                         Align: =Align.Right
                         Color: =varFDTheme.TextMuted
                         FontWeight: =FontWeight.Semibold
-                        Height: =64 * Max(1, App.Width / 430)
-                        Size: =12 * Max(1, App.Width / 430)
+                        Height: =44 * Max(1, App.Width / 430)
+                        Size: =11 * Max(1, App.Width / 430)
                         Text: |
                           =
                           With(
@@ -137,9 +125,10 @@ Screens:
                                   "Not started"
                               )
                           )
-                        Width: =112 * Max(1, App.Width / 430)
-                        Wrap: =true
+                        Width: =110 * Max(1, App.Width / 430)
+                        Wrap: =false
                         FillPortions: =0
+                        LayoutMinWidth: =110 * Max(1, App.Width / 430)
             - conJD2Job:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -162,13 +151,13 @@ Screens:
                   - lblJobWaiverStatus:
                       Control: Label@2.5.1
                       Properties:
-                        AutoHeight: =true
+                        AutoHeight: =false
                         BorderColor: =RGBA(0, 18, 107, 1)
                         Color: =If(!IsBlank(varCurrentWaiver) && varCurrentWaiver.'Waiver Status' = 'Waiver Status (Service Waivers)'.Signed, If(varFDDark, RGBA(187,247,208,1), RGBA(20,83,45,1)), If(varFDDark, RGBA(254,226,226,1), RGBA(127,29,29,1)))
                         Fill: =If(!IsBlank(varCurrentWaiver) && varCurrentWaiver.'Waiver Status' = 'Waiver Status (Service Waivers)'.Signed, If(varFDDark, RGBA(20,65,45,1), RGBA(220,252,231,1)), If(varFDDark, RGBA(88,40,40,1), RGBA(254,226,226,1)))
                         Font: =Font.'Open Sans'
                         FontWeight: =FontWeight.Bold
-                        LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                        LayoutMinHeight: =26 * Max(1, App.Width / 430)
                         LayoutMinWidth: =(16 * Max(1, App.Width / 430))
                         Text: |-
                           =If(
@@ -186,9 +175,12 @@ Screens:
                               )
                           )
                         Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
-                        Size: =12 * Max(1, App.Width / 430)
-                        Wrap: =true
+                        Size: =8.5 * Max(1, App.Width / 430)
+                        Wrap: =false
                         FillPortions: =0
+                        Height: =26 * Max(1, App.Width / 430)
+                        PaddingLeft: =6 * Max(1, App.Width / 430)
+                        PaddingRight: =6 * Max(1, App.Width / 430)
                   - conJD2CustomerRow:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -214,34 +206,16 @@ Screens:
                         - lblJD2Appointment:
                             Control: Label@2.5.1
                             Properties:
-                              Align: =Align.Right
-                              Color: =varFDTheme.TextMuted
-                              Height: =52 * Max(1, App.Width / 430)
-                              Size: =12 * Max(1, App.Width / 430)
-                              Text: |-
-                                =If(
-                                    IsBlank(varSelectedAssignment.'Appointment Start'),
-                                    "",
-                                    Text(
-                                        DateAdd(
-                                            varSelectedAssignment.'Appointment Start',
-                                            TimeZoneOffset(varSelectedAssignment.'Appointment Start'),
-                                            TimeUnit.Minutes
-                                        ),
-                                        "h:mm AM/PM"
-                                    ) & " – " &
-                                    Text(
-                                        DateAdd(
-                                            varSelectedAssignment.'Appointment End',
-                                            TimeZoneOffset(varSelectedAssignment.'Appointment End'),
-                                            TimeUnit.Minutes
-                                        ),
-                                        "h:mm AM/PM"
-                                    )
-                                )
-                              Width: =116 * Max(1, App.Width / 430)
-                              Wrap: =true
+                              Align: =Align.Center
+                              Color: =varFDTheme.Text
+                              Height: =30 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: =If(IsBlank(varSelectedAssignment.'Appointment Window'), "Window not set", Upper(Text(varSelectedAssignment.'Appointment Window')))
+                              Width: =106 * Max(1, App.Width / 430)
+                              Wrap: =false
                               FillPortions: =0
+                              LayoutMinWidth: =106 * Max(1, App.Width / 430)
+                              Fill: =varFDTheme.SurfaceAlt
                   - lblJD2Address:
                       Control: Label@2.5.1
                       Properties:
@@ -340,10 +314,25 @@ Screens:
                         Height: =(30 * Max(1, App.Width / 430))
                         Size: =12 * Max(1, App.Width / 430)
                         Text: |-
-                          =varSelectedServiceRequest.'Appliance Brand' & " • " &
-                          varSelectedServiceRequest.'Appliance Type' & "   |   Model: " &
-                          Coalesce(varSelectedServiceRequest.'Model Number', "—") &
-                          "   |   S/N: " & Coalesce(varSelectedServiceRequest.'Serial Number', "—")
+                          =With(
+                              {sr: varSelectedServiceRequest},
+                              With(
+                                  {details: Concat(
+                                      Filter(
+                                          Table(
+                                              {Detail: sr.'Appliance Brand'},
+                                              {Detail: sr.'Appliance Type'},
+                                              {Detail: If(IsBlank(sr.'Model Number'), Blank(), "Model: " & sr.'Model Number')},
+                                              {Detail: If(IsBlank(sr.'Serial Number'), Blank(), "S/N: " & sr.'Serial Number')}
+                                          ),
+                                          !IsBlank(Detail)
+                                      ),
+                                      Detail,
+                                      " • "
+                                  )},
+                                  If(IsBlank(details), "Appliance details not recorded", details)
+                              )
+                          )
                         Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
                         Wrap: =true
                         FillPortions: =0
@@ -352,10 +341,15 @@ Screens:
                       Properties:
                         Color: =varFDTheme.TextMuted
                         FontWeight: =FontWeight.Bold
-                        Height: =(20 * Max(1, App.Width / 430))
+                        Height: =26 * Max(1, App.Width / 430)
                         Size: =12 * Max(1, App.Width / 430)
                         Text: ="CUSTOMER COMPLAINT"
-                        Width: =(200 * Max(1, App.Width / 430))
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =false
+                        AutoHeight: =false
+                        FillPortions: =0
+                        LayoutMinHeight: =26 * Max(1, App.Width / 430)
                   - lblJD2Complaint:
                       Control: Label@2.5.1
                       Properties:
@@ -392,9 +386,15 @@ Screens:
                       Properties:
                         Color: =varFDTheme.TextMuted
                         FontWeight: =FontWeight.Bold
-                        Height: =(22 * Max(1, App.Width / 430))
+                        Height: =26 * Max(1, App.Width / 430)
                         Size: =12 * Max(1, App.Width / 430)
                         Text: ="CURRENT VISIT"
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Wrap: =false
+                        AutoHeight: =false
+                        FillPortions: =0
+                        LayoutMinHeight: =26 * Max(1, App.Width / 430)
                   - conJD2VisitActions:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -667,9 +667,15 @@ Screens:
                 Properties:
                   Color: =varFDTheme.TextMuted
                   FontWeight: =FontWeight.Bold
-                  Height: =(26 * Max(1, App.Width / 430))
+                  Height: =26 * Max(1, App.Width / 430)
                   Size: =12 * Max(1, App.Width / 430)
                   Text: ="WORKSPACE"
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  Wrap: =false
+                  AutoHeight: =false
+                  FillPortions: =0
+                  LayoutMinHeight: =26 * Max(1, App.Width / 430)
             - conJD2ToolsRow1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
