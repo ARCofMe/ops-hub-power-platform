@@ -53,15 +53,6 @@ ComponentDefinitions:
       Height: "=72"
       Width: "=430"
       Fill: "=cmpFieldDeskBottomNav.SurfaceColor"
-      ActiveTab: "=\"Today\""
-      SurfaceColor: "=RGBA(17, 24, 39, 1)"
-      TextColor: "=RGBA(203, 213, 225, 1)"
-      AccentColor: "=RGBA(96, 165, 250, 1)"
-      BorderColor: "=RGBA(51, 65, 85, 1)"
-      SizeFactor: "=1"
-      TodayDestination: =Blank()
-      TruckStockDestination: =Blank()
-      MoreDestination: =Blank()
     Children:
       - recFDNavDivider:
           Control: "Rectangle@2.3.0"
