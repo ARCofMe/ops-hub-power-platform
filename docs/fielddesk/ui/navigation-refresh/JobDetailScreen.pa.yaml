@@ -329,7 +329,7 @@ Screens:
                         FillPortions: =0
                         Height: =48 * Max(1, App.Width / 430)
                         LayoutDirection: =LayoutDirection.Horizontal
-                        LayoutGap: =(8 * Max(1, App.Width / 430))
+                        LayoutGap: =8 * Max(1, App.Width / 430)
                         LayoutMinHeight: =48 * Max(1, App.Width / 430)
                       Children:
                         - btnJD2Navigate:
@@ -349,24 +349,27 @@ Screens:
                               HoverFill: =ColorFade(Self.Fill, -10%)
                               HoverColor: =Self.Color
                               Height: =44 * Max(1, App.Width / 430)
-                              LayoutMinWidth: =70 * Max(1, App.Width / 430)
-                              Width: =160 * Max(1, App.Width / 430)
+                              LayoutMinWidth: =118 * Max(1, App.Width / 430)
+                              Width: =118 * Max(1, App.Width / 430)
                         - btnJD2Call:
                             Control: Classic/Button@2.2.0
                             Properties:
-                              Color: =varFDTheme.Text
-                              DisplayMode: =If(IsBlank(varSelectedServiceRequest.'Customer Phone'), DisplayMode.Disabled, DisplayMode.Edit)
-                              Fill: =varFDTheme.SurfaceAlt
+                              Color: =varFDTheme.OnAccent
+                              DisplayMode: =If(IsBlank(Trim(varSelectedServiceRequest.'Customer Phone')), DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varFDTheme.Accent
                               FillPortions: =1
                               OnSelect: =Launch("tel:" & varSelectedServiceRequest.'Customer Phone')
-                              Text: ="Call"
-                              Size: =13 * Max(1, App.Width / 430)
+                              Text: =If(IsBlank(Trim(varSelectedServiceRequest.'Customer Phone')), "No phone recorded", "Call " & Trim(varSelectedServiceRequest.'Customer Phone'))
+                              Size: =12 * Max(1, App.Width / 430)
                               BorderColor: =varFDTheme.Border
                               HoverFill: =ColorFade(Self.Fill, -10%)
                               HoverColor: =Self.Color
                               Height: =44 * Max(1, App.Width / 430)
-                              LayoutMinWidth: =70 * Max(1, App.Width / 430)
-                              Visible: =false
+                              LayoutMinWidth: =0
+                              Visible: =true
+                              DisabledColor: =varFDTheme.TextMuted
+                              DisabledFill: =varFDTheme.SurfaceAlt
+                              Tooltip: ="Call the imported service request contact number"
                         - btnJD2Text:
                             Control: Classic/Button@2.2.0
                             Properties:
