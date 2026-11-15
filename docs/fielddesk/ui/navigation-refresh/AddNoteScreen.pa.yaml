@@ -4,7 +4,8 @@ Screens:
       Fill: =varFDTheme.Background
       LoadingSpinnerColor: =varFDTheme.Accent
       OnVisible: |-
-        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        UpdateContext({ctxANConfirmDiscard: false, ctxANPendingDestination: "", ctxANInitialType: Coalesce(Text(drpNoteType_1.Selected.Value), "")})
     Children:
       - lblANHeader:
           Control: Label@2.5.1
@@ -21,40 +22,41 @@ Screens:
       - btnANBack:
           Control: Classic/Button@2.2.0
           Properties:
+            BorderColor: =varFDTheme.Border
             Color: =varFDTheme.Text
             Fill: =varFDTheme.SurfaceAlt
-            OnSelect: =Back()
+            Font: =Font.'Open Sans'
+            Height: =44 * Max(1, App.Width / 430)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: |-
+              =If(!ctxANConfirmDiscard, If(!IsBlank(txtNote_1.Text) || Coalesce(Text(drpNoteType_1.Selected.Value), "") <> ctxANInitialType, UpdateContext({ctxANPendingDestination: "Back", ctxANConfirmDiscard: true}); SetFocus(btnANKeepEditing), Reset(txtNote_1); Reset(drpNoteType_1); Back()))
+            Size: =13 * Max(1, App.Width / 430)
             Text: ="‹ Back"
             Width: =110 * Max(1, App.Width / 430)
             X: =24 * Max(1, App.Width / 430)
             Y: =66 * Max(1, App.Width / 430)
-            Font: =Font.'Open Sans'
-            Size: =13 * Max(1, App.Width / 430)
-            Height: =44 * Max(1, App.Width / 430)
-            BorderColor: =varFDTheme.Border
-            HoverFill: =ColorFade(Self.Fill, -10%)
-            HoverColor: =Self.Color
+            DisplayMode: =If(ctxANConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
       - conAddNoteScroll:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
           Properties:
-            X: =0
-            Y: =126 * Max(1, App.Width / 430)
-            Width: =Parent.Width
+            Fill: =varFDTheme.Background
             Height: =Max(0, navAddNote.Y - Self.Y)
             LayoutDirection: =LayoutDirection.Vertical
             LayoutOverflowY: =LayoutOverflow.Scroll
-            Fill: =varFDTheme.Background
+            Width: =Parent.Width
+            Y: =126 * Max(1, App.Width / 430)
           Children:
             - conAddNoteContent:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
                 Properties:
-                  Width: =Parent.Width
-                  Height: =510 * Max(1, App.Width / 430)
-                  FillPortions: =0
-                  LayoutMinHeight: =0
                   Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =510 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =0
+                  Width: =Parent.Width
                 Children:
                   - lblANJob:
                       Control: Label@2.5.1
@@ -89,16 +91,17 @@ Screens:
                         Fill: =varFDTheme.Surface
                         Font: =Font.'Open Sans'
                         Height: =44 * Max(1, App.Width / 430)
+                        HoverBorderColor: =varFDTheme.Accent
                         HoverFill: =varFDTheme.SurfaceAlt
                         Items: =Choices('Technician Notes'.'Note Type')
                         Items.Value: =Value
                         SelectionColor: =varFDTheme.OnAccent
                         SelectionFill: =varFDTheme.Accent
+                        Size: =13 * Max(1, App.Width / 430)
                         Width: =Parent.Width - 48 * Max(1, App.Width / 430)
                         X: =24 * Max(1, App.Width / 430)
                         Y: =88 * Max(1, App.Width / 430)
-                        Size: =13 * Max(1, App.Width / 430)
-                        HoverBorderColor: =varFDTheme.Accent
+                        DisplayMode: =If(ctxANConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
                   - lblANBody:
                       Control: Label@2.5.1
                       Properties:
@@ -129,29 +132,35 @@ Screens:
                         Width: =Parent.Width - 48 * Max(1, App.Width / 430)
                         X: =24 * Max(1, App.Width / 430)
                         Y: =182 * Max(1, App.Width / 430)
+                        DisplayMode: =If(ctxANConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
                   - btnANCancel:
                       Control: Classic/Button@2.2.0
                       Properties:
+                        BorderColor: =varFDTheme.Border
                         Color: =varFDTheme.Text
                         Fill: =varFDTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
                         Height: =44 * Max(1, App.Width / 430)
-                        OnSelect: =Back()
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |-
+                          =If(!ctxANConfirmDiscard, If(!IsBlank(txtNote_1.Text) || Coalesce(Text(drpNoteType_1.Selected.Value), "") <> ctxANInitialType, UpdateContext({ctxANPendingDestination: "Back", ctxANConfirmDiscard: true}); SetFocus(btnANKeepEditing), Reset(txtNote_1); Reset(drpNoteType_1); Back()))
+                        Size: =13 * Max(1, App.Width / 430)
                         Text: ="Cancel"
                         Width: =(Parent.Width - 60 * Max(1, App.Width / 430)) / 2
                         X: =24 * Max(1, App.Width / 430)
                         Y: =438 * Max(1, App.Width / 430)
-                        Font: =Font.'Open Sans'
-                        Size: =13 * Max(1, App.Width / 430)
-                        BorderColor: =varFDTheme.Border
-                        HoverFill: =ColorFade(Self.Fill, -10%)
-                        HoverColor: =Self.Color
+                        DisplayMode: =If(ctxANConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
                   - btnSaveNote_1:
                       Control: Classic/Button@2.2.0
                       Properties:
+                        BorderColor: =varFDTheme.Border
                         Color: =varFDTheme.OnAccent
                         Fill: =varFDTheme.Accent
                         Font: =Font.'Open Sans'
                         Height: =44 * Max(1, App.Width / 430)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
                         OnSelect: |-
                           =If(
                               IsBlank(Trim(txtNote_1.Text)),
@@ -189,28 +198,104 @@ Screens:
                                   Back()
                               )
                           )
+                        Size: =13 * Max(1, App.Width / 430)
                         Text: ="Save Note"
                         Width: =btnANCancel.Width
                         X: =btnANCancel.X + btnANCancel.Width + 12 * Max(1, App.Width / 430)
                         Y: =btnANCancel.Y
-                        Size: =13 * Max(1, App.Width / 430)
-                        BorderColor: =varFDTheme.Border
-                        HoverFill: =ColorFade(Self.Fill, -10%)
-                        HoverColor: =Self.Color
+                        DisplayMode: =If(ctxANConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
       - navAddNote:
           Control: CanvasComponent
           ComponentName: cmpFieldDeskBottomNav
           Properties:
-            X: =0
-            Y: =Parent.Height - Self.Height
-            Width: =Parent.Width
-            Height: =72 * Self.SizeFactor
-            SizeFactor: =Max(1, App.Width / 430)
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
             ActiveTab: ="Today"
-            TodayDestination: =TodayScreen
-            TruckStockDestination: =TruckStockScreen
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
             MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
             SurfaceColor: =varFDTheme.Background
             TextColor: =varFDTheme.TextMuted
-            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height
+            UseCustomNavigation: =true
+            OnTodayRequested: |-
+              =If(!ctxANConfirmDiscard, If(!IsBlank(txtNote_1.Text) || Coalesce(Text(drpNoteType_1.Selected.Value), "") <> ctxANInitialType, UpdateContext({ctxANPendingDestination: "Today", ctxANConfirmDiscard: true}); SetFocus(btnANKeepEditing), Reset(txtNote_1); Reset(drpNoteType_1); Navigate(TodayScreen, ScreenTransition.None)))
+            OnTruckStockRequested: |-
+              =If(!ctxANConfirmDiscard, If(!IsBlank(txtNote_1.Text) || Coalesce(Text(drpNoteType_1.Selected.Value), "") <> ctxANInitialType, UpdateContext({ctxANPendingDestination: "TruckStock", ctxANConfirmDiscard: true}); SetFocus(btnANKeepEditing), Reset(txtNote_1); Reset(drpNoteType_1); Navigate(TruckStockScreen, ScreenTransition.None)))
+            OnMoreRequested: |-
+              =If(!ctxANConfirmDiscard, If(!IsBlank(txtNote_1.Text) || Coalesce(Text(drpNoteType_1.Selected.Value), "") <> ctxANInitialType, UpdateContext({ctxANPendingDestination: "More", ctxANConfirmDiscard: true}); SetFocus(btnANKeepEditing), Reset(txtNote_1); Reset(drpNoteType_1); Navigate(MoreScreen, ScreenTransition.None)))
+      - recANDiscardShade:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0,0,0,0.6)
+            BorderThickness: =0
+            Visible: =ctxANConfirmDiscard
+      - conANDiscardDialog:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            X: =24 * Max(1, App.Width / 430)
+            Y: =Max(12 * Max(1, App.Width / 430), (Parent.Height - Self.Height) / 2)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =252 * Max(1, App.Width / 430)
+            Fill: =varFDTheme.Surface
+            Visible: =ctxANConfirmDiscard
             BorderColor: =varFDTheme.Border
+            BorderThickness: =1
+          Children:
+            - lblANDiscardTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Discard changes?"
+                  X: =16 * Max(1, App.Width / 430)
+                  Y: =16 * Max(1, App.Width / 430)
+                  Width: =Parent.Width - 32 * Max(1, App.Width / 430)
+                  Height: =42 * Max(1, App.Width / 430)
+                  Size: =20 * Max(1, App.Width / 430)
+                  FontWeight: =FontWeight.Semibold
+                  Color: =varFDTheme.Text
+            - lblANDiscardMessage:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Your note has not been saved. Keep editing, or discard your changes and leave."
+                  X: =16 * Max(1, App.Width / 430)
+                  Y: =72 * Max(1, App.Width / 430)
+                  Width: =Parent.Width - 32 * Max(1, App.Width / 430)
+                  Height: =88 * Max(1, App.Width / 430)
+                  Size: =14 * Max(1, App.Width / 430)
+                  Color: =varFDTheme.TextMuted
+            - btnANKeepEditing:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Keep editing"
+                  X: =16 * Max(1, App.Width / 430)
+                  Y: =182 * Max(1, App.Width / 430)
+                  Width: =(Parent.Width - 44 * Max(1, App.Width / 430)) / 2
+                  Height: =46 * Max(1, App.Width / 430)
+                  Size: =13 * Max(1, App.Width / 430)
+                  Fill: =varFDTheme.SurfaceAlt
+                  Color: =varFDTheme.Text
+                  BorderColor: =varFDTheme.Border
+                  OnSelect: |-
+                    =UpdateContext({ctxANConfirmDiscard: false, ctxANPendingDestination: ""}); SetFocus(txtNote_1)
+            - btnANDiscardLeave:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Discard"
+                  X: =Parent.Width / 2 + 6 * Max(1, App.Width / 430)
+                  Y: =182 * Max(1, App.Width / 430)
+                  Width: =(Parent.Width - 44 * Max(1, App.Width / 430)) / 2
+                  Height: =46 * Max(1, App.Width / 430)
+                  Size: =13 * Max(1, App.Width / 430)
+                  Fill: =varFDTheme.Accent
+                  Color: =varFDTheme.OnAccent
+                  BorderColor: =varFDTheme.Border
+                  OnSelect: |-
+                    =Reset(txtNote_1); Reset(drpNoteType_1); UpdateContext({ctxANConfirmDiscard: false}); Switch(ctxANPendingDestination, "Today", Navigate(TodayScreen, ScreenTransition.None), "TruckStock", Navigate(TruckStockScreen, ScreenTransition.None), "More", Navigate(MoreScreen, ScreenTransition.None), Back())
