@@ -456,7 +456,7 @@ Screens:
             ActiveTab: ="Today"
             TodayDestination: =TodayScreen
             TruckStockDestination: =TruckStockScreen
-            MoreDestination: =TodayScreen
+            MoreDestination: =MoreScreen
             SurfaceColor: =varFDTheme.Background
             TextColor: =varFDTheme.TextMuted
             AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
