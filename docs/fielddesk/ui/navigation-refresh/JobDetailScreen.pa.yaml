@@ -89,7 +89,8 @@ Screens:
             Notify("Contacts could not be loaded. Reopen the job to retry.", NotificationType.Error);
             false
         );
-        Reset(drpFDContactSource)
+        Reset(drpFDContactSource);
+        UpdateContext({ctxFDContactsExpanded: false})
     Children:
       - conJD2Root:
           Control: GroupContainer@1.5.0
@@ -451,27 +452,30 @@ Screens:
                   PaddingRight: =14 * Max(1, App.Width / 430)
                   PaddingTop: =12 * Max(1, App.Width / 430)
                   PaddingBottom: =12 * Max(1, App.Width / 430)
-                  Height: =lblFDContactsHeading.Height + drpFDContactSource.Height + lblFDContactsSourceInfo.Height + galFDJobContacts.Height + If(lblFDNoContacts.Visible, lblFDNoContacts.Height, 0) + 5 * Self.LayoutGap + Self.PaddingTop + Self.PaddingBottom
-                  LayoutMinHeight: =160 * Max(1, App.Width / 430)
+                  Height: =lblFDContactsHeading.Height + Self.PaddingTop + Self.PaddingBottom + If(ctxFDContactsExpanded, drpFDContactSource.Height + lblFDContactsSourceInfo.Height + galFDJobContacts.Height + If(IsEmpty(galFDJobContacts.AllItems), lblFDNoContacts.Height, 0) + 5 * Self.LayoutGap, 0)
+                  LayoutMinHeight: =68 * Max(1, App.Width / 430)
                   RadiusTopLeft: =12 * Max(1, App.Width / 430)
                   RadiusTopRight: =12 * Max(1, App.Width / 430)
                   RadiusBottomLeft: =12 * Max(1, App.Width / 430)
                   RadiusBottomRight: =12 * Max(1, App.Width / 430)
                 Children:
                   - lblFDContactsHeading:
-                      Control: Label@2.5.1
+                      Control: Classic/Button@2.2.0
                       Properties:
-                        Text: ="CONTACTS"
-                        X: =0
-                        Y: =0
+                        Text: =If(ctxFDContactsExpanded, "Contacts  −", "Contacts  +")
+                        OnSelect: |-
+                          =UpdateContext({ctxFDContactsExpanded: !ctxFDContactsExpanded})
                         Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
-                        Height: =30 * Max(1, App.Width / 430)
-                        Size: =14 * Max(1, App.Width / 430)
-                        Color: =varFDTheme.Text
-                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
                         FillPortions: =0
                         AlignInContainer: =AlignInContainer.Stretch
-                        FontWeight: =FontWeight.Semibold
+                        Fill: =varFDTheme.Surface
+                        Color: =varFDTheme.Text
+                        BorderColor: =varFDTheme.Border
+                        Size: =14 * Max(1, App.Width / 430)
+                        Align: =Align.Left
+                        PaddingLeft: =10 * Max(1, App.Width / 430)
                   - drpFDContactSource:
                       Control: Classic/DropDown@2.3.1
                       Properties:
@@ -490,6 +494,7 @@ Screens:
                         ChevronFill: =varFDTheme.OnAccent
                         SelectionFill: =varFDTheme.Accent
                         SelectionColor: =varFDTheme.OnAccent
+                        Visible: =ctxFDContactsExpanded
                   - lblFDContactsSourceInfo:
                       Control: Label@2.5.1
                       Properties:
@@ -503,6 +508,7 @@ Screens:
                         Font: =Font.'Open Sans'
                         FillPortions: =0
                         AlignInContainer: =AlignInContainer.Stretch
+                        Visible: =ctxFDContactsExpanded
                   - galFDJobContacts:
                       Control: Gallery@2.15.0
                       Variant: Vertical
@@ -525,14 +531,15 @@ Screens:
                               })
                           )
                         Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
-                        Height: =If(IsEmpty(Self.AllItems), 0, Min(CountRows(Self.AllItems) * (If(drpFDContactSource.Selected.Value = "Imported fallback", 186, 306) + 8), 628)) * Max(1, App.Width / 430)
+                        Height: =If(IsEmpty(Self.AllItems), 0, Min(CountRows(Self.AllItems) * (If(drpFDContactSource.Selected.Value = "Imported fallback", 186, 470) + 8), 628)) * Max(1, App.Width / 430)
                         LayoutMinHeight: =0
                         FillPortions: =0
                         AlignInContainer: =AlignInContainer.Stretch
-                        TemplateSize: =If(drpFDContactSource.Selected.Value = "Imported fallback", 186, 306) * Max(1, App.Width / 430)
+                        TemplateSize: =If(drpFDContactSource.Selected.Value = "Imported fallback", 186, 470) * Max(1, App.Width / 430)
                         TemplatePadding: =8 * Max(1, App.Width / 430)
                         TemplateFill: =varFDTheme.Background
                         BorderColor: =varFDTheme.Border
+                        Visible: =ctxFDContactsExpanded
                       Children:
                         - lblFDContactName:
                             Control: Label@2.5.1
@@ -578,7 +585,7 @@ Screens:
                                 ="Mobile: " & Coalesce(ThisItem.Mobile, "Not recorded")
                               X: =10 * Max(1, App.Width / 430)
                               Y: =If(lblFDContactInstructions.Visible, lblFDContactInstructions.Y + lblFDContactInstructions.Height, If(lblFDContactRoles.Visible, lblFDContactRoles.Y + lblFDContactRoles.Height, lblFDContactName.Y + lblFDContactName.Height)) + 8 * Max(1, App.Width / 430)
-                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 116 * Max(1, App.Width / 430)
+                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 20 * Max(1, App.Width / 430)
                               Height: =34 * Max(1, App.Width / 430)
                               Size: =11 * Max(1, App.Width / 430)
                               Color: =varFDTheme.Text
@@ -591,9 +598,9 @@ Screens:
                               Text: ="Call"
                               OnSelect: =Launch("tel:" & Substitute(Substitute(Substitute(Substitute(Trim(ThisItem.Mobile), " ", ""), "(", ""), ")", ""), "-", ""))
                               DisplayMode: =If(IsBlank(Trim(ThisItem.Mobile)), DisplayMode.Disabled, DisplayMode.Edit)
-                              X: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 98 * Max(1, App.Width / 430)
-                              Y: =lblFDContactMobile.Y
-                              Width: =88 * Max(1, App.Width / 430)
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =lblFDContactMobile.Y + lblFDContactMobile.Height + 4 * Max(1, App.Width / 430)
+                              Width: =104 * Max(1, App.Width / 430)
                               Height: =32 * Max(1, App.Width / 430)
                               Size: =12 * Max(1, App.Width / 430)
                               Color: =varFDTheme.OnAccent
@@ -608,8 +615,8 @@ Screens:
                               Text: |-
                                 =If(IsBlank(ThisItem.ContactId), "Imported phone: ", "Business: ") & Coalesce(ThisItem.Business, "Not recorded")
                               X: =10 * Max(1, App.Width / 430)
-                              Y: =lblFDContactMobile.Y + If(lblFDContactMobile.Visible, 38 * Max(1, App.Width / 430), 0)
-                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 116 * Max(1, App.Width / 430)
+                              Y: =lblFDContactMobile.Y + If(lblFDContactMobile.Visible, 76 * Max(1, App.Width / 430), 0)
+                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 20 * Max(1, App.Width / 430)
                               Height: =34 * Max(1, App.Width / 430)
                               Size: =11 * Max(1, App.Width / 430)
                               Color: =varFDTheme.Text
@@ -622,9 +629,9 @@ Screens:
                               Text: ="Call"
                               OnSelect: =Launch("tel:" & Substitute(Substitute(Substitute(Substitute(Trim(ThisItem.Business), " ", ""), "(", ""), ")", ""), "-", ""))
                               DisplayMode: =If(IsBlank(Trim(ThisItem.Business)), DisplayMode.Disabled, DisplayMode.Edit)
-                              X: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 98 * Max(1, App.Width / 430)
-                              Y: =lblFDContactBusiness.Y
-                              Width: =88 * Max(1, App.Width / 430)
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =lblFDContactBusiness.Y + lblFDContactBusiness.Height + 4 * Max(1, App.Width / 430)
+                              Width: =104 * Max(1, App.Width / 430)
                               Height: =32 * Max(1, App.Width / 430)
                               Size: =12 * Max(1, App.Width / 430)
                               Color: =varFDTheme.OnAccent
@@ -639,8 +646,8 @@ Screens:
                               Text: |-
                                 ="Home: " & Coalesce(ThisItem.Home, "Not recorded")
                               X: =10 * Max(1, App.Width / 430)
-                              Y: =lblFDContactBusiness.Y + If(lblFDContactBusiness.Visible, 38 * Max(1, App.Width / 430), 0)
-                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 116 * Max(1, App.Width / 430)
+                              Y: =lblFDContactBusiness.Y + If(lblFDContactBusiness.Visible, 76 * Max(1, App.Width / 430), 0)
+                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 20 * Max(1, App.Width / 430)
                               Height: =34 * Max(1, App.Width / 430)
                               Size: =11 * Max(1, App.Width / 430)
                               Color: =varFDTheme.Text
@@ -653,9 +660,9 @@ Screens:
                               Text: ="Call"
                               OnSelect: =Launch("tel:" & Substitute(Substitute(Substitute(Substitute(Trim(ThisItem.Home), " ", ""), "(", ""), ")", ""), "-", ""))
                               DisplayMode: =If(IsBlank(Trim(ThisItem.Home)), DisplayMode.Disabled, DisplayMode.Edit)
-                              X: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 98 * Max(1, App.Width / 430)
-                              Y: =lblFDContactHome.Y
-                              Width: =88 * Max(1, App.Width / 430)
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =lblFDContactHome.Y + lblFDContactHome.Height + 4 * Max(1, App.Width / 430)
+                              Width: =104 * Max(1, App.Width / 430)
                               Height: =32 * Max(1, App.Width / 430)
                               Size: =12 * Max(1, App.Width / 430)
                               Color: =varFDTheme.OnAccent
@@ -670,8 +677,8 @@ Screens:
                               Text: |-
                                 ="Email: " & Coalesce(ThisItem.Email, "Not recorded")
                               X: =10 * Max(1, App.Width / 430)
-                              Y: =lblFDContactHome.Y + If(lblFDContactHome.Visible, 38 * Max(1, App.Width / 430), 0)
-                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 116 * Max(1, App.Width / 430)
+                              Y: =lblFDContactHome.Y + If(lblFDContactHome.Visible, 76 * Max(1, App.Width / 430), 0)
+                              Width: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 20 * Max(1, App.Width / 430)
                               Height: =34 * Max(1, App.Width / 430)
                               Size: =11 * Max(1, App.Width / 430)
                               Color: =varFDTheme.Text
@@ -684,9 +691,9 @@ Screens:
                               Text: ="Email"
                               OnSelect: =Launch("mailto:" & Trim(ThisItem.Email))
                               DisplayMode: =If(IsBlank(Trim(ThisItem.Email)), DisplayMode.Disabled, DisplayMode.Edit)
-                              X: =galFDJobContacts.Width - 2 * galFDJobContacts.TemplatePadding - 98 * Max(1, App.Width / 430)
-                              Y: =lblFDContactEmail.Y
-                              Width: =88 * Max(1, App.Width / 430)
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =lblFDContactEmail.Y + lblFDContactEmail.Height + 4 * Max(1, App.Width / 430)
+                              Width: =104 * Max(1, App.Width / 430)
                               Height: =32 * Max(1, App.Width / 430)
                               Size: =12 * Max(1, App.Width / 430)
                               Color: =varFDTheme.OnAccent
@@ -717,7 +724,7 @@ Screens:
                         Size: =12 * Max(1, App.Width / 430)
                         Color: =varFDTheme.TextMuted
                         Font: =Font.'Open Sans'
-                        Visible: =IsEmpty(galFDJobContacts.AllItems)
+                        Visible: =ctxFDContactsExpanded && IsEmpty(galFDJobContacts.AllItems)
                         FillPortions: =0
                         AlignInContainer: =AlignInContainer.Stretch
             - conJD2Visit:
