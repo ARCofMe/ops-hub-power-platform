@@ -1,0 +1,775 @@
+Screens:
+  JobDetailScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        Set(
+            varCurrentWaiver,
+            If(
+                IsBlank(varSelectedAssignment),
+                Blank(),
+                LookUp(
+                    'Service Waivers',
+                    Assignment.Assignment =
+                        varSelectedAssignment.Assignment
+                )
+            )
+        )
+    Children:
+      - conJD2Root:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =navJob.Y
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =(12 * Max(1, App.Width / 430))
+            PaddingBottom: =(16 * Max(1, App.Width / 430))
+            PaddingLeft: =(20 * Max(1, App.Width / 430))
+            PaddingRight: =(20 * Max(1, App.Width / 430))
+            PaddingTop: =(16 * Max(1, App.Width / 430))
+            Width: =Parent.Width
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conJD2Top:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =76 * Max(1, App.Width / 430)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =76 * Max(1, App.Width / 430)
+                Children:
+                  - btnJD2Back:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        Height: =44 * Max(1, App.Width / 430)
+                        OnSelect: =Back()
+                        Text: ="Back"
+                        Width: =72 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                  - lblJD2Heading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =64 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: |-
+                          ="SR #" &
+                          Coalesce(
+                              Text(varSelectedServiceRequest.'Service Request Number'),
+                              "—"
+                          ) &
+                          " — JOB DETAILS"
+                        LayoutMinWidth: =80 * Max(1, App.Width / 430)
+                        Wrap: =true
+                  - lblJD2VisitStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =varFDTheme.TextMuted
+                        FontWeight: =FontWeight.Semibold
+                        Height: =64 * Max(1, App.Width / 430)
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: |
+                          =
+                          With(
+                              {
+                                  a: LookUp(
+                                      Assignments,
+                                      Assignment = varSelectedAssignment.Assignment
+                                  ),
+                                  v: LookUp(
+                                      Visits,
+                                      Assignment.Assignment = varSelectedAssignment.Assignment
+                                  )
+                              },
+                              If(
+                                  !IsBlank(v),
+                                  Switch(
+                                      v.'Visit Status',
+
+                                      'Visit Status (Visits)'.'Not Started',
+                                          "Not started",
+
+                                      'Visit Status (Visits)'.'In Progress',
+                                          "In progress",
+
+                                      'Visit Status (Visits)'.Completed,
+                                          If(
+                                              !IsBlank(a) &&
+                                              a.'Visit Outcome' =
+                                                  'Visit Outcome (Assignments)'.'Need Parts',
+                                              "Finished • Awaiting Parts",
+                                              If(
+                                                  !IsBlank(a) &&
+                                                  a.'Visit Outcome' =
+                                                      'Visit Outcome (Assignments)'.Completed,
+                                                  "Repair Completed",
+                                                  "Visit Finished"
+                                              )
+                                          ),
+
+                                      'Visit Status (Visits)'.'Unable to Complete',
+                                          "Unable to complete",
+
+                                      'Visit Status (Visits)'.Voided,
+                                          "Voided",
+
+                                      "Unknown status"
+                                  ),
+
+                                  IsBlank(a),
+                                      "No visit selected",
+
+                                  "Not started"
+                              )
+                          )
+                        Width: =112 * Max(1, App.Width / 430)
+                        Wrap: =true
+                        FillPortions: =0
+            - conJD2Job:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  Height: =lblJobWaiverStatus.Height + conJD2CustomerRow.Height + lblJD2Address.Height + lblJobCustomerPhoneV2.Height + conJD2Contact.Height + lblJD2Appliance.Height + lblJD2ComplaintHeading.Height + lblJD2Complaint.Height + 7 * Self.LayoutGap + Self.PaddingTop + Self.PaddingBottom
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =(5 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =(252 * Max(1, App.Width / 430))
+                  PaddingBottom: =(12 * Max(1, App.Width / 430))
+                  PaddingLeft: =(16 * Max(1, App.Width / 430))
+                  PaddingRight: =(16 * Max(1, App.Width / 430))
+                  PaddingTop: =(14 * Max(1, App.Width / 430))
+                  RadiusBottomLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomRight: =(12 * Max(1, App.Width / 430))
+                  RadiusTopLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusTopRight: =(12 * Max(1, App.Width / 430))
+                Children:
+                  - lblJobWaiverStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =If(!IsBlank(varCurrentWaiver) && varCurrentWaiver.'Waiver Status' = 'Waiver Status (Service Waivers)'.Signed, If(varFDDark, RGBA(187,247,208,1), RGBA(20,83,45,1)), If(varFDDark, RGBA(254,226,226,1), RGBA(127,29,29,1)))
+                        Fill: =If(!IsBlank(varCurrentWaiver) && varCurrentWaiver.'Waiver Status' = 'Waiver Status (Service Waivers)'.Signed, If(varFDDark, RGBA(20,65,45,1), RGBA(220,252,231,1)), If(varFDDark, RGBA(88,40,40,1), RGBA(254,226,226,1)))
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Bold
+                        LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        Text: |-
+                          =If(
+                              IsBlank(varCurrentWaiver),
+                              "WAIVER: NOT SIGNED — DO NOT MOVE APPLIANCE",
+                              Switch(
+                                  varCurrentWaiver.'Waiver Status',
+                                  'Waiver Status (Service Waivers)'.Signed,
+                                      "WAIVER SIGNED — Movement authorized",
+                                  'Waiver Status (Service Waivers)'.Declined,
+                                      "WAIVER DECLINED — DO NOT MOVE APPLIANCE",
+                                  'Waiver Status (Service Waivers)'.Deferred,
+                                      "WAIVER UNAVAILABLE — DO NOT MOVE APPLIANCE",
+                                  "WAIVER PENDING — DO NOT MOVE APPLIANCE"
+                              )
+                          )
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Size: =12 * Max(1, App.Width / 430)
+                        Wrap: =true
+                        FillPortions: =0
+                  - conJD2CustomerRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =varFDTheme.Surface
+                        FillPortions: =0
+                        Height: =60 * Max(1, App.Width / 430)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =60 * Max(1, App.Width / 430)
+                      Children:
+                        - lblJD2Customer:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varFDTheme.Text
+                              FillPortions: =1
+                              FontWeight: =FontWeight.Bold
+                              Height: =56 * Max(1, App.Width / 430)
+                              Size: =17 * Max(1, App.Width / 430)
+                              Text: =varSelectedServiceRequest.'Customer Name'
+                              Wrap: =true
+                              LayoutMinWidth: =100 * Max(1, App.Width / 430)
+                        - lblJD2Appointment:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =varFDTheme.TextMuted
+                              Height: =52 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: |-
+                                =If(
+                                    IsBlank(varSelectedAssignment.'Appointment Start'),
+                                    "",
+                                    Text(
+                                        DateAdd(
+                                            varSelectedAssignment.'Appointment Start',
+                                            TimeZoneOffset(varSelectedAssignment.'Appointment Start'),
+                                            TimeUnit.Minutes
+                                        ),
+                                        "h:mm AM/PM"
+                                    ) & " – " &
+                                    Text(
+                                        DateAdd(
+                                            varSelectedAssignment.'Appointment End',
+                                            TimeZoneOffset(varSelectedAssignment.'Appointment End'),
+                                            TimeUnit.Minutes
+                                        ),
+                                        "h:mm AM/PM"
+                                    )
+                                )
+                              Width: =116 * Max(1, App.Width / 430)
+                              Wrap: =true
+                              FillPortions: =0
+                  - lblJD2Address:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Height: =(30 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: =varSelectedServiceRequest.'Service Address'
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        AutoHeight: =true
+                        Wrap: =true
+                        FillPortions: =0
+                  - lblJobCustomerPhoneV2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Height: =(28 * Max(1, App.Width / 430))
+                        LayoutMinHeight: =(28 * Max(1, App.Width / 430))
+                        LayoutMinWidth: =(100 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: |-
+                          =If(
+                              IsBlank(varSelectedServiceRequest.'Customer Phone'),
+                              "Phone: Not provided",
+                              "Phone: " & varSelectedServiceRequest.'Customer Phone'
+                          )
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        AutoHeight: =true
+                        Wrap: =true
+                        FillPortions: =0
+                  - conJD2Contact:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =varFDTheme.Surface
+                        FillPortions: =0
+                        Height: =48 * Max(1, App.Width / 430)
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =(8 * Max(1, App.Width / 430))
+                        LayoutMinHeight: =48 * Max(1, App.Width / 430)
+                      Children:
+                        - btnJD2Navigate:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Color: =varFDTheme.Text
+                              Fill: =varFDTheme.SurfaceAlt
+                              FillPortions: =1
+                              OnSelect: |-
+                                =Launch(
+                                    "https://www.google.com/maps/search/?api=1&query=" &
+                                    EncodeUrl(varSelectedServiceRequest.'Service Address')
+                                )
+                              Text: ="Directions"
+                              Size: =13 * Max(1, App.Width / 430)
+                              BorderColor: =varFDTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+                              Height: =44 * Max(1, App.Width / 430)
+                              LayoutMinWidth: =70 * Max(1, App.Width / 430)
+                        - btnJD2Call:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Color: =varFDTheme.Text
+                              DisplayMode: =If(IsBlank(varSelectedServiceRequest.'Customer Phone'), DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varFDTheme.SurfaceAlt
+                              FillPortions: =1
+                              OnSelect: =Launch("tel:" & varSelectedServiceRequest.'Customer Phone')
+                              Text: ="Call"
+                              Size: =13 * Max(1, App.Width / 430)
+                              BorderColor: =varFDTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+                              Height: =44 * Max(1, App.Width / 430)
+                              LayoutMinWidth: =70 * Max(1, App.Width / 430)
+                        - btnJD2Text:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Color: =varFDTheme.Text
+                              DisplayMode: =If(IsBlank(varSelectedServiceRequest.'Customer Phone'), DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varFDTheme.SurfaceAlt
+                              FillPortions: =1
+                              OnSelect: =Launch("sms:" & varSelectedServiceRequest.'Customer Phone')
+                              Text: ="Text"
+                              Size: =13 * Max(1, App.Width / 430)
+                              BorderColor: =varFDTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+                              Height: =44 * Max(1, App.Width / 430)
+                              LayoutMinWidth: =70 * Max(1, App.Width / 430)
+                  - lblJD2Appliance:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =varFDTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =(30 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: |-
+                          =varSelectedServiceRequest.'Appliance Brand' & " • " &
+                          varSelectedServiceRequest.'Appliance Type' & "   |   Model: " &
+                          Coalesce(varSelectedServiceRequest.'Model Number', "—") &
+                          "   |   S/N: " & Coalesce(varSelectedServiceRequest.'Serial Number', "—")
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Wrap: =true
+                        FillPortions: =0
+                  - lblJD2ComplaintHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        FontWeight: =FontWeight.Bold
+                        Height: =(20 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="CUSTOMER COMPLAINT"
+                        Width: =(200 * Max(1, App.Width / 430))
+                  - lblJD2Complaint:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =varFDTheme.Text
+                        Height: =(54 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: =varSelectedServiceRequest.Complaint
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Wrap: =true
+                        FillPortions: =0
+            - conJD2Visit:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  Height: =168 * Max(1, App.Width / 430)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =(8 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =168 * Max(1, App.Width / 430)
+                  PaddingBottom: =(10 * Max(1, App.Width / 430))
+                  PaddingLeft: =(14 * Max(1, App.Width / 430))
+                  PaddingRight: =(14 * Max(1, App.Width / 430))
+                  PaddingTop: =(10 * Max(1, App.Width / 430))
+                  RadiusBottomLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomRight: =(12 * Max(1, App.Width / 430))
+                  RadiusTopLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusTopRight: =(12 * Max(1, App.Width / 430))
+                Children:
+                  - lblJD2VisitHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        FontWeight: =FontWeight.Bold
+                        Height: =(22 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="CURRENT VISIT"
+                  - conJD2VisitActions:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =varFDTheme.Surface
+                        FillPortions: =0
+                        Height: =114 * Max(1, App.Width / 430)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =(10 * Max(1, App.Width / 430))
+                        LayoutMinHeight: =114 * Max(1, App.Width / 430)
+                      Children:
+                        - conJD2VisitRow1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              FillPortions: =0
+                              Height: =52 * Max(1, App.Width / 430)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =(8 * Max(1, App.Width / 430))
+                              LayoutMinHeight: =52 * Max(1, App.Width / 430)
+                              LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                              PaddingBottom: =4 * Max(1, App.Width / 430)
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =4 * Max(1, App.Width / 430)
+                            Children:
+                              - btnJD2Start:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Color: =Color.White
+                                    DisplayMode: |
+                                      =
+                                      With(
+                                          {
+                                              a: LookUp(
+                                                  Assignments,
+                                                  Assignment = varSelectedAssignment.Assignment
+                                              ),
+                                              v: LookUp(
+                                                  Visits,
+                                                  Assignment.Assignment = varSelectedAssignment.Assignment
+                                              )
+                                          },
+                                          If(
+                                              IsBlank(varSelectedAssignment) ||
+                                              IsBlank(a) ||
+                                              !IsBlank(v),
+                                              DisplayMode.Disabled,
+                                              DisplayMode.Edit
+                                          )
+                                      )
+                                    Fill: =varFDTheme.Accent
+                                    FillPortions: =1
+                                    Height: =44 * Max(1, App.Width / 430)
+                                    LayoutMinWidth: =90 * Max(1, App.Width / 430)
+                                    OnSelect: |
+                                      =
+                                      With(
+                                          {
+                                              currentAssignment: LookUp(
+                                                  Assignments,
+                                                  Assignment = varSelectedAssignment.Assignment
+                                              )
+                                          },
+                                          If(
+                                              IsBlank(currentAssignment),
+                                              Notify(
+                                                  "Assignment not found.",
+                                                  NotificationType.Error
+                                              ),
+                                              With(
+                                                  {
+                                                      existingVisit: LookUp(
+                                                          Visits,
+                                                          Assignment.Assignment = currentAssignment.Assignment
+                                                      )
+                                                  },
+                                                  If(
+                                                      !IsBlank(existingVisit),
+                                                      Notify(
+                                                          "A visit already exists for this assignment.",
+                                                          NotificationType.Warning
+                                                      ),
+                                                      IfError(
+                                                          Set(
+                                                              varCurrentVisit,
+                                                              Patch(
+                                                                  Visits,
+                                                                  Defaults(Visits),
+                                                                  {
+                                                                      'Visit Name':
+                                                                          "Visit - " &
+                                                                          currentAssignment.'Service Request'.'Service Request Number' &
+                                                                          " - " &
+                                                                          Text(Now(), "yyyymmdd-hhmmss"),
+                                                                      'Service Request':
+                                                                          currentAssignment.'Service Request',
+                                                                      Assignment: currentAssignment,
+                                                                      Technician: LookUp(
+                                                                          Technicians,
+                                                                          'BlueFolder User ID' =
+                                                                              varCurrentTechnician.'BlueFolder User ID'
+                                                                      ),
+                                                                      'Visit Status':
+                                                                          'Visit Status (Visits)'.'In Progress',
+                                                                      'Arrival Time': Now(),
+                                                                      'Visit Number':
+                                                                          With(
+                                                                              {
+                                                                                  srNumber:
+                                                                                      currentAssignment.'Service Request'.'Service Request Number'
+                                                                              },
+                                                                              Coalesce(
+                                                                                  Max(
+                                                                                      Filter(
+                                                                                          Visits,
+                                                                                          'Service Request'.'Service Request Number' = srNumber &&
+                                                                                          'Visit Status' <>
+                                                                                              'Visit Status (Visits)'.Voided
+                                                                                      ),
+                                                                                      'Visit Number'
+                                                                                  ),
+                                                                                  0
+                                                                              ) + 1
+                                                                          )
+                                                                  }
+                                                              )
+                                                          ),
+                                                          Notify(
+                                                              "Unable to create visit: " &
+                                                              FirstError.Message,
+                                                              NotificationType.Error
+                                                          ),
+                                                          Notify(
+                                                              "Visit started successfully.",
+                                                              NotificationType.Success
+                                                          )
+                                                      )
+                                                  )
+                                              )
+                                          )
+                                      )
+                                    Text: ="Start Visit"
+                                    Tooltip: |-
+                                      =With(
+                                          {
+                                              srNumber: LookUp(
+                                                  Assignments,
+                                                  Assignment = varSelectedAssignment.Assignment
+                                              ).'Service Request'.'Service Request Number'
+                                          },
+                                          CountRows(
+                                              Filter(
+                                                  Visits,
+                                                  'Service Request'.'Service Request Number' = srNumber &&
+                                                  'Visit Status' <> 'Visit Status (Visits)'.Voided
+                                              )
+                                          )
+                                      )
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    BorderColor: =varFDTheme.Border
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+                              - btnJD2Waiver:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Color: =varFDTheme.Text
+                                    DisplayMode: =If(IsBlank(varSelectedAssignment) || IsBlank(varSelectedServiceRequest), DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =varFDTheme.SurfaceAlt
+                                    FillPortions: =1
+                                    Height: =44 * Max(1, App.Width / 430)
+                                    LayoutMinWidth: =90 * Max(1, App.Width / 430)
+                                    OnSelect: =Navigate(WaiverScreen, ScreenTransition.Fade)
+                                    Text: |-
+                                      =With(
+                                          {w: LookUp('Service Waivers', Assignment.Assignment = varSelectedAssignment.Assignment)},
+                                          If(
+                                              IsBlank(w), "Waiver • Pending",
+                                              Switch(
+                                                  w.'Waiver Status',
+                                                  'Waiver Status (Service Waivers)'.Signed, "Waiver ✓",
+                                                  'Waiver Status (Service Waivers)'.Deferred, "Waiver • Deferred",
+                                                  'Waiver Status (Service Waivers)'.Declined, "Waiver • Declined",
+                                                  "Waiver • Pending"
+                                              )
+                                          )
+                                      )
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    BorderColor: =varFDTheme.Border
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+                        - conJD2VisitRow2:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              FillPortions: =0
+                              Height: =52 * Max(1, App.Width / 430)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =(8 * Max(1, App.Width / 430))
+                              LayoutMinHeight: =52 * Max(1, App.Width / 430)
+                              LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                              PaddingBottom: =4 * Max(1, App.Width / 430)
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =4 * Max(1, App.Width / 430)
+                              X: =(40 * Max(1, App.Width / 430))
+                              Y: =(40 * Max(1, App.Width / 430))
+                            Children:
+                              - btnReportException:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =varFDTheme.Border
+                                    Color: =Color.White
+                                    DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                                    Fill: =RGBA(180, 110, 30, 1)
+                                    FillPortions: =1
+                                    Font: =Font.'Open Sans'
+                                    HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                                    HoverColor: =Self.Color
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                                    LayoutMinWidth: =90 * Max(1, App.Width / 430)
+                                    OnSelect: |-
+                                      =Navigate(
+                                          JobExceptionScreen,
+                                          ScreenTransition.Fade
+                                      )
+                                    PressedBorderColor: =Self.Fill
+                                    PressedColor: =Self.Fill
+                                    PressedFill: =Self.Color
+                                    Text: ="Report Exception"
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Height: =44 * Max(1, App.Width / 430)
+                              - btnJD2Finish:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Color: =Color.White
+                                    DisplayMode: |
+                                      =
+                                      With(
+                                          {
+                                              v: LookUp(
+                                                  Visits,
+                                                  Assignment.Assignment = varSelectedAssignment.Assignment
+                                              )
+                                          },
+                                          If(
+                                              IsBlank(varSelectedAssignment) ||
+                                              IsBlank(v) ||
+                                              v.'Visit Status' <> 'Visit Status (Visits)'.'In Progress',
+                                              DisplayMode.Disabled,
+                                              DisplayMode.Edit
+                                          )
+                                      )
+                                    Fill: =RGBA(22, 101, 52, 1)
+                                    FillPortions: =1
+                                    Height: =44 * Max(1, App.Width / 430)
+                                    LayoutMinWidth: =90 * Max(1, App.Width / 430)
+                                    OnSelect: =Navigate(VisitCompletionScreen, ScreenTransition.Fade)
+                                    Text: ="Finish Visit"
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    BorderColor: =varFDTheme.Border
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+            - lblJD2ToolsHeading:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varFDTheme.TextMuted
+                  FontWeight: =FontWeight.Bold
+                  Height: =(26 * Max(1, App.Width / 430))
+                  Size: =12 * Max(1, App.Width / 430)
+                  Text: ="WORKSPACE"
+            - conJD2ToolsRow1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =64 * Max(1, App.Width / 430)
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =(12 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =64 * Max(1, App.Width / 430)
+                Children:
+                  - btnJD2History:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        FillPortions: =1
+                        Height: =56 * Max(1, App.Width / 430)
+                        OnSelect: =Navigate(ServiceHistoryScreen, ScreenTransition.Fade)
+                        Text: ="Service History"
+                        Size: =13 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinWidth: =90 * Max(1, App.Width / 430)
+                  - btnJD2AddNote:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Color: =Color.White
+                        Fill: =varFDTheme.Accent
+                        FillPortions: =1
+                        Height: =56 * Max(1, App.Width / 430)
+                        OnSelect: =Navigate(AddNoteScreen, ScreenTransition.Fade)
+                        Text: ="+ Add Note"
+                        Size: =13 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinWidth: =90 * Max(1, App.Width / 430)
+            - conJD2ToolsRow2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =64 * Max(1, App.Width / 430)
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =(12 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =64 * Max(1, App.Width / 430)
+                Children:
+                  - btnJD2Photos:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        FillPortions: =1
+                        Height: =56 * Max(1, App.Width / 430)
+                        OnSelect: =Navigate(JobPhotosScreen, ScreenTransition.Fade)
+                        Text: |-
+                          ="Photos (" & CountRows(
+                              Filter(
+                                  'Job Photos',
+                                  'Service Request'.'Service Request' = varSelectedServiceRequest.'Service Request'
+                              )
+                          ) & ")"
+                        Size: =13 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinWidth: =90 * Max(1, App.Width / 430)
+                  - btnJD2Parts:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        FillPortions: =1
+                        Height: =56 * Max(1, App.Width / 430)
+                        OnSelect: |-
+                          =Set(varPartRequestFromCompletion, false);
+                          Navigate(PartsScreen, ScreenTransition.Fade)
+                        Text: ="Parts"
+                        Size: =13 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinWidth: =90 * Max(1, App.Width / 430)
+      - navJob:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="Today"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =MoreScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
