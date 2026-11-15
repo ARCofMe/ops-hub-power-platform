@@ -38,17 +38,17 @@ ComponentDefinitions:
         PropertyKind: Input
         Description: Destination screen supplied by the host
         DataType: Screen
-        Default: =Blank()
+        Default: =App.ActiveScreen
       TruckStockDestination:
         PropertyKind: Input
         Description: Destination screen supplied by the host
         DataType: Screen
-        Default: =Blank()
+        Default: =App.ActiveScreen
       MoreDestination:
         PropertyKind: Input
         Description: Destination screen supplied by the host
         DataType: Screen
-        Default: =Blank()
+        Default: =App.ActiveScreen
     Properties:
       Height: "=72"
       Width: "=430"
