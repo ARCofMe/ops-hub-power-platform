@@ -1,0 +1,454 @@
+Screens:
+  TodayScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White})); If(IsBlank(varRouteDate), Set(varRouteDate, Today())); If(IsBlank(varAssignmentView) || varAssignmentView = "Today", Set(varAssignmentView, "Day"))
+    Children:
+      - lblFDAppHeader:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="FieldDesk"
+            X: =20 * Max(1, App.Width / 430)
+            Y: =10 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 40 * Max(1, App.Width / 430)
+            Height: =40 * Max(1, App.Width / 430)
+            Size: =18 * Max(1, App.Width / 430)
+            Color: =varFDTheme.Text
+            FontWeight: =FontWeight.Semibold
+      - lblMyRouteTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Today"
+            Width: =Parent.Width - 40 * Max(1, App.Width / 430)
+            Wrap: =false
+            X: =20 * Max(1, App.Width / 430)
+            Y: =62 * Max(1, App.Width / 430)
+            Height: =40 * Max(1, App.Width / 430)
+      - lblJobStopCount:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.TextMuted
+            Font: =Font.'Open Sans'
+            Height: =30 * Max(1, App.Width / 430)
+            Size: =13 * Max(1, App.Width / 430)
+            Text: |-
+              =With(
+                  { jobCount: CountRows(galTodayJobsFlex_1.AllItems) },
+                  jobCount &
+                  If(jobCount = 1, " stop", " stops")
+              )
+            Wrap: =false
+            X: =20 * Max(1, App.Width / 430)
+            Y: =222 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 40 * Max(1, App.Width / 430)
+      - lblRouteDateRange:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =40 * Max(1, App.Width / 430)
+            Size: =12 * Max(1, App.Width / 430)
+            Text: |-
+              =With(
+                  {
+                      weekStart: DateAdd(
+                          varRouteDate,
+                          1 - Weekday(varRouteDate, StartOfWeek.Monday),
+                          TimeUnit.Days
+                      )
+                  },
+                  If(
+                      varAssignmentView = "Week",
+                      Text(weekStart, "mmm d") &
+                      " – " &
+                      Text(DateAdd(weekStart, 6, TimeUnit.Days), "mmm d, yyyy"),
+                      Text(varRouteDate, "mmmm d, yyyy")
+                  )
+              )
+            Width: =Parent.Width - 224 * Max(1, App.Width / 430)
+            Wrap: =false
+            X: =64 * Max(1, App.Width / 430)
+            Y: =118 * Max(1, App.Width / 430)
+      - btnTDPrev:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Font: =Font.'Open Sans'
+            Height: =40 * Max(1, App.Width / 430)
+            OnSelect: |-
+              =Set(
+                  varRouteDate,
+                  DateAdd(
+                      varRouteDate,
+                      If(varAssignmentView = "Week", -7, -1),
+                      TimeUnit.Days
+                  )
+              )
+            Text: ="<"
+            Width: =40 * Max(1, App.Width / 430)
+            X: =20 * Max(1, App.Width / 430)
+            Y: =118 * Max(1, App.Width / 430)
+            HoverFill: =varFDTheme.Surface
+            HoverColor: =varFDTheme.Text
+            Size: =13 * Max(1, App.Width / 430)
+      - btnTDNext:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Font: =Font.'Open Sans'
+            Height: =40 * Max(1, App.Width / 430)
+            OnSelect: |-
+              =Set(
+                  varRouteDate,
+                  DateAdd(
+                      varRouteDate,
+                      If(varAssignmentView = "Week", 7, 1),
+                      TimeUnit.Days
+                  )
+              )
+            Text: =">"
+            Width: =40 * Max(1, App.Width / 430)
+            X: =Parent.Width - 144 * Max(1, App.Width / 430)
+            Y: =118 * Max(1, App.Width / 430)
+            HoverFill: =varFDTheme.Surface
+            HoverColor: =varFDTheme.Text
+            Size: =13 * Max(1, App.Width / 430)
+      - btnTDToday:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Font: =Font.'Open Sans'
+            Height: =40 * Max(1, App.Width / 430)
+            OnSelect: =Set(varRouteDate, Today()); Set(varAssignmentView, "Day")
+            Text: ="Today"
+            Width: =76 * Max(1, App.Width / 430)
+            X: =Parent.Width - 96 * Max(1, App.Width / 430)
+            Y: =118 * Max(1, App.Width / 430)
+            HoverFill: =varFDTheme.Surface
+            HoverColor: =varFDTheme.Text
+            Size: =13 * Max(1, App.Width / 430)
+      - btnTDViewToday:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =If(varAssignmentView <> "Week", varFDTheme.OnAccent, varFDTheme.Text)
+            Fill: =If(varAssignmentView <> "Week", varFDTheme.Accent, varFDTheme.SurfaceAlt)
+            Font: =Font.'Open Sans'
+            OnSelect: =Set(varAssignmentView, "Day")
+            Text: ="Day"
+            Width: =Parent.Width / 2 - 24 * Max(1, App.Width / 430)
+            X: =20 * Max(1, App.Width / 430)
+            Y: =172 * Max(1, App.Width / 430)
+            HoverFill: =varFDTheme.Surface
+            HoverColor: =varFDTheme.Text
+            Size: =13 * Max(1, App.Width / 430)
+            Height: =40 * Max(1, App.Width / 430)
+      - btnTDViewWeek:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =If(varAssignmentView = "Week", varFDTheme.OnAccent, varFDTheme.Text)
+            Fill: =If(varAssignmentView = "Week", varFDTheme.Accent, varFDTheme.SurfaceAlt)
+            Font: =Font.'Open Sans'
+            OnSelect: =Set(varAssignmentView, "Week")
+            Text: ="Week"
+            Width: =Parent.Width / 2 - 24 * Max(1, App.Width / 430)
+            X: =Parent.Width / 2 + 4 * Max(1, App.Width / 430)
+            Y: =172 * Max(1, App.Width / 430)
+            HoverFill: =varFDTheme.Surface
+            HoverColor: =varFDTheme.Text
+            Size: =13 * Max(1, App.Width / 430)
+            Height: =40 * Max(1, App.Width / 430)
+      - galTodayJobsFlex_1:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Flexible_SocialFeed_ver5.0
+          Properties:
+            BorderColor: =varFDTheme.Background
+            Height: =Max(0, navToday.Y - Self.Y - 8 * Max(1, App.Width / 430))
+            Items: |-
+              =SortByColumns(
+                  Filter(
+                      Assignments,
+                      'Technician BlueFolder ID' = varCurrentTechnician.'BlueFolder User ID' &&
+                      'Appointment Start' >=
+                          If(
+                              varAssignmentView = "Week",
+                              DateAdd(
+                                  varRouteDate,
+                                  1 - Weekday(varRouteDate, StartOfWeek.Monday),
+                                  TimeUnit.Days
+                              ),
+                              varRouteDate
+                          ) &&
+                      'Appointment Start' <
+                          If(
+                              varAssignmentView = "Week",
+                              DateAdd(
+                                  varRouteDate,
+                                  8 - Weekday(varRouteDate, StartOfWeek.Monday),
+                                  TimeUnit.Days
+                              ),
+                              DateAdd(varRouteDate, 1, TimeUnit.Days)
+                          )
+                  ),
+                  "arcom_appointmentstart",
+                  SortOrder.Ascending
+              )
+            OnSelect: |-
+              =Set(varSelectedAssignment, ThisItem);
+              Set(varSelectedServiceRequest, ThisItem.'Service Request');
+              Navigate(JobDetailScreen, ScreenTransition.Fade)
+            TemplateFill: =varFDTheme.Surface
+            TemplatePadding: =(8 * Max(1, App.Width / 430))
+            TemplateSize: =btnTodayOpenJob.Y + btnTodayOpenJob.Height + 12 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 32 * Max(1, App.Width / 430)
+            X: =16 * Max(1, App.Width / 430)
+            Y: =260 * Max(1, App.Width / 430)
+          Children:
+            - lblCustomerName:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =(28 * Max(1, App.Width / 430))
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =(0 * Max(1, App.Width / 430))
+                  PaddingLeft: =(0 * Max(1, App.Width / 430))
+                  PaddingRight: =(0 * Max(1, App.Width / 430))
+                  PaddingTop: =(0 * Max(1, App.Width / 430))
+                  Size: =16 * Max(1, App.Width / 430)
+                  Text: =ThisItem.'Service Request'.'Customer Name'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 32 * Max(1, App.Width / 430)
+                  X: =16 * Max(1, App.Width / 430)
+                  Y: =52 * Max(1, App.Width / 430)
+            - lblServiceAddress:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varFDTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =(24 * Max(1, App.Width / 430))
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =(0 * Max(1, App.Width / 430))
+                  PaddingLeft: =(0 * Max(1, App.Width / 430))
+                  PaddingRight: =(0 * Max(1, App.Width / 430))
+                  PaddingTop: =(0 * Max(1, App.Width / 430))
+                  Text: =ThisItem.'Service Request'.'Service Address'
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 32 * Max(1, App.Width / 430)
+                  X: =16 * Max(1, App.Width / 430)
+                  Y: =lblCustomerName.Y +lblCustomerName.Height
+                  Size: =12 * Max(1, App.Width / 430)
+            - lblApplianceDetails:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =varFDTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =(20 * Max(1, App.Width / 430))
+                  OnSelect: =Select(Parent)
+                  Text: |-
+                    =With(
+                        {
+                            sr: LookUp(
+                                'Service Requests',
+                                'Service Request Number' = ThisItem.'Service Request'.'Service Request Number'
+                            )
+                        },
+                        sr.'Appliance Brand' &
+                        " • " &
+                        sr.'Appliance Type' &
+                        " • " &
+                        sr.'Model Number'
+                    )
+                  Width: =Parent.TemplateWidth - 32 * Max(1, App.Width / 430)
+                  X: =16 * Max(1, App.Width / 430)
+                  Y: =lblServiceAddress.Y +lblServiceAddress.Height
+                  Size: =12 * Max(1, App.Width / 430)
+            - lblServiceComplaint:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =varFDTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  Height: =(44 * Max(1, App.Width / 430))
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =(0 * Max(1, App.Width / 430))
+                  PaddingLeft: =(0 * Max(1, App.Width / 430))
+                  PaddingRight: =(0 * Max(1, App.Width / 430))
+                  PaddingTop: =(0 * Max(1, App.Width / 430))
+                  Text: |
+                    =ThisItem.'Service Request'.Complaint
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 32 * Max(1, App.Width / 430)
+                  X: =16 * Max(1, App.Width / 430)
+                  Y: =lblApplianceDetails.Y +lblApplianceDetails.Height+(2 * Max(1, App.Width / 430))
+                  Size: =12 * Max(1, App.Width / 430)
+            - galJobTags:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Height: =(36 * Max(1, App.Width / 430))
+                  Items: |-
+                    =With(
+                        {
+                            srNumber: ThisItem.'Service Request'.'Service Request Number'
+                        },
+                        Filter(
+                            'Service Request Tags',
+                            'Service Request'.'Service Request Number' = srNumber
+                        )
+                    )
+                  ShowScrollbar: =false
+                  TemplatePadding: =(4 * Max(1, App.Width / 430))
+                  TemplateSize: =(130 * Max(1, App.Width / 430))
+                  Visible: =!IsEmpty(Self.AllItems)
+                  Width: =Parent.TemplateWidth - (40 * Max(1, App.Width / 430))
+                  X: =(20 * Max(1, App.Width / 430))
+                  Y: =lblServiceComplaint.Y + lblServiceComplaint.Height + (8 * Max(1, App.Width / 430))
+                Children:
+                  - lblServiceTagLabel:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Fill: =ColorValue(ThisItem.'Service Tag'.Color)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =(26 * Max(1, App.Width / 430))
+                        OnSelect: =Select(Parent)
+                        Size: =(10 * Max(1, App.Width / 430))
+                        Text: =ThisItem.'Service Tag'.'Short Label'
+                        Width: =Parent.TemplateWidth - (8 * Max(1, App.Width / 430))
+                        X: =(4 * Max(1, App.Width / 430))
+                        Y: =(4 * Max(1, App.Width / 430))
+            - conAssignmentBadges:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Height: =36 * Max(1, App.Width / 430)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =(6 * Max(1, App.Width / 430))
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  PaddingBottom: =2 * Max(1, App.Width / 430)
+                  PaddingLeft: =(8 * Max(1, App.Width / 430))
+                  PaddingRight: =(8 * Max(1, App.Width / 430))
+                  PaddingTop: =2 * Max(1, App.Width / 430)
+                  Width: =Parent.TemplateWidth - 16 * Max(1, App.Width / 430)
+                  X: =8 * Max(1, App.Width / 430)
+                  Y: =8 * Max(1, App.Width / 430)
+                Children:
+                  - lblAppointmentWindow:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        AlignInContainer: =AlignInContainer.Center
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =(26 * Max(1, App.Width / 430))
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =(11 * Max(1, App.Width / 430))
+                        Text: =Upper(Text(ThisItem.'Appointment Window'))
+                        Width: =(100 * Max(1, App.Width / 430))
+                  - lblTripNumber:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: '=(26 * Max(1, App.Width / 430))  '
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =(11 * Max(1, App.Width / 430))
+                        Text: |-
+                          =With(
+                              {
+                                  srNumber: ThisItem.'Service Request'.'Service Request Number',
+                                  currentStart: ThisItem.'Appointment Start'
+                              },
+                              "TRIP " &
+                              Text(
+                                  CountRows(
+                                      Filter(
+                                          Assignments,
+                                          'Service Request'.'Service Request Number' = srNumber &&
+                                          'Appointment Start' <= currentStart
+                                      )
+                                  )
+                              )
+                          )
+                        Width: = (100 * Max(1, App.Width / 430))
+            - btnTodayOpenJob:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Open Job"
+                  OnSelect: =Select(Parent)
+                  X: =Parent.TemplateWidth - 132 * Max(1, App.Width / 430)
+                  Y: =If(galJobTags.Visible, galJobTags.Y + galJobTags.Height, lblServiceComplaint.Y + lblServiceComplaint.Height) + 12 * Max(1, App.Width / 430)
+                  Width: =116 * Max(1, App.Width / 430)
+                  Height: =40 * Max(1, App.Width / 430)
+                  Size: =13 * Max(1, App.Width / 430)
+                  Fill: =varFDTheme.Accent
+                  Color: =varFDTheme.OnAccent
+                  BorderColor: =varFDTheme.Accent
+      - lblTodayEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="No calls in this view. Choose another day or switch to Week."
+            X: =24 * Max(1, App.Width / 430)
+            Y: =galTodayJobsFlex_1.Y + 24 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =90 * Max(1, App.Width / 430)
+            Size: =14 * Max(1, App.Width / 430)
+            Color: =varFDTheme.TextMuted
+            Visible: =IsEmpty(galTodayJobsFlex_1.AllItems)
+      - navToday:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="Today"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =TodayScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
