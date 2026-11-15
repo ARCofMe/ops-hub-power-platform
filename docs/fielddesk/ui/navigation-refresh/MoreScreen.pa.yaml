@@ -54,12 +54,30 @@ Screens:
             Size: =12 * Max(1, App.Width / 430)
             Font: =Font.'Open Sans'
             Color: =varFDTheme.TextMuted
+      - btnMoreMyVehicle:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="My Vehicle    ›"
+            X: =24 * Max(1, App.Width / 430)
+            Y: =236 * Max(1, Min(App.Width, App.Height) / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =52 * Max(1, App.Width / 430)
+            Size: =15 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Fill: =varFDTheme.Surface
+            Color: =varFDTheme.Text
+            BorderColor: =varFDTheme.Border
+            HoverFill: =varFDTheme.SurfaceAlt
+            HoverColor: =varFDTheme.Text
+            PressedFill: =varFDTheme.Accent
+            PressedColor: =varFDTheme.OnAccent
+            OnSelect: =Navigate(MyVehicleScreen, ScreenTransition.None)
       - btnMoreSettings:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Settings    ›"
             X: =24 * Max(1, App.Width / 430)
-            Y: =236 * Max(1, App.Width / 430)
+            Y: =304 * Max(1, Min(App.Width, App.Height) / 430)
             Width: =Parent.Width - 48 * Max(1, App.Width / 430)
             Height: =52 * Max(1, App.Width / 430)
             Size: =15 * Max(1, App.Width / 430)
@@ -77,7 +95,7 @@ Screens:
           Properties:
             Text: ="About & Support"
             X: =24 * Max(1, App.Width / 430)
-            Y: =304 * Max(1, App.Width / 430)
+            Y: =372 * Max(1, Min(App.Width, App.Height) / 430)
             Width: =Parent.Width - 48 * Max(1, App.Width / 430)
             Height: =52 * Max(1, App.Width / 430)
             Size: =15 * Max(1, App.Width / 430)
@@ -96,7 +114,7 @@ Screens:
           Properties:
             Text: ="FieldDesk" & Char(10) & "Your technician workspace." & Char(10) & Char(10) & "For account, access, or inventory questions, contact your office."
             X: =24 * Max(1, App.Width / 430)
-            Y: =378 * Max(1, App.Width / 430)
+            Y: =446 * Max(1, Min(App.Width, App.Height) / 430)
             Width: =Parent.Width - 48 * Max(1, App.Width / 430)
             Height: =150 * Max(1, App.Width / 430)
             Size: =14 * Max(1, App.Width / 430)
