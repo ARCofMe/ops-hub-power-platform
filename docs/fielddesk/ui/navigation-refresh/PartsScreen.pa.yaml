@@ -672,6 +672,18 @@ Screens:
                         X: =24 * Max(1, App.Width / 430)
                         Y: =12 * Max(1, App.Width / 430)
                         Font: =Font.'Open Sans'
+                  - lblPartsOnJobEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="No parts recorded for this job."
+                        X: =galServiceMaterials.X + 12 * Max(1, App.Width / 430)
+                        Y: =galServiceMaterials.Y + 8 * Max(1, App.Width / 430)
+                        Width: =galServiceMaterials.Width - 24 * Max(1, App.Width / 430)
+                        Height: =36 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Visible: =IsEmpty(galServiceMaterials.AllItems)
       - navParts:
           Control: CanvasComponent
           ComponentName: cmpFieldDeskBottomNav
