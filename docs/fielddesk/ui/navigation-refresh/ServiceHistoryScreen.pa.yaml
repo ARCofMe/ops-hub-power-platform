@@ -1,0 +1,494 @@
+Screens:
+  ServiceHistoryScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        Set(varHistoryAssignmentId, Blank());
+        ClearCollect(
+            colHistoryAssignmentTabs,
+            {TabLabel: "ALL", AssignmentId: Blank()}
+        );
+        ForAll(
+            SortByColumns(
+                Filter(
+                    Assignments,
+                    'Service Request'.'Service Request' = varSelectedServiceRequest.'Service Request'
+                ),
+                "createdon",
+                SortOrder.Descending
+            ) As visit,
+            Collect(
+                colHistoryAssignmentTabs,
+                {
+                    TabLabel: If(
+                        visit.Assignment = varSelectedAssignment.Assignment,
+                        "CURRENT • ",
+                        "ASSIGN • "
+                    ) & Left(Text(visit.Assignment), 8),
+                    AssignmentId: visit.Assignment
+                }
+            )
+        )
+    Children:
+      - conSHRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =navHistory.Y
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =(12 * Max(1, App.Width / 430))
+            PaddingBottom: =(16 * Max(1, App.Width / 430))
+            PaddingLeft: =24 * Max(1, App.Width / 430)
+            PaddingRight: =24 * Max(1, App.Width / 430)
+            PaddingTop: =(16 * Max(1, App.Width / 430))
+            Width: =Parent.Width
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conSHTop:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  FillPortions: =0
+                  Height: =106 * Max(1, App.Width / 430)
+                  LayoutAlignItems: =LayoutAlignItems.Start
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =106 * Max(1, App.Width / 430)
+                Children:
+                  - lblServiceHistoryHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FillPortions: =0
+                        FontWeight: =FontWeight.Bold
+                        Height: =44 * Max(1, App.Width / 430)
+                        Size: =24 * Max(1, App.Width / 430)
+                        Text: ="Service History"
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Wrap: =false
+                  - conSHHeaderActions:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =48 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =48 * Max(1, App.Width / 430)
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                      Children:
+                        - btnSHBack:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Color: =varFDTheme.Text
+                              Fill: =varFDTheme.SurfaceAlt
+                              Height: =44 * Max(1, App.Width / 430)
+                              OnSelect: =Navigate(JobDetailScreen, ScreenTransition.None)
+                              Text: ="Back to Job"
+                              Width: =150 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              BorderColor: =varFDTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+                        - btnSHAddNote:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Color: =varFDTheme.OnAccent
+                              Fill: =varFDTheme.Accent
+                              Height: =44 * Max(1, App.Width / 430)
+                              OnSelect: =Navigate(AddNoteScreen, ScreenTransition.Fade)
+                              Text: ="+ Add Note"
+                              Width: =140 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              BorderColor: =varFDTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+            - conSHSummary:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  Height: =100 * Max(1, App.Width / 430)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =(4 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =100 * Max(1, App.Width / 430)
+                  PaddingBottom: =(10 * Max(1, App.Width / 430))
+                  PaddingLeft: =(16 * Max(1, App.Width / 430))
+                  PaddingRight: =(16 * Max(1, App.Width / 430))
+                  PaddingTop: =(10 * Max(1, App.Width / 430))
+                  RadiusBottomLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomRight: =(12 * Max(1, App.Width / 430))
+                  RadiusTopLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusTopRight: =(12 * Max(1, App.Width / 430))
+                Children:
+                  - lblSelectedServiceRequestCustomerName:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FontWeight: =FontWeight.Bold
+                        Height: =34 * Max(1, App.Width / 430)
+                        Size: =16 * Max(1, App.Width / 430)
+                        Text: =varSelectedServiceRequest.'Customer Name'
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        FillPortions: =0
+                  - lblSelectedServiceRequestApplianceDetails:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Height: =42 * Max(1, App.Width / 430)
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: |-
+                          =With(
+                              {details: Concat(
+                                  Filter(Table(
+                                      {Detail: varSelectedServiceRequest.'Appliance Brand'},
+                                      {Detail: varSelectedServiceRequest.'Appliance Type'},
+                                      {Detail: varSelectedServiceRequest.'Model Number'}
+                                  ), !IsBlank(Detail)),
+                                  Detail, " • "
+                              )},
+                              If(IsBlank(details), "Appliance details not recorded", details)
+                          )
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        FillPortions: =0
+                        Wrap: =true
+            - lblVisitsSelectAllOrAssignment:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varFDTheme.Text
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30 * Max(1, App.Width / 430)
+                  Size: =10 * Max(1, App.Width / 430)
+                  Text: ="VISITS — SELECT ALL OR AN ASSIGNMENT"
+                  Width: =Parent.Width
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Wrap: =false
+            - galSHAssignmentTabs:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  FillPortions: =0
+                  Height: =(56 * Max(1, App.Width / 430))
+                  Items: =colHistoryAssignmentTabs
+                  LayoutMinHeight: =(56 * Max(1, App.Width / 430))
+                  LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                  ShowScrollbar: =false
+                  TemplateSize: =(174 * Max(1, App.Width / 430))
+                Children:
+                  - btnSHTab:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Color: =If(ThisItem.AssignmentId = varHistoryAssignmentId, varFDTheme.OnAccent, varFDTheme.Text)
+                        Fill: =If(ThisItem.AssignmentId = varHistoryAssignmentId, varFDTheme.Accent, varFDTheme.SurfaceAlt)
+                        FontWeight: =If(ThisItem.AssignmentId = varHistoryAssignmentId, FontWeight.Bold, FontWeight.Normal)
+                        Height: =(44 * Max(1, App.Width / 430))
+                        OnSelect: =Set(varHistoryAssignmentId, ThisItem.AssignmentId)
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: =ThisItem.TabLabel
+                        Width: =Parent.TemplateWidth - (8 * Max(1, App.Width / 430))
+                        X: =(2 * Max(1, App.Width / 430))
+                        Y: =(2 * Max(1, App.Width / 430))
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+            - conSHNotes:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  Height: =If(IsEmpty(galSHNotes.AllItems), 116, Min(CountRows(galSHNotes.AllItems) * 144 + 78, 510)) * Max(1, App.Width / 430)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =(6 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =116 * Max(1, App.Width / 430)
+                  LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                  PaddingBottom: =(12 * Max(1, App.Width / 430))
+                  PaddingLeft: =(12 * Max(1, App.Width / 430))
+                  PaddingRight: =(12 * Max(1, App.Width / 430))
+                  PaddingTop: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomRight: =(12 * Max(1, App.Width / 430))
+                  RadiusTopLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusTopRight: =(12 * Max(1, App.Width / 430))
+                Children:
+                  - conSHNotesHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =(32 * Max(1, App.Width / 430))
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =(32 * Max(1, App.Width / 430))
+                      Children:
+                        - lblNotesTitleByAssignmentStatus:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varFDTheme.Text
+                              FillPortions: =1
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(30 * Max(1, App.Width / 430))
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: =If(IsBlank(varHistoryAssignmentId), "ALL TECHNICIAN NOTES", "ASSIGNMENT NOTES")
+                              Wrap: =false
+                        - lblTapNoteToReadHint:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =varFDTheme.TextMuted
+                              Height: =(30 * Max(1, App.Width / 430))
+                              Size: =10 * Max(1, App.Width / 430)
+                              Text: ="Tap a note to read"
+                              Width: =110 * Max(1, App.Width / 430)
+                  - galSHNotes:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+                      Properties:
+                        Height: =If(IsEmpty(Self.AllItems), 0, Min(CountRows(Self.AllItems) * 144, 432)) * Max(1, App.Width / 430)
+                        Items: |-
+                          =SortByColumns(
+                              Filter(
+                                  'Technician Notes',
+                                  'Service Request'.'Service Request' = varSelectedServiceRequest.'Service Request' &&
+                                  (IsBlank(varHistoryAssignmentId) || Assignment.Assignment = varHistoryAssignmentId)
+                              ),
+                              "createdon",
+                              SortOrder.Descending
+                          )
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        OnSelect: |-
+                          =Set(varSelectedNote, ThisItem);
+                          Navigate(ReadNoteScreen, ScreenTransition.Fade)
+                        TemplatePadding: =(5 * Max(1, App.Width / 430))
+                        TemplateSize: =136 * Max(1, App.Width / 430)
+                        FillPortions: =0
+                        TemplateFill: =varFDTheme.Surface
+                      Children:
+                        - lblNoteTypeAndTechnicianName:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varFDTheme.Text
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Text(ThisItem.'Note Type') & "  •  " & Coalesce(ThisItem.Technician.'Technician Name', "Technician")
+                              Width: =Parent.TemplateWidth - (28 * Max(1, App.Width / 430))
+                              X: =(14 * Max(1, App.Width / 430))
+                              Y: =8 * Max(1, App.Width / 430)
+                              Wrap: =true
+                        - lblNoteCreatedOnDateTime:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varFDTheme.TextMuted
+                              Height: =24 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              Size: =10 * Max(1, App.Width / 430)
+                              Text: =Text(ThisItem.'Created On', "mmm d, yyyy • h:mm AM/PM")
+                              Width: =Parent.TemplateWidth - (28 * Max(1, App.Width / 430))
+                              X: =(14 * Max(1, App.Width / 430))
+                              Y: =44 * Max(1, App.Width / 430)
+                              Wrap: =true
+                        - lblNoteTextPreview:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varFDTheme.Text
+                              Height: =54 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =If(Len(ThisItem.'Note Text') > 160, Left(ThisItem.'Note Text', 160) & "…", ThisItem.'Note Text')
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - (28 * Max(1, App.Width / 430))
+                              X: =(14 * Max(1, App.Width / 430))
+                              Y: =74 * Max(1, App.Width / 430)
+                              Wrap: =true
+                  - lblSHNoNotes:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =40 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        Text: ="No current notes found."
+                        Visible: |
+                          =
+                          IsEmpty(
+                              Filter(
+                                  'Technician Notes',
+                                  'Service Request'.'Service Request' =
+                                      varSelectedServiceRequest.'Service Request' &&
+                                  (
+                                      IsBlank(varHistoryAssignmentId) ||
+                                      Assignment.Assignment = varHistoryAssignmentId
+                                  )
+                              )
+                          )
+                        Width: =Parent.Width - (24 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        FillPortions: =0
+            - conSHExceptions:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  Height: =If(IsEmpty(galExceptionHistory.AllItems), 110 * Max(1, App.Width / 430), galExceptionHistory.Height + 70 * Max(1, App.Width / 430))
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =(6 * Max(1, App.Width / 430))
+                  PaddingBottom: =(12 * Max(1, App.Width / 430))
+                  PaddingLeft: =(12 * Max(1, App.Width / 430))
+                  PaddingRight: =(12 * Max(1, App.Width / 430))
+                  PaddingTop: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomRight: =(12 * Max(1, App.Width / 430))
+                  RadiusTopLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusTopRight: =(12 * Max(1, App.Width / 430))
+                  X: =(40 * Max(1, App.Width / 430))
+                  Y: =(40 * Max(1, App.Width / 430))
+                Children:
+                  - lblJobExceptionsHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =(30 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="JOB EXCEPTIONS"
+                        Width: =Parent.Width - (24 * Max(1, App.Width / 430))
+                        X: =(40 * Max(1, App.Width / 430))
+                        Y: =(40 * Max(1, App.Width / 430))
+                  - galExceptionHistory:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Height: =If(IsEmpty(Self.AllItems), 0, Min(CountRows(Self.AllItems) * 180, 360)) * Max(1, App.Width / 430)
+                        Items: |-
+                          =SortByColumns(
+                              Filter(
+                                  'Job Exceptions',
+                                  'Service Request'.'Service Request' =
+                                      varSelectedAssignment.'Service Request'.'Service Request' &&
+                                  (
+                                      IsBlank(varHistoryAssignmentId) ||
+                                      Assignment.Assignment = varHistoryAssignmentId
+                                  )
+                              ),
+                              "createdon",
+                              SortOrder.Descending
+                          )
+                        LayoutMinHeight: =0
+                        TemplateSize: =172 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - (24 * Max(1, App.Width / 430))
+                        X: =(40 * Max(1, App.Width / 430))
+                        Y: =(40 * Max(1, App.Width / 430))
+                        TemplateFill: =varFDTheme.Surface
+                        FillPortions: =0
+                      Children:
+                        - Title1:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =32 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =ThisItem.'Exception Reason'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 24 * Max(1, App.Width / 430)
+                              X: =12 * Max(1, App.Width / 430)
+                              Y: =8 * Max(1, App.Width / 430)
+                              Wrap: =true
+                        - Subtitle1:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =62 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =ThisItem.'Exception Notes'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 24 * Max(1, App.Width / 430)
+                              X: =12 * Max(1, App.Width / 430)
+                              Y: =44 * Max(1, App.Width / 430)
+                              Wrap: =true
+                        - lblExceptionHistoryMeta:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varFDTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =52 * Max(1, App.Width / 430)
+                              Size: =10 * Max(1, App.Width / 430)
+                              Text: |
+                                =
+                                Text(
+                                    ThisItem.'Occurred At',
+                                    "mmm d, yyyy • h:mm AM/PM"
+                                ) &
+                                "  •  " &
+                                If(
+                                    ThisItem.'Office Notified',
+                                    "Office notified",
+                                    "Office not notified"
+                                ) &
+                                "  •  " &
+                                Text(ThisItem.'Exception Status')
+                              Width: =Parent.TemplateWidth - 24 * Max(1, App.Width / 430)
+                              X: =12 * Max(1, App.Width / 430)
+                              Y: =112 * Max(1, App.Width / 430)
+                              Wrap: =true
+                  - lblNoJobExceptionsMessage:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =(36 * Max(1, App.Width / 430))
+                        LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="No job exceptions recorded for this selection."
+                        Visible: =CountRows(galExceptionHistory.AllItems) = 0
+                        Width: =Parent.Width - (24 * Max(1, App.Width / 430))
+      - navHistory:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="Today"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =MoreScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
