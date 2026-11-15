@@ -1,0 +1,657 @@
+Screens:
+  WaiverScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        Set(
+            varCurrentWaiver,
+            LookUp(
+                'Service Waivers',
+                Assignment.Assignment = varSelectedAssignment.Assignment
+            )
+        )
+    Children:
+      - conWaiverMain:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =navWaiver.Y
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =(12 * Max(1, App.Width / 430))
+            PaddingBottom: =(20 * Max(1, App.Width / 430))
+            PaddingLeft: =(24 * Max(1, App.Width / 430))
+            PaddingRight: =(24 * Max(1, App.Width / 430))
+            PaddingTop: =12 * Max(1, App.Width / 430)
+            Width: =Parent.Width
+          Children:
+            - conWaiverHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =106 * Max(1, App.Width / 430)
+                  LayoutAlignItems: =LayoutAlignItems.Start
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =106 * Max(1, App.Width / 430)
+                Children:
+                  - lblWaiverTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.Background
+                        FillPortions: =0
+                        FontWeight: =FontWeight.Bold
+                        Height: =44 * Max(1, App.Width / 430)
+                        Size: =24 * Max(1, App.Width / 430)
+                        Text: ="Pre-Service Waiver"
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width
+                        Wrap: =false
+                  - btnWaiverBack:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =varFDTheme.SurfaceAlt
+                        Height: =44 * Max(1, App.Width / 430)
+                        OnSelect: =Navigate(JobDetailScreen, ScreenTransition.None)
+                        Text: ="Back to Job"
+                        Width: =150 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Size: =12 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+            - lblWaiverJob:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varFDTheme.TextMuted
+                  Height: =30 * Max(1, App.Width / 430)
+                  Size: =13 * Max(1, App.Width / 430)
+                  Text: |-
+                    ="Service Request • " &
+                    Coalesce(
+                        Text(varSelectedServiceRequest.'Service Request Number'),
+                        "Not available"
+                    )
+                  Width: =Parent.Width
+                  Font: =Font.'Open Sans'
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Wrap: =false
+            - conWaiverBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10 * Max(1, App.Width / 430)
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =(18 * Max(1, App.Width / 430))
+                  PaddingLeft: =14 * Max(1, App.Width / 430)
+                  PaddingRight: =14 * Max(1, App.Width / 430)
+                  PaddingTop: =(18 * Max(1, App.Width / 430))
+                  RadiusBottomLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusBottomRight: =(12 * Max(1, App.Width / 430))
+                  RadiusTopLeft: =(12 * Max(1, App.Width / 430))
+                  RadiusTopRight: =(12 * Max(1, App.Width / 430))
+                  FillPortions: =1
+                  LayoutMinHeight: =180 * Max(1, App.Width / 430)
+                Children:
+                  - lblWaiverSection:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FontWeight: =FontWeight.Bold
+                        Height: =32 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Agreement"
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =32 * Max(1, App.Width / 430)
+                        Wrap: =false
+                  - lblWaiverMovementWarning:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =If(varFDDark, RGBA(254,202,202,1), RGBA(127,29,29,1))
+                        Fill: =If(varFDDark, RGBA(88,40,40,1), RGBA(254,226,226,1))
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Bold
+                        LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                        LayoutMinWidth: =0
+                        PaddingBottom: =(12 * Max(1, App.Width / 430))
+                        PaddingTop: =(12 * Max(1, App.Width / 430))
+                        Text: ="APPLIANCE MOVEMENT NOT AUTHORIZED. Do not move the appliance unless a valid waiver has been signed."
+                        Visible: |-
+                          =!IsBlank(varCurrentWaiver) &&
+                          (
+                              varCurrentWaiver.'Waiver Status' =
+                                  'Waiver Status (Service Waivers)'.Declined ||
+                              varCurrentWaiver.'Waiver Status' =
+                                  'Waiver Status (Service Waivers)'.Deferred
+                          )
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Size: =12 * Max(1, App.Width / 430)
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                  - lblWaiverAgreement:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =varFDTheme.Text
+                        Text: ="I have been informed by the technician that my appliance must be moved to be serviced. I understand there is inherent risk in such movement. There is risk of damage to the machine itself, and to areas surrounding its installation, including but not limited to flooring, cabinetry, and countertops. I acknowledge the technician is not required to move the appliance. In exchange for his willingness to do so, I promise to hold faultless, both the technician and Appliance Repair Center of Maine, from any and every liability associated with any such damage as may occur in connection with this movement. We truly appreciate your business. Thank you for allowing us to serve you."
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Size: =13 * Max(1, App.Width / 430)
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                  - lblWaiverSignerTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Customer / Authorized Signer"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        Height: =32 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =32 * Max(1, App.Width / 430)
+                        Wrap: =false
+                  - txtWaiverSigner:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: |-
+                          =Coalesce(
+                              varCurrentWaiver.'Signer Name',
+                              varSelectedServiceRequest.'Customer Name',
+                              ""
+                          )
+                        DisabledColor: =varFDTheme.TextMuted
+                        DisabledFill: =varFDTheme.Surface
+                        DisplayMode: |-
+                          =If(
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              DisplayMode.View,
+                              DisplayMode.Edit
+                          )
+                        Fill: =varFDTheme.SurfaceAlt
+                        FocusedBorderColor: =varFDTheme.Accent
+                        Height: =46 * Max(1, App.Width / 430)
+                        HintText: ="Enter full name"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Size: =14 * Max(1, App.Width / 430)
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =46 * Max(1, App.Width / 430)
+                  - lblWaiverSignatureTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Signature"
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =32 * Max(1, App.Width / 430)
+                        Wrap: =false
+                  - lblWaiverSignatureHint:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Height: =40 * Max(1, App.Width / 430)
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Sign below using your finger or stylus."
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =40 * Max(1, App.Width / 430)
+                  - penWaiverSignature:
+                      Control: PenInput@2.3.0
+                      Properties:
+                        BorderColor: =RGBA(148, 163, 184, 1)
+                        BorderThickness: =1
+                        DisplayMode: |-
+                          =If(
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              DisplayMode.View,
+                              DisplayMode.Edit
+                          )
+                        Fill: =RGBA(248,250,252,1)
+                        Height: =170 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =170 * Max(1, App.Width / 430)
+                        Color: =RGBA(17,24,39,1)
+                  - btnWaiverClear:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        DisplayMode: |-
+                          =If(
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =varFDTheme.SurfaceAlt
+                        Height: =42 * Max(1, App.Width / 430)
+                        OnSelect: =Reset(penWaiverSignature)
+                        Text: ="Clear Signature"
+                        Width: =176 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Size: =12 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinHeight: =42 * Max(1, App.Width / 430)
+                        FillPortions: =0
+                  - lblWaiverExceptionTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="If the customer cannot sign"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =32 * Max(1, App.Width / 430)
+                        Wrap: =false
+                  - txtWaiverException:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: |-
+                          =Coalesce(
+                              varCurrentWaiver.'Waiver Exception Reason',
+                              ""
+                          )
+                        DisabledColor: =varFDTheme.TextMuted
+                        DisabledFill: =varFDTheme.Surface
+                        DisplayMode: |-
+                          =If(
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              DisplayMode.View,
+                              DisplayMode.Edit
+                          )
+                        Fill: =varFDTheme.SurfaceAlt
+                        FocusedBorderColor: =varFDTheme.Accent
+                        Height: =100 * Max(1, App.Width / 430)
+                        HintText: ="Reason customer is unavailable or declines"
+                        Mode: =TextMode.MultiLine
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Size: =14 * Max(1, App.Width / 430)
+                        Font: =Font.'Open Sans'
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =100 * Max(1, App.Width / 430)
+            - conWaiverActions:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =60 * Max(1, App.Width / 430)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =60 * Max(1, App.Width / 430)
+                Children:
+                  - btnWaiverDefer:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        DisplayMode: |-
+                          =If(
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =varFDTheme.SurfaceAlt
+                        FillPortions: =1
+                        Height: =48 * Max(1, App.Width / 430)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(varSelectedAssignment) ||
+                              IsBlank(varSelectedServiceRequest),
+                              Notify(
+                                  "Please select a job first.",
+                                  NotificationType.Error
+                              ),
+                              IsBlank(Trim(txtWaiverException.Text)),
+                              Notify(
+                                  "Enter why the customer is unavailable.",
+                                  NotificationType.Warning
+                              ),
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              Notify(
+                                  "This waiver is already signed or declined. Contact the office if its status needs to be changed.",
+                                  NotificationType.Warning
+                              ),
+                              IfError(
+                                  Set(
+                                      varCurrentWaiver,
+                                      Patch(
+                                          'Service Waivers',
+                                          If(
+                                              IsBlank(varCurrentWaiver),
+                                              Defaults('Service Waivers'),
+                                              varCurrentWaiver
+                                          ),
+                                          {
+                                              'Waiver Name': "Waiver - " &
+                                                  Text(varSelectedAssignment.Assignment),
+                                              'Service Request': varSelectedServiceRequest,
+                                              Assignment: LookUp(
+                                                  Assignments,
+                                                  Assignment = varSelectedAssignment.Assignment
+                                              ),
+                                              'Waiver Status': 'Waiver Status (Service Waivers)'.Deferred,
+                                              'Waiver Exception Reason': Trim(txtWaiverException.Text),
+                                              'Exception Recorded On': Coalesce(
+                                                  varCurrentWaiver.'Exception Recorded On',
+                                                  Now()
+                                              ),
+                                              'Waiver Presented On': Coalesce(
+                                                  varCurrentWaiver.'Waiver Presented On',
+                                                  Now()
+                                              )
+                                          }
+                                      )
+                                  ),
+                                  Notify(
+                                      "Unable to save waiver. Please try again.",
+                                      NotificationType.Error
+                                  ),
+                                  Notify(
+                                      "Waiver deferred. You can return to it later.",
+                                      NotificationType.Success
+                                  );
+                                  Navigate(JobDetailScreen, ScreenTransition.Fade)
+                              )
+                          )
+                        Text: ="Unavailable"
+                        Color: =varFDTheme.Text
+                        Size: =11 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinWidth: =0
+                  - btnWaiverDecline:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        DisplayMode: |-
+                          =If(
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =RGBA(180, 83, 9, 1)
+                        FillPortions: =1
+                        Height: =48 * Max(1, App.Width / 430)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(varSelectedAssignment) ||
+                              IsBlank(varSelectedServiceRequest),
+                              Notify(
+                                  "Please select a job first.",
+                                  NotificationType.Error
+                              ),
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              Notify(
+                                  "This waiver is already signed or declined. Contact the office if its status needs to be changed.",
+                                  NotificationType.Warning
+                              ),
+                              IfError(
+                                  Set(
+                                      varCurrentWaiver,
+                                      Patch(
+                                          'Service Waivers',
+                                          If(
+                                              IsBlank(varCurrentWaiver),
+                                              Defaults('Service Waivers'),
+                                              varCurrentWaiver
+                                          ),
+                                          {
+                                              'Waiver Name': "Waiver - " &
+                                                  Text(varSelectedAssignment.Assignment),
+                                              'Service Request': varSelectedServiceRequest,
+                                              Assignment: LookUp(
+                                                  Assignments,
+                                                  Assignment = varSelectedAssignment.Assignment
+                                              ),
+                                              'Waiver Status':
+                                                  'Waiver Status (Service Waivers)'.Declined,
+                                              'Waiver Exception Reason':
+                                                  Coalesce(
+                                                      Trim(txtWaiverException.Text),
+                                                      "Customer declined movement waiver."
+                                                  ),
+                                              'Exception Recorded On': Now(),
+                                              'Waiver Presented On':
+                                                  Coalesce(
+                                                      varCurrentWaiver.'Waiver Presented On',
+                                                      Now()
+                                                  )
+                                          }
+                                      )
+                                  ),
+                                  Notify(
+                                      "Unable to record waiver refusal: " & FirstError.Message,
+                                      NotificationType.Error
+                                  ),
+                                  Notify(
+                                      "Waiver declined. DO NOT MOVE THE APPLIANCE. Document any service limitations.",
+                                      NotificationType.Warning
+                                  );
+                                  Navigate(
+                                      JobDetailScreen,
+                                      ScreenTransition.Fade
+                                  )
+                              )
+                          )
+                        Text: ="Declined"
+                        Color: =Color.White
+                        Size: =11 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinWidth: =0
+                  - btnWaiverSave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        DisplayMode: |-
+                          =If(
+                              !IsBlank(varCurrentWaiver) &&
+                              (
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Signed ||
+                                  varCurrentWaiver.'Waiver Status' =
+                                      'Waiver Status (Service Waivers)'.Declined
+                              ),
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Fill: =RGBA(22, 101, 52, 1)
+                        FillPortions: =1
+                        Height: =48 * Max(1, App.Width / 430)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(varSelectedAssignment) ||
+                              IsBlank(varSelectedServiceRequest),
+                              Notify(
+                                  "Select a job before signing.",
+                                  NotificationType.Error
+                              ),
+                              IsBlank(varCurrentWaiver),
+                              Notify(
+                                  "No waiver record found. Save the waiver first.",
+                                  NotificationType.Warning
+                              ),
+                              IsBlank(Trim(txtWaiverSigner.Text)),
+                              Notify(
+                                  "Enter the signer's full name.",
+                                  NotificationType.Warning
+                              ),
+                              varCurrentWaiver.'Waiver Status' =
+                              'Waiver Status (Service Waivers)'.Signed ||
+                              varCurrentWaiver.'Waiver Status' =
+                                  'Waiver Status (Service Waivers)'.Declined,
+                              Notify(
+                                  "This waiver is already signed or declined. Contact the office if the waiver status needs to be changed.",
+                                  NotificationType.Warning
+                              ),
+                              IfError(
+                                  Set(
+                                      varWaiverUploadResult,
+                                      FieldDesk_SaveWaiverSignature.Run(
+                                          Text(varCurrentWaiver.'Service Waivers'),
+                                          {
+                                              file: {
+                                                  name: "WaiverSignature.png",
+                                                  contentBytes: penWaiverSignature.Image
+                                              }
+                                          }
+                                      )
+                                  ),
+                                  Notify(
+                                      "Signature upload failed: " & FirstError.Message,
+                                      NotificationType.Error
+                                  ),
+                                  If(
+                                      Lower(varWaiverUploadResult.uploadresult) = "success",
+                                      IfError(
+                                          Set(
+                                              varCurrentWaiver,
+                                              Patch(
+                                                  'Service Waivers',
+                                                  varCurrentWaiver,
+                                                  {
+                                                      'Waiver Status':
+                                                          'Waiver Status (Service Waivers)'.Signed,
+                                                      'Signer Name': Trim(txtWaiverSigner.Text),
+                                                      'Signed On': Now(),
+                                                      'Waiver Text': lblWaiverAgreement.Text,
+                                                      'Waiver Version': "1.0"
+                                                  }
+                                              )
+                                          ),
+                                          Notify(
+                                              "Signature uploaded, but waiver status could not be saved. Please retry.",
+                                              NotificationType.Error
+                                          ),
+                                          Notify(
+                                              "Waiver signed and saved successfully.",
+                                              NotificationType.Success
+                                          );
+                                          Navigate(
+                                              JobDetailScreen,
+                                              ScreenTransition.Fade
+                                          )
+                                      ),
+                                      Notify(
+                                          "Signature upload was not confirmed.",
+                                          NotificationType.Error
+                                      )
+                                  )
+                              )
+                          )
+                        Text: ="Sign & Save"
+                        Color: =Color.White
+                        Size: =11 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        LayoutMinWidth: =0
+      - navWaiver:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="Today"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =MoreScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
