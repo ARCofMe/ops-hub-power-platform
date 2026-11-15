@@ -1,0 +1,189 @@
+Screens:
+  ReadNoteScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+    Children:
+      - conReadNotePage:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =navReadNote.Y
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =(12 * Max(1, App.Width / 430))
+            PaddingBottom: =(20 * Max(1, App.Width / 430))
+            PaddingLeft: =(24 * Max(1, App.Width / 430))
+            PaddingRight: =(24 * Max(1, App.Width / 430))
+            PaddingTop: =12 * Max(1, App.Width / 430)
+            Width: =Parent.Width
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conReadNoteHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =106 * Max(1, App.Width / 430)
+                  LayoutAlignItems: =LayoutAlignItems.Start
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =106 * Max(1, App.Width / 430)
+                  LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                Children:
+                  - lblReadNoteHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FillPortions: =0
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(100 * Max(1, App.Width / 430))
+                        Size: =24 * Max(1, App.Width / 430)
+                        Text: ="Technician Note"
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =44 * Max(1, App.Width / 430)
+                        Wrap: =false
+                  - btnANBack_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        OnSelect: =Back()
+                        Text: ="Back to History"
+                        Width: =156 * Max(1, App.Width / 430)
+                        X: =(40 * Max(1, App.Width / 430))
+                        Y: =(40 * Max(1, App.Width / 430))
+                        Size: =13 * Max(1, App.Width / 430)
+                        Height: =44 * Max(1, App.Width / 430)
+                        BorderColor: =varFDTheme.Border
+            - conReadNoteDetails:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  Height: =136 * Max(1, App.Width / 430)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =(4 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =136 * Max(1, App.Width / 430)
+                  LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                  PaddingBottom: =(12 * Max(1, App.Width / 430))
+                  PaddingLeft: =(16 * Max(1, App.Width / 430))
+                  PaddingRight: =(16 * Max(1, App.Width / 430))
+                  PaddingTop: =(12 * Max(1, App.Width / 430))
+                Children:
+                  - lblReadNoteType:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =32 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(100 * Max(1, App.Width / 430))
+                        Size: =16 * Max(1, App.Width / 430)
+                        Text: =Text(varSelectedNote.'Note Type')
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =32 * Max(1, App.Width / 430)
+                  - lblReadNoteTechnician:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =28 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(100 * Max(1, App.Width / 430))
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: =varSelectedNote.Technician.'Technician Name'
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =28 * Max(1, App.Width / 430)
+                  - lblReadNoteDate:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =28 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(100 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: =Text(varSelectedNote.'Created On', "mmm d, yyyy h:mm AM/PM")
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =28 * Max(1, App.Width / 430)
+            - conReadNoteContent:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =(8 * Max(1, App.Width / 430))
+                  LayoutMinHeight: =230 * Max(1, App.Width / 430)
+                  LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                  PaddingBottom: =(16 * Max(1, App.Width / 430))
+                  PaddingLeft: =(16 * Max(1, App.Width / 430))
+                  PaddingRight: =(16 * Max(1, App.Width / 430))
+                  PaddingTop: =(16 * Max(1, App.Width / 430))
+                  Height: =Max(230 * Max(1, App.Width / 430), Parent.Height - conReadNoteHeader.Height - conReadNoteDetails.Height - Parent.PaddingTop - Parent.PaddingBottom - 2 * Parent.LayoutGap)
+                  FillPortions: =0
+                Children:
+                  - lblReadNoteBodyHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =28 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(100 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="NOTE"
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =28 * Max(1, App.Width / 430)
+                  - txtReadNoteFull:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderThickness: =0
+                        Color: =varFDTheme.Text
+                        Default: =varSelectedNote.'Note Text'
+                        DisabledColor: =varFDTheme.Text
+                        DisabledFill: =varFDTheme.Surface
+                        DisplayMode: =DisplayMode.View
+                        Fill: =varFDTheme.Surface
+                        FillPortions: =1
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =(100 * Max(1, App.Width / 430))
+                        LayoutMinWidth: =(100 * Max(1, App.Width / 430))
+                        Mode: =TextMode.MultiLine
+                        PaddingBottom: =(8 * Max(1, App.Width / 430))
+                        PaddingLeft: =(4 * Max(1, App.Width / 430))
+                        PaddingRight: =(4 * Max(1, App.Width / 430))
+                        PaddingTop: =(8 * Max(1, App.Width / 430))
+                        Size: =14 * Max(1, App.Width / 430)
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+      - navReadNote:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="Today"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =MoreScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
