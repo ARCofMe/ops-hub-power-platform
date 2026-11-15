@@ -30,57 +30,38 @@ Screens:
         );
         Set(varTruckLoading, false)
     Children:
+      - lblTruckAppHeader:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="FieldDesk"
+            X: =24 * Max(1, App.Width / 430)
+            Y: =10 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =40 * Max(1, App.Width / 430)
+            Size: =18 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Color: =varFDTheme.Text
+            FontWeight: =FontWeight.Semibold
       - lblTruckTitle:
           Control: Label@2.5.1
           Properties:
             Text: ="My Truck Stock"
             X: =(24 * Max(1, App.Width / 430))
-            Y: =(16 * Max(1, App.Width / 430))
+            Y: =62 * Max(1, App.Width / 430)
             Width: =Parent.Width - (48 * Max(1, App.Width / 430))
-            Height: =(44 * Max(1, App.Width / 430))
+            Height: =44 * Max(1, App.Width / 430)
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
             Size: =24 * Max(1, App.Width / 430)
             FontWeight: =FontWeight.Semibold
-      - btnTruckBack:
-          Control: Classic/Button@2.2.0
-          Properties:
-            Text: ="Back"
-            X: =(24 * Max(1, App.Width / 430))
-            Y: =(76 * Max(1, App.Width / 430))
-            Width: =(90 * Max(1, App.Width / 430))
-            Height: =(40 * Max(1, App.Width / 430))
-            OnSelect: =Back()
-            Color: =varFDTheme.OnAccent
-            Fill: =varFDTheme.Accent
-            BorderColor: =varFDTheme.Accent
-            HoverFill: =ColorFade(varFDTheme.Accent, -15%)
-            HoverColor: =varFDTheme.OnAccent
-            Size: =(12 * Max(1, App.Width / 430))
-      - btnTruckTheme:
-          Control: Classic/Button@2.2.0
-          Properties:
-            Text: =If(varFDDark, "Light mode", "Dark mode")
-            X: =Parent.Width - (160 * Max(1, App.Width / 430))
-            Y: =(76 * Max(1, App.Width / 430))
-            Width: =(136 * Max(1, App.Width / 430))
-            Height: =(40 * Max(1, App.Width / 430))
-            OnSelect: |-
-              =Set(varFDDark, !varFDDark); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
-            Color: =varFDTheme.OnAccent
-            Fill: =varFDTheme.Accent
-            BorderColor: =varFDTheme.Accent
-            HoverFill: =ColorFade(varFDTheme.Accent, -15%)
-            HoverColor: =varFDTheme.OnAccent
-            Size: =(12 * Max(1, App.Width / 430))
       - lblTruckTech:
           Control: Label@2.5.1
           Properties:
             Text: =Coalesce(varCurrentTechnician.'Technician Name', "Technician not mapped")
             X: =(24 * Max(1, App.Width / 430))
-            Y: =(124 * Max(1, App.Width / 430))
+            Y: =112 * Max(1, App.Width / 430)
             Width: =Parent.Width - (48 * Max(1, App.Width / 430))
-            Height: =(32 * Max(1, App.Width / 430))
+            Height: =32 * Max(1, App.Width / 430)
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
             Size: =(12 * Max(1, App.Width / 430))
@@ -89,9 +70,9 @@ Screens:
           Properties:
             Text: ="Issued parts held by you. Filter general stock or job parts."
             X: =(24 * Max(1, App.Width / 430))
-            Y: =(162 * Max(1, App.Width / 430))
+            Y: =152 * Max(1, App.Width / 430)
             Width: =Parent.Width - (48 * Max(1, App.Width / 430))
-            Height: =(48 * Max(1, App.Width / 430))
+            Height: =48 * Max(1, App.Width / 430)
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
             Size: =(12 * Max(1, App.Width / 430))
@@ -101,9 +82,9 @@ Screens:
             Default: =""
             HintText: ="Search part or lot number"
             X: =(24 * Max(1, App.Width / 430))
-            Y: =(220 * Max(1, App.Width / 430))
+            Y: =212 * Max(1, App.Width / 430)
             Width: =Max((120 * Max(1, App.Width / 430)), Parent.Width - (168 * Max(1, App.Width / 430)))
-            Height: =(40 * Max(1, App.Width / 430))
+            Height: =40 * Max(1, App.Width / 430)
             Color: =varFDTheme.Text
             Fill: =varFDTheme.Surface
             BorderColor: =varFDTheme.Border
@@ -115,9 +96,9 @@ Screens:
           Properties:
             Text: ="Refresh"
             X: =Parent.Width - (132 * Max(1, App.Width / 430))
-            Y: =(220 * Max(1, App.Width / 430))
+            Y: =212 * Max(1, App.Width / 430)
             Width: =(108 * Max(1, App.Width / 430))
-            Height: =(40 * Max(1, App.Width / 430))
+            Height: =40 * Max(1, App.Width / 430)
             OnSelect: |-
               =Set(varTruckLoading, true);
               Set(varTruckLoadFailed, false);
@@ -156,9 +137,9 @@ Screens:
             Items: =["Truck stock", "Job parts", "All issued"]
             Default: ="Truck stock"
             X: =(24 * Max(1, App.Width / 430))
-            Y: =(272 * Max(1, App.Width / 430))
+            Y: =264 * Max(1, App.Width / 430)
             Width: =Parent.Width - (48 * Max(1, App.Width / 430))
-            Height: =(40 * Max(1, App.Width / 430))
+            Height: =40 * Max(1, App.Width / 430)
             Color: =varFDTheme.Text
             Fill: =varFDTheme.Surface
             BorderColor: =varFDTheme.Border
@@ -190,9 +171,9 @@ Screens:
                   SortOrder.Ascending
               )
             X: =(24 * Max(1, App.Width / 430))
-            Y: =(328 * Max(1, App.Width / 430))
+            Y: =320 * Max(1, App.Width / 430)
             Width: =Parent.Width - (48 * Max(1, App.Width / 430))
-            Height: =Max((80 * Max(1, App.Width / 430)), Parent.Height - (422 * Max(1, App.Width / 430)))
+            Height: =Max(0, navTruck.Y - Self.Y - 72 * Max(1, App.Width / 430))
             TemplateSize: =(144 * Max(1, App.Width / 430))
             TemplatePadding: =(8 * Max(1, App.Width / 430))
             TemplateFill: =varFDTheme.Surface
@@ -244,7 +225,7 @@ Screens:
           Properties:
             Text: =If(varTruckLoading, "Loading issued stock…", IsBlank(varCurrentTechnician.arcom_technicianid), "No technician mapping. Ask the office to check your profile.", varTruckLoadFailed, "Stock could not be loaded. Choose Refresh to retry.", "No issued allocations match this view.")
             X: =(36 * Max(1, App.Width / 430))
-            Y: =(352 * Max(1, App.Width / 430))
+            Y: =galTruckIssued.Y + 24 * Max(1, App.Width / 430)
             Width: =Parent.Width - (72 * Max(1, App.Width / 430))
             Height: =(100 * Max(1, App.Width / 430))
             Color: =varFDTheme.Text
@@ -256,9 +237,26 @@ Screens:
           Properties:
             Text: ="Loaded allocations · Row limit applies · Issued quantity is not an available-stock balance."
             X: =(24 * Max(1, App.Width / 430))
-            Y: =Parent.Height - (82 * Max(1, App.Width / 430))
+            Y: =navTruck.Y - Self.Height - 4 * Max(1, App.Width / 430)
             Width: =Parent.Width - (48 * Max(1, App.Width / 430))
-            Height: =(64 * Max(1, App.Width / 430))
+            Height: =64 * Max(1, App.Width / 430)
             Color: =varFDTheme.Text
             Font: =Font.'Open Sans'
-            Size: =(12 * Max(1, App.Width / 430))
+            Size: =11 * Max(1, App.Width / 430)
+      - navTruck:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="Truck Stock"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =MoreScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
