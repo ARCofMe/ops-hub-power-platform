@@ -1,0 +1,313 @@
+Screens:
+  VisitCompletionScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+    Children:
+      - lblVisitCompletionTitle:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Finish Service Visit"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =12 * Max(1, App.Width / 430)
+      - btnBackToJob:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =varFDTheme.SurfaceAlt
+            Font: =Font.'Open Sans'
+            Height: =44 * Max(1, App.Width / 430)
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: |-
+              =Reset(radVisitOutcome);
+              Navigate(
+                  JobDetailScreen,
+                  ScreenTransition.Fade
+              )
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Color
+            PressedFill: =Self.Fill
+            Text: ="Back to Job"
+            Width: =150 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+            Size: =13 * Max(1, App.Width / 430)
+            DisabledFill: =varFDTheme.SurfaceAlt
+            DisabledColor: =varFDTheme.TextMuted
+      - conCompletionScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            X: =0
+            Y: =126 * Max(1, App.Width / 430)
+            Width: =Parent.Width
+            Height: =Max(0, navCompletion.Y - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Fill: =varFDTheme.Background
+          Children:
+            - conCompletionContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Width: =Parent.Width
+                  Height: =btnSaveVisit.Y + btnSaveVisit.Height + 28 * Max(1, App.Width / 430)
+                  FillPortions: =0
+                  LayoutMinHeight: =0
+                  Fill: =varFDTheme.Background
+                Children:
+                  - lblCompletionJob:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: '=Coalesce(varSelectedServiceRequest.''Customer Name'', "No job selected") & Char(10) & "SR #" & Coalesce(varSelectedServiceRequest.''Service Request Number'', "—")'
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =8 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        Height: =66 * Max(1, App.Width / 430)
+                        Size: =14 * Max(1, App.Width / 430)
+                        Fill: =varFDTheme.Surface
+                        Color: =varFDTheme.Text
+                        PaddingLeft: =12 * Max(1, App.Width / 430)
+                        PaddingTop: =8 * Max(1, App.Width / 430)
+                  - radVisitOutcome:
+                      Control: Classic/Radio@2.3.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =Blank()
+                        Font: =Font.'Open Sans'
+                        Height: =130 * Max(1, App.Width / 430)
+                        HoverColor: =varFDTheme.Text
+                        Items: =["Completed", "Need Parts"]
+                        Items.Value: =Value
+                        OnChange: |-
+                          =If(
+                              radVisitOutcome.Selected.Value = "Need Parts",
+                              Set(varPartRequestFromCompletion, true);
+                              Navigate(PartRequestScreen, ScreenTransition.Fade)
+                          )
+                        RadioBorderColor: =varFDTheme.Border
+                        RadioSelectionFill: =varFDTheme.Accent
+                        Size: =16 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =90 * Max(1, App.Width / 430)
+                  - lblVisitOutcomeDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Text: |-
+                          =Switch(
+                              radVisitOutcome.Selected.Value,
+                              "Completed",
+                                  "Service work is complete. Finish this visit.",
+                              "Need Parts",
+                                  "End this visit. Parts are needed and the service request remains open.",
+                              "Select the outcome of this service visit."
+                          )
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =radVisitOutcome.Y + radVisitOutcome.Height + 8 * Max(1, App.Width / 430)
+                        Size: =14 * Max(1, App.Width / 430)
+                        Height: =66 * Max(1, App.Width / 430)
+                  - btnSaveVisit:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.OnAccent
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisabledColor: =varFDTheme.TextMuted
+                        DisabledFill: =varFDTheme.SurfaceAlt
+                        DisplayMode: |
+                          =
+                          With(
+                              {
+                                  v: LookUp(
+                                      Visits,
+                                      Assignment.Assignment = varSelectedAssignment.Assignment
+                                  ),
+                                  hasPartRequest: !IsBlank(
+                                      LookUp(
+                                          'Part Requests',
+                                          Assignment.Assignment = varSelectedAssignment.Assignment &&
+                                          'Request Status' <>
+                                              'Request Status (Part Requests)'.Cancelled
+                                      )
+                                  )
+                              },
+                              If(
+                                  IsBlank(varSelectedAssignment) ||
+                                  IsBlank(radVisitOutcome.Selected.Value) ||
+                                  IsBlank(v) ||
+                                  v.'Visit Status' <> 'Visit Status (Visits)'.'In Progress' ||
+                                  (
+                                      radVisitOutcome.Selected.Value = "Need Parts" &&
+                                      !hasPartRequest
+                                  ) ||
+                                  (
+                                      radVisitOutcome.Selected.Value = "Completed" &&
+                                      hasPartRequest
+                                  ),
+                                  DisplayMode.Disabled,
+                                  DisplayMode.Edit
+                              )
+                          )
+                        Fill: =varFDTheme.Accent
+                        Font: =Font.'Open Sans'
+                        Height: =48 * Max(1, App.Width / 430)
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |
+                          =
+                          With(
+                              {
+                                  currentAssignment: LookUp(
+                                      Assignments,
+                                      Assignment = varSelectedAssignment.Assignment
+                                  ),
+                                  currentVisit: LookUp(
+                                      Visits,
+                                      Assignment.Assignment = varSelectedAssignment.Assignment
+                                  ),
+                                  hasPartRequest: !IsBlank(
+                                      LookUp(
+                                          'Part Requests',
+                                          Assignment.Assignment = varSelectedAssignment.Assignment &&
+                                          'Request Status' <>
+                                              'Request Status (Part Requests)'.Cancelled
+                                      )
+                                  )
+                              },
+                              If(
+                                  IsBlank(currentAssignment) || IsBlank(currentVisit),
+                                  Notify(
+                                      "Assignment or visit not found.",
+                                      NotificationType.Error
+                                  ),
+
+                                  currentVisit.'Visit Status' <>
+                                      'Visit Status (Visits)'.'In Progress',
+                                  Notify(
+                                      "This visit is not currently in progress.",
+                                      NotificationType.Warning
+                                  ),
+
+                                  IsBlank(radVisitOutcome.Selected.Value),
+                                  Notify(
+                                      "Select a visit outcome before saving.",
+                                      NotificationType.Warning
+                                  ),
+
+                                  radVisitOutcome.Selected.Value = "Need Parts" &&
+                                      !hasPartRequest,
+                                  Notify(
+                                      "Save a parts request before completing this visit.",
+                                      NotificationType.Warning
+                                  ),
+
+                                  radVisitOutcome.Selected.Value = "Completed" &&
+                                      hasPartRequest,
+                                  Notify(
+                                      "An active parts request exists for this visit. Cancel it before selecting Completed.",
+                                      NotificationType.Warning
+                                  ),
+
+                                  IfError(
+                                      Set(
+                                          varCurrentVisit,
+                                          Patch(
+                                              Visits,
+                                              currentVisit,
+                                              {
+                                                  'Visit Status':
+                                                      'Visit Status (Visits)'.Completed,
+                                                  'Departure Time': Now(),
+                                                  'Return Visit Required':
+                                                      radVisitOutcome.Selected.Value = "Need Parts"
+                                              }
+                                          )
+                                      ),
+                                      Notify(
+                                          "Unable to save visit: " & FirstError.Message,
+                                          NotificationType.Error
+                                      ),
+
+                                      IfError(
+                                          Set(
+                                              varSelectedAssignment,
+                                              Patch(
+                                                  Assignments,
+                                                  currentAssignment,
+                                                  {
+                                                      'Visit Outcome':
+                                                          Switch(
+                                                              radVisitOutcome.Selected.Value,
+                                                              "Completed",
+                                                              'Visit Outcome (Assignments)'.Completed,
+                                                              "Need Parts",
+                                                              'Visit Outcome (Assignments)'.'Need Parts'
+                                                          ),
+                                                      Completed: true
+                                                  }
+                                              )
+                                          ),
+                                          Notify(
+                                              "Visit saved, but assignment update failed: " &
+                                              FirstError.Message,
+                                              NotificationType.Error
+                                          ),
+                                          Notify(
+                                              "Visit saved successfully.",
+                                              NotificationType.Success
+                                          );
+                                          Reset(radVisitOutcome);
+                                          Navigate(
+                                              JobDetailScreen,
+                                              ScreenTransition.Fade
+                                          )
+                                      )
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Color
+                        PressedFill: =Self.Fill
+                        Size: =14 * Max(1, App.Width / 430)
+                        Text: ="Save Visit"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =lblVisitOutcomeDescription.Y + lblVisitOutcomeDescription.Height + 20 * Max(1, App.Width / 430)
+      - navCompletion:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="Today"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =MoreScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
