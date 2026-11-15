@@ -22,11 +22,22 @@ Screens:
             Collect(
                 colHistoryAssignmentTabs,
                 {
-                    TabLabel: If(
-                        visit.Assignment = varSelectedAssignment.Assignment,
-                        "CURRENT • ",
-                        "ASSIGN • "
-                    ) & Left(Text(visit.Assignment), 8),
+                    TabLabel:
+                        If(
+                            visit.Assignment = varSelectedAssignment.Assignment,
+                            "Current • ",
+                            "Visit • "
+                        ) &
+                        If(
+                            IsBlank(visit.'Appointment Start'),
+                            "Date not set",
+                            Text(visit.'Appointment Start', "mmm d")
+                        ) &
+                        If(
+                            IsBlank(visit.'Appointment Window'),
+                            "",
+                            " • " & Upper(Text(visit.'Appointment Window'))
+                        ),
                     AssignmentId: visit.Assignment
                 }
             )
@@ -178,7 +189,7 @@ Screens:
                   LayoutMinHeight: =(56 * Max(1, App.Width / 430))
                   LayoutMinWidth: =(16 * Max(1, App.Width / 430))
                   ShowScrollbar: =false
-                  TemplateSize: =(174 * Max(1, App.Width / 430))
+                  TemplateSize: =216 * Max(1, App.Width / 430)
                 Children:
                   - btnSHTab:
                       Control: Classic/Button@2.2.0
@@ -245,6 +256,7 @@ Screens:
                               Size: =10 * Max(1, App.Width / 430)
                               Text: ="Tap a note to read"
                               Width: =110 * Max(1, App.Width / 430)
+                              Visible: =!IsEmpty(galSHNotes.AllItems)
                   - galSHNotes:
                       Control: Gallery@2.15.0
                       Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
