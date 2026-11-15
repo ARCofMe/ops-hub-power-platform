@@ -72,107 +72,126 @@ Screens:
                         LayoutGap: =4 * Max(1, App.Width / 430)
                       Children:
                         - lblDOAPart:
-                            Control: Text@0.0.51
+                            Control: Label@2.5.1
                             Properties:
-                              Size: =17 * Max(1, App.Width / 430)
+                              Size: =13 * Max(1, App.Width / 430)
                               Text: =varDOAMaterial.'Part Number'
-                              Weight: ='TextCanvas.Weight'.Semibold
-                              FontColor: =varFDTheme.Text
                               Height: =32 * Max(1, App.Width / 430)
                               FillPortions: =0
                               AlignInContainer: =AlignInContainer.Stretch
                               Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
                         - lblDOADescription:
-                            Control: Text@0.0.51
+                            Control: Label@2.5.1
                             Properties:
                               Text: =varDOAMaterial.Description
-                              FontColor: =varFDTheme.Text
                               Size: =13 * Max(1, App.Width / 430)
                               Height: =42 * Max(1, App.Width / 430)
                               FillPortions: =0
                               AlignInContainer: =AlignInContainer.Stretch
                               Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Normal
                         - lblDOAJob:
-                            Control: Text@0.0.51
+                            Control: Label@2.5.1
                             Properties:
-                              Size: =12 * Max(1, App.Width / 430)
+                              Size: =13 * Max(1, App.Width / 430)
                               Text: =varSelectedServiceRequest.'Service Request Number'
-                              FontColor: =varFDTheme.Text
                               Height: =26 * Max(1, App.Width / 430)
                               FillPortions: =0
                               AlignInContainer: =AlignInContainer.Stretch
                               Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Normal
                   - lblDOAReasonHeading:
-                      Control: Text@0.0.51
+                      Control: Label@2.5.1
                       Properties:
-                        FontColor: =varFDTheme.Text
                         Height: =30 * Max(1, App.Width / 430)
                         Text: ="WHY IS THIS PART DOA?"
-                        Weight: ='TextCanvas.Weight'.Semibold
                         Width: =Parent.Width - 48 * Max(1, App.Width / 430)
                         X: =24 * Max(1, App.Width / 430)
                         Y: =154 * Max(1, App.Width / 430)
                         Size: =13 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
                   - txtDOAReason:
-                      Control: TextInput@0.0.54
+                      Control: Classic/TextInput@2.3.2
                       Properties:
                         Height: =48 * Max(1, App.Width / 430)
-                        Placeholder: ="Failure or defect reason"
                         Width: =Parent.Width - 48 * Max(1, App.Width / 430)
                         X: =24 * Max(1, App.Width / 430)
                         Y: =190 * Max(1, App.Width / 430)
-                        FontColor: =varFDTheme.Text
                         Fill: =varFDTheme.Surface
-                        FontSize: =14 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Size: =14 * Max(1, App.Width / 430)
+                        HintText: ="Failure or defect reason"
+                        Default: =""
+                        Font: =Font.'Open Sans'
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        HoverBorderColor: =varFDTheme.Accent
                   - lblDOANotesHeading:
-                      Control: Text@0.0.51
+                      Control: Label@2.5.1
                       Properties:
-                        FontColor: =varFDTheme.Text
                         Height: =30 * Max(1, App.Width / 430)
                         Text: ="NOTES"
-                        Weight: ='TextCanvas.Weight'.Semibold
                         Width: =Parent.Width - 48 * Max(1, App.Width / 430)
                         X: =24 * Max(1, App.Width / 430)
                         Y: =254 * Max(1, App.Width / 430)
                         Size: =13 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
                   - txtDOANotes:
-                      Control: TextInput@0.0.54
+                      Control: Classic/TextInput@2.3.2
                       Properties:
                         Height: =108 * Max(1, App.Width / 430)
-                        Mode: ='TextInputCanvas.Mode'.Multiline
-                        Placeholder: ="Describe what happened..."
+                        Mode: =TextMode.MultiLine
                         Width: =Parent.Width - 48 * Max(1, App.Width / 430)
                         X: =24 * Max(1, App.Width / 430)
                         Y: =290 * Max(1, App.Width / 430)
-                        FontColor: =varFDTheme.Text
                         Fill: =varFDTheme.Surface
-                        FontSize: =14 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Size: =14 * Max(1, App.Width / 430)
+                        HintText: ="Describe what happened..."
+                        Default: =""
+                        Font: =Font.'Open Sans'
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        HoverBorderColor: =varFDTheme.Accent
                   - lblDOAReplacement:
-                      Control: Text@0.0.51
+                      Control: Label@2.5.1
                       Properties:
-                        FontColor: =varFDTheme.Text
                         Height: =30 * Max(1, App.Width / 430)
                         Text: ="REPLACEMENT REQUIRED?"
-                        Weight: ='TextCanvas.Weight'.Semibold
                         Width: =Parent.Width - 48 * Max(1, App.Width / 430)
                         X: =24 * Max(1, App.Width / 430)
                         Y: =418 * Max(1, App.Width / 430)
                         Size: =13 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
                   - togDOAReplacement:
-                      Control: Toggle@1.1.5
+                      Control: Classic/Toggle@2.1.0
                       Properties:
-                        FontColor: =varFDTheme.Text
-                        Label: |-
-                          =If(
-                              togDOAReplacement.Checked,
-                              "Yes",
-                              "No"
-                          )
                         X: =24 * Max(1, App.Width / 430)
                         Y: =454 * Max(1, App.Width / 430)
-                        BasePaletteColor: =varFDTheme.Accent
                         Height: =44 * Max(1, App.Width / 430)
                         Width: =180 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Default: =false
+                        TrueText: ="Yes"
+                        FalseText: ="No"
+                        TrueFill: =varFDTheme.Accent
+                        FalseFill: =varFDTheme.SurfaceAlt
+                        HandleFill: =varFDTheme.Text
+                        Size: =13 * Max(1, App.Width / 430)
+                        Font: =Font.'Open Sans'
                   - btnDOACancel:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -203,13 +222,13 @@ Screens:
                                   NotificationType.Error
                               ),
 
-                              IsBlank(Trim(txtDOAReason.Value)),
+                              IsBlank(Trim(txtDOAReason.Text)),
                               Notify(
                                   "Enter the reason the part is DOA.",
                                   NotificationType.Warning
                               ),
 
-                              togDOAReplacement.Checked &&
+                              togDOAReplacement.Value &&
                               (
                                   IsBlank(varDOAMaterial.Quantity) ||
                                   varDOAMaterial.Quantity <= 0 ||
@@ -254,9 +273,9 @@ Screens:
                                                       'Disposition (Part Dispositions)'.'DOA / Damaged',
                                                   Reason:
                                                       'Reason (Part Dispositions)'.DOA,
-                                                  'Failure Description': txtDOAReason.Value,
+                                                  'Failure Description': txtDOAReason.Text,
                                                   'Notes (arcom_partdispositionnotes)':
-                                                      txtDOANotes.Value,
+                                                      txtDOANotes.Text,
                                                   'Disposition Date':
                                                       If(
                                                           IsBlank(existingDisposition),
@@ -264,14 +283,14 @@ Screens:
                                                           existingDisposition.'Disposition Date'
                                                       ),
                                                   'Replacement Required':
-                                                      togDOAReplacement.Checked
+                                                      togDOAReplacement.Value
                                               }
                                           )
                                       )
                                   );
 
                                   If(
-                                      togDOAReplacement.Checked,
+                                      togDOAReplacement.Value,
                                       With(
                                           {
                                               existingRequest: LookUp(
@@ -328,7 +347,7 @@ Screens:
                                                           ),
                                                       'Parts Notes':
                                                           "Replacement requested for DOA part. " &
-                                                          txtDOAReason.Value
+                                                          txtDOAReason.Text
                                                   }
                                               )
                                           )
@@ -358,7 +377,7 @@ Screens:
                                                       Quantity: Value(varDOAMaterial.Quantity),
                                                       Notes:
                                                           "DOA replacement: " &
-                                                          txtDOAReason.Value
+                                                          txtDOAReason.Text
                                                   }
                                               )
                                           )
