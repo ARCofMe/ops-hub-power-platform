@@ -16,7 +16,67 @@ Screens:
                         varSelectedAssignment.Assignment
                 )
             )
-        )
+        );
+        Set(varFDContactLoadFailed, false);
+        Clear(colFDJobContacts);
+        Clear(colFDLocationContacts);
+        IfError(
+            If(
+                !IsBlank(varSelectedServiceRequest.'Service Request'),
+                ClearCollect(
+                    colFDJobContacts,
+                    ForAll(
+                        Filter(
+                            'Service Request Contacts',
+                            'Service Request'.'Service Request' = varSelectedServiceRequest.'Service Request'
+                        ) As link,
+                        {
+            ContactId: Text(link.Contact.Contact),
+            FullName: link.Contact.'Full Name',
+            RolesText: Concat(link.Roles, Text(Value), " • "),
+            Instructions: link.'Contact Instructions',
+            Mobile: link.Contact.'Mobile Phone',
+            Business: link.Contact.'Business Phone',
+            Home: link.Contact.'Home Phone',
+            Email: link.Contact.Email,
+            Priority: link.'Contact Priority'
+        }
+                    )
+                )
+            );
+            If(
+                !IsBlank(varSelectedServiceRequest.'Service Location'.cr746_servicelocationid),
+                ClearCollect(
+                    colFDLocationContacts,
+                    ForAll(
+                        Filter(
+                            'Location Contacts',
+                            'Service Location'.cr746_servicelocationid = varSelectedServiceRequest.'Service Location'.cr746_servicelocationid,
+                            IsBlank('Effective From') || 'Effective From' <= Today(),
+                            IsBlank('Effective To') || 'Effective To' >= Today()
+                        ) As link,
+                        {
+            ContactId: Text(link.Contact.Contact),
+            FullName: link.Contact.'Full Name',
+            RolesText: Concat(link.Roles, Text(Value), " • "),
+            Instructions: link.'Contact Instructions',
+            Mobile: link.Contact.'Mobile Phone',
+            Business: link.Contact.'Business Phone',
+            Home: link.Contact.'Home Phone',
+            Email: link.Contact.Email,
+            Priority: link.'Contact Priority'
+        }
+                    )
+                )
+            );
+            true,
+            Clear(colFDJobContacts);
+            Clear(colFDLocationContacts);
+            Set(varFDContactLoadFailed, true);
+            Notify("Contacts could not be loaded. Reopen the job to retry.", NotificationType.Error);
+            false
+        );
+        Reset(drpFDContactSource)
     Children:
       - conJD2Root:
           Control: GroupContainer@1.5.0
@@ -232,8 +292,8 @@ Screens:
                       Properties:
                         Color: =varFDTheme.TextMuted
                         Font: =Font.'Open Sans'
-                        Height: =(28 * Max(1, App.Width / 430))
-                        LayoutMinHeight: =(28 * Max(1, App.Width / 430))
+                        Height: =0
+                        LayoutMinHeight: =0
                         LayoutMinWidth: =(100 * Max(1, App.Width / 430))
                         Size: =12 * Max(1, App.Width / 430)
                         Text: |-
@@ -243,9 +303,10 @@ Screens:
                               "Phone: " & varSelectedServiceRequest.'Customer Phone'
                           )
                         Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
-                        AutoHeight: =true
+                        AutoHeight: =false
                         Wrap: =true
                         FillPortions: =0
+                        Visible: =false
                   - conJD2Contact:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -262,7 +323,7 @@ Screens:
                             Properties:
                               Color: =varFDTheme.Text
                               Fill: =varFDTheme.SurfaceAlt
-                              FillPortions: =1
+                              FillPortions: =0
                               OnSelect: |-
                                 =Launch(
                                     "https://www.google.com/maps/search/?api=1&query=" &
@@ -275,6 +336,7 @@ Screens:
                               HoverColor: =Self.Color
                               Height: =44 * Max(1, App.Width / 430)
                               LayoutMinWidth: =70 * Max(1, App.Width / 430)
+                              Width: =160 * Max(1, App.Width / 430)
                         - btnJD2Call:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -290,6 +352,7 @@ Screens:
                               HoverColor: =Self.Color
                               Height: =44 * Max(1, App.Width / 430)
                               LayoutMinWidth: =70 * Max(1, App.Width / 430)
+                              Visible: =false
                         - btnJD2Text:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -305,6 +368,7 @@ Screens:
                               HoverColor: =Self.Color
                               Height: =44 * Max(1, App.Width / 430)
                               LayoutMinWidth: =70 * Max(1, App.Width / 430)
+                              Visible: =false
                   - lblJD2Appliance:
                       Control: Label@2.5.1
                       Properties:
@@ -362,6 +426,262 @@ Screens:
                         Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
                         Wrap: =true
                         FillPortions: =0
+            - conFDJobContacts:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8 * Max(1, App.Width / 430)
+                  PaddingLeft: =14 * Max(1, App.Width / 430)
+                  PaddingRight: =14 * Max(1, App.Width / 430)
+                  PaddingTop: =12 * Max(1, App.Width / 430)
+                  PaddingBottom: =12 * Max(1, App.Width / 430)
+                  Height: =lblFDContactsHeading.Height + drpFDContactSource.Height + lblFDContactsSourceInfo.Height + galFDJobContacts.Height + If(lblFDNoContacts.Visible, lblFDNoContacts.Height, 0) + 5 * Self.LayoutGap + Self.PaddingTop + Self.PaddingBottom
+                  LayoutMinHeight: =160 * Max(1, App.Width / 430)
+                  RadiusTopLeft: =12 * Max(1, App.Width / 430)
+                  RadiusTopRight: =12 * Max(1, App.Width / 430)
+                  RadiusBottomLeft: =12 * Max(1, App.Width / 430)
+                  RadiusBottomRight: =12 * Max(1, App.Width / 430)
+                Children:
+                  - lblFDContactsHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="CONTACTS"
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =30 * Max(1, App.Width / 430)
+                        Size: =14 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FontWeight: =FontWeight.Semibold
+                  - drpFDContactSource:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: =["Job contacts", "Location contacts", "Imported fallback"]
+                        Default: =If(!IsEmpty(colFDJobContacts), "Job contacts", !IsEmpty(colFDLocationContacts), "Location contacts", "Imported fallback")
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =44 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Size: =13 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        ChevronBackground: =varFDTheme.Accent
+                        ChevronFill: =varFDTheme.OnAccent
+                        SelectionFill: =varFDTheme.Accent
+                        SelectionColor: =varFDTheme.OnAccent
+                  - lblFDContactsSourceInfo:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =If(varFDContactLoadFailed, "Linked contacts could not be loaded. Reopen this job to retry.", Switch(drpFDContactSource.Selected.Value, "Job contacts", "People linked to this service request.", "Location contacts", "Current people linked to this service location.", "Name and phone copied onto the service request."))
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =48 * Max(1, App.Width / 430)
+                        Size: =11 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - galFDJobContacts:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Switch(
+                              drpFDContactSource.Selected.Value,
+                              "Job contacts", Sort(colFDJobContacts, Priority, SortOrder.Ascending),
+                              "Location contacts", Sort(colFDLocationContacts, Priority, SortOrder.Ascending),
+                              Table({
+                                  ContactId: "",
+                                  FullName: Coalesce(varSelectedServiceRequest.'Customer Name', "Name not recorded"),
+                                  RolesText: "Imported SR details",
+                                  Instructions: "",
+                                  Mobile: "",
+                                  Business: varSelectedServiceRequest.'Customer Phone',
+                                  Home: "",
+                                  Email: "",
+                                  Priority: 1
+                              })
+                          )
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =If(IsEmpty(Self.AllItems), 0, Min(CountRows(Self.AllItems) * 314, 628)) * Max(1, App.Width / 430)
+                        LayoutMinHeight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                        TemplateSize: =306 * Max(1, App.Width / 430)
+                        TemplatePadding: =8 * Max(1, App.Width / 430)
+                        TemplateFill: =varFDTheme.Background
+                        BorderColor: =varFDTheme.Border
+                      Children:
+                        - lblFDContactName:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =Coalesce(ThisItem.FullName, "Contact name not recorded")
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =6 * Max(1, App.Width / 430)
+                              Width: =Parent.TemplateWidth - 20 * Max(1, App.Width / 430)
+                              Height: =34 * Max(1, App.Width / 430)
+                              Size: =15 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                        - lblFDContactRoles:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =ThisItem.RolesText
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =42 * Max(1, App.Width / 430)
+                              Width: =Parent.TemplateWidth - 20 * Max(1, App.Width / 430)
+                              Height: =38 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                        - lblFDContactInstructions:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =If(IsBlank(ThisItem.Instructions), "No contact instructions recorded", ThisItem.Instructions)
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =84 * Max(1, App.Width / 430)
+                              Width: =Parent.TemplateWidth - 20 * Max(1, App.Width / 430)
+                              Height: =56 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Overflow: =Overflow.Scroll
+                        - lblFDContactMobile:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                ="Mobile: " & Coalesce(ThisItem.Mobile, "Not recorded")
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =146 * Max(1, App.Width / 430)
+                              Width: =Parent.TemplateWidth - 116 * Max(1, App.Width / 430)
+                              Height: =34 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                        - btnFDContactMobile:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Call"
+                              OnSelect: =Launch("tel:" & Substitute(Substitute(Substitute(Substitute(Trim(ThisItem.Mobile), " ", ""), "(", ""), ")", ""), "-", ""))
+                              DisplayMode: =If(IsBlank(Trim(ThisItem.Mobile)), DisplayMode.Disabled, DisplayMode.Edit)
+                              X: =Parent.TemplateWidth - 98 * Max(1, App.Width / 430)
+                              Y: =146 * Max(1, App.Width / 430)
+                              Width: =88 * Max(1, App.Width / 430)
+                              Height: =32 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.OnAccent
+                              Fill: =varFDTheme.Accent
+                              DisabledColor: =varFDTheme.TextMuted
+                              DisabledFill: =varFDTheme.SurfaceAlt
+                              BorderColor: =varFDTheme.Border
+                        - lblFDContactBusiness:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(ThisItem.ContactId), "Imported phone: ", "Business: ") & Coalesce(ThisItem.Business, "Not recorded")
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =184 * Max(1, App.Width / 430)
+                              Width: =Parent.TemplateWidth - 116 * Max(1, App.Width / 430)
+                              Height: =34 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                        - btnFDContactBusiness:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Call"
+                              OnSelect: =Launch("tel:" & Substitute(Substitute(Substitute(Substitute(Trim(ThisItem.Business), " ", ""), "(", ""), ")", ""), "-", ""))
+                              DisplayMode: =If(IsBlank(Trim(ThisItem.Business)), DisplayMode.Disabled, DisplayMode.Edit)
+                              X: =Parent.TemplateWidth - 98 * Max(1, App.Width / 430)
+                              Y: =184 * Max(1, App.Width / 430)
+                              Width: =88 * Max(1, App.Width / 430)
+                              Height: =32 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.OnAccent
+                              Fill: =varFDTheme.Accent
+                              DisabledColor: =varFDTheme.TextMuted
+                              DisabledFill: =varFDTheme.SurfaceAlt
+                              BorderColor: =varFDTheme.Border
+                        - lblFDContactHome:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                ="Home: " & Coalesce(ThisItem.Home, "Not recorded")
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =222 * Max(1, App.Width / 430)
+                              Width: =Parent.TemplateWidth - 116 * Max(1, App.Width / 430)
+                              Height: =34 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                        - btnFDContactHome:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Call"
+                              OnSelect: =Launch("tel:" & Substitute(Substitute(Substitute(Substitute(Trim(ThisItem.Home), " ", ""), "(", ""), ")", ""), "-", ""))
+                              DisplayMode: =If(IsBlank(Trim(ThisItem.Home)), DisplayMode.Disabled, DisplayMode.Edit)
+                              X: =Parent.TemplateWidth - 98 * Max(1, App.Width / 430)
+                              Y: =222 * Max(1, App.Width / 430)
+                              Width: =88 * Max(1, App.Width / 430)
+                              Height: =32 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.OnAccent
+                              Fill: =varFDTheme.Accent
+                              DisabledColor: =varFDTheme.TextMuted
+                              DisabledFill: =varFDTheme.SurfaceAlt
+                              BorderColor: =varFDTheme.Border
+                        - lblFDContactEmail:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                ="Email: " & Coalesce(ThisItem.Email, "Not recorded")
+                              X: =10 * Max(1, App.Width / 430)
+                              Y: =260 * Max(1, App.Width / 430)
+                              Width: =Parent.TemplateWidth - 116 * Max(1, App.Width / 430)
+                              Height: =34 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                        - btnFDContactEmail:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Email"
+                              OnSelect: =Launch("mailto:" & Trim(ThisItem.Email))
+                              DisplayMode: =If(IsBlank(Trim(ThisItem.Email)), DisplayMode.Disabled, DisplayMode.Edit)
+                              X: =Parent.TemplateWidth - 98 * Max(1, App.Width / 430)
+                              Y: =260 * Max(1, App.Width / 430)
+                              Width: =88 * Max(1, App.Width / 430)
+                              Height: =32 * Max(1, App.Width / 430)
+                              Size: =12 * Max(1, App.Width / 430)
+                              Color: =varFDTheme.OnAccent
+                              Fill: =varFDTheme.Accent
+                              DisabledColor: =varFDTheme.TextMuted
+                              DisabledFill: =varFDTheme.SurfaceAlt
+                              BorderColor: =varFDTheme.Border
+                  - lblFDNoContacts:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =If(drpFDContactSource.Selected.Value = "Location contacts" && IsBlank(varSelectedServiceRequest.'Service Location'.cr746_servicelocationid), "No service location is linked to this request.", "No contacts recorded for this source.")
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        Height: =52 * Max(1, App.Width / 430)
+                        Size: =12 * Max(1, App.Width / 430)
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Visible: =IsEmpty(galFDJobContacts.AllItems)
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
             - conJD2Visit:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
