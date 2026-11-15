@@ -289,8 +289,6 @@ Screens:
                               Color: =varFDTheme.Text
                               Fill: =varFDTheme.Surface
                               Size: =13 * Max(1, App.Width / 430)
-                              HoverFill: =varFDTheme.SurfaceAlt
-                              HoverBorderColor: =varFDTheme.Accent
                         - HourValue1:
                             Control: Classic/DropDown@2.3.1
                             MetadataKey: HourFieldValue
