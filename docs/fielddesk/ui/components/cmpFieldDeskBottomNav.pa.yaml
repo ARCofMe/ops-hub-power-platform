@@ -103,8 +103,7 @@ ComponentDefinitions:
       - btnFDNavToday:
           Control: "Classic/Button@2.2.0"
           Properties:
-            Text: "=\"\""
-            AccessibleLabel: "=\"Today\""
+            Text: "=\"Today\""
             Tooltip: "=\"Today\""
             X: "=Parent.Width * 0 / 3"
             Y: "=0"
@@ -164,8 +163,7 @@ ComponentDefinitions:
       - btnFDNavStock:
           Control: "Classic/Button@2.2.0"
           Properties:
-            Text: "=\"\""
-            AccessibleLabel: "=\"Truck Stock\""
+            Text: "=\"Truck Stock\""
             Tooltip: "=\"Truck Stock\""
             X: "=Parent.Width * 1 / 3"
             Y: "=0"
@@ -225,8 +223,7 @@ ComponentDefinitions:
       - btnFDNavMore:
           Control: "Classic/Button@2.2.0"
           Properties:
-            Text: "=\"\""
-            AccessibleLabel: "=\"More\""
+            Text: "=\"More\""
             Tooltip: "=\"More\""
             X: "=Parent.Width * 2 / 3"
             Y: "=0"
