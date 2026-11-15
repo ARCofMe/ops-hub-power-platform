@@ -1,63 +1,54 @@
 ComponentDefinitions:
   cmpFieldDeskBottomNav:
     DefinitionType: "CanvasComponent"
-    Description: "FieldDesk bottom navigation. Theme and selection are inputs; host screens handle navigation events."
+    Description: "FieldDesk bottom navigation. Theme, selection, and destination screens are standard inputs."
     AccessAppScope: false
     CustomProperties:
       ActiveTab:
         PropertyKind: "Input"
-        DisplayName: "ActiveTab"
         Description: "Today, Truck Stock, or More"
         DataType: "Text"
         Default: "=\"Today\""
       SurfaceColor:
         PropertyKind: "Input"
-        DisplayName: "SurfaceColor"
         Description: "Navigation background"
         DataType: "Color"
         Default: "=RGBA(17, 24, 39, 1)"
       TextColor:
         PropertyKind: "Input"
-        DisplayName: "TextColor"
         Description: "Inactive text and icons"
         DataType: "Color"
         Default: "=RGBA(203, 213, 225, 1)"
       AccentColor:
         PropertyKind: "Input"
-        DisplayName: "AccentColor"
         Description: "Selected item"
         DataType: "Color"
         Default: "=RGBA(96, 165, 250, 1)"
       BorderColor:
         PropertyKind: "Input"
-        DisplayName: "BorderColor"
         Description: "Top divider"
         DataType: "Color"
         Default: "=RGBA(51, 65, 85, 1)"
       SizeFactor:
         PropertyKind: "Input"
-        DisplayName: "SizeFactor"
         Description: "Host phone scale; use Max(1, App.Width / 430)"
         DataType: "Number"
         Default: "=1"
-      OnToday:
-        PropertyKind: "Event"
-        DisplayName: "OnToday"
-        Description: "Host screen navigation handler"
-        ReturnType: "None"
-        Default: "=false"
-      OnTruckStock:
-        PropertyKind: "Event"
-        DisplayName: "OnTruckStock"
-        Description: "Host screen navigation handler"
-        ReturnType: "None"
-        Default: "=false"
-      OnMore:
-        PropertyKind: "Event"
-        DisplayName: "OnMore"
-        Description: "Host screen navigation handler"
-        ReturnType: "None"
-        Default: "=false"
+      TodayDestination:
+        PropertyKind: Input
+        Description: Destination screen supplied by the host
+        DataType: Screen
+        Default: =Blank()
+      TruckStockDestination:
+        PropertyKind: Input
+        Description: Destination screen supplied by the host
+        DataType: Screen
+        Default: =Blank()
+      MoreDestination:
+        PropertyKind: Input
+        Description: Destination screen supplied by the host
+        DataType: Screen
+        Default: =Blank()
     Properties:
       Height: "=72"
       Width: "=430"
@@ -68,9 +59,9 @@ ComponentDefinitions:
       AccentColor: "=RGBA(96, 165, 250, 1)"
       BorderColor: "=RGBA(51, 65, 85, 1)"
       SizeFactor: "=1"
-      OnToday: "=false"
-      OnTruckStock: "=false"
-      OnMore: "=false"
+      TodayDestination: =Blank()
+      TruckStockDestination: =Blank()
+      MoreDestination: =Blank()
     Children:
       - recFDNavDivider:
           Control: "Rectangle@2.3.0"
@@ -90,7 +81,7 @@ ComponentDefinitions:
             Width: "=24 * cmpFieldDeskBottomNav.SizeFactor"
             Height: "=24 * cmpFieldDeskBottomNav.SizeFactor"
             Color: "=If(cmpFieldDeskBottomNav.ActiveTab = \"Today\", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)"
-            OnSelect: "=cmpFieldDeskBottomNav.OnToday()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.TodayDestination), Navigate(cmpFieldDeskBottomNav.TodayDestination, ScreenTransition.None))"
             TabIndex: "=-1"
       - lblFDNavToday:
           Control: "Label@2.5.1"
@@ -107,7 +98,7 @@ ComponentDefinitions:
             Color: "=If(cmpFieldDeskBottomNav.ActiveTab = \"Today\", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)"
             PaddingLeft: "=0"
             PaddingRight: "=0"
-            OnSelect: "=cmpFieldDeskBottomNav.OnToday()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.TodayDestination), Navigate(cmpFieldDeskBottomNav.TodayDestination, ScreenTransition.None))"
       - recFDNavActiveToday:
           Control: "Rectangle@2.3.0"
           Properties:
@@ -137,7 +128,7 @@ ComponentDefinitions:
             BorderThickness: "=0"
             FocusedBorderThickness: "=2"
             FocusedBorderColor: "=cmpFieldDeskBottomNav.AccentColor"
-            OnSelect: "=cmpFieldDeskBottomNav.OnToday()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.TodayDestination), Navigate(cmpFieldDeskBottomNav.TodayDestination, ScreenTransition.None))"
             RadiusTopLeft: "=0"
             RadiusTopRight: "=0"
             RadiusBottomLeft: "=0"
@@ -151,7 +142,7 @@ ComponentDefinitions:
             Width: "=24 * cmpFieldDeskBottomNav.SizeFactor"
             Height: "=24 * cmpFieldDeskBottomNav.SizeFactor"
             Color: "=If(cmpFieldDeskBottomNav.ActiveTab = \"Truck Stock\", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)"
-            OnSelect: "=cmpFieldDeskBottomNav.OnTruckStock()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.TruckStockDestination), Navigate(cmpFieldDeskBottomNav.TruckStockDestination, ScreenTransition.None))"
             TabIndex: "=-1"
       - lblFDNavStock:
           Control: "Label@2.5.1"
@@ -168,7 +159,7 @@ ComponentDefinitions:
             Color: "=If(cmpFieldDeskBottomNav.ActiveTab = \"Truck Stock\", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)"
             PaddingLeft: "=0"
             PaddingRight: "=0"
-            OnSelect: "=cmpFieldDeskBottomNav.OnTruckStock()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.TruckStockDestination), Navigate(cmpFieldDeskBottomNav.TruckStockDestination, ScreenTransition.None))"
       - recFDNavActiveStock:
           Control: "Rectangle@2.3.0"
           Properties:
@@ -198,7 +189,7 @@ ComponentDefinitions:
             BorderThickness: "=0"
             FocusedBorderThickness: "=2"
             FocusedBorderColor: "=cmpFieldDeskBottomNav.AccentColor"
-            OnSelect: "=cmpFieldDeskBottomNav.OnTruckStock()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.TruckStockDestination), Navigate(cmpFieldDeskBottomNav.TruckStockDestination, ScreenTransition.None))"
             RadiusTopLeft: "=0"
             RadiusTopRight: "=0"
             RadiusBottomLeft: "=0"
@@ -212,7 +203,7 @@ ComponentDefinitions:
             Width: "=24 * cmpFieldDeskBottomNav.SizeFactor"
             Height: "=24 * cmpFieldDeskBottomNav.SizeFactor"
             Color: "=If(cmpFieldDeskBottomNav.ActiveTab = \"More\", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)"
-            OnSelect: "=cmpFieldDeskBottomNav.OnMore()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.MoreDestination), Navigate(cmpFieldDeskBottomNav.MoreDestination, ScreenTransition.None))"
             TabIndex: "=-1"
       - lblFDNavMore:
           Control: "Label@2.5.1"
@@ -229,7 +220,7 @@ ComponentDefinitions:
             Color: "=If(cmpFieldDeskBottomNav.ActiveTab = \"More\", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)"
             PaddingLeft: "=0"
             PaddingRight: "=0"
-            OnSelect: "=cmpFieldDeskBottomNav.OnMore()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.MoreDestination), Navigate(cmpFieldDeskBottomNav.MoreDestination, ScreenTransition.None))"
       - recFDNavActiveMore:
           Control: "Rectangle@2.3.0"
           Properties:
@@ -259,7 +250,7 @@ ComponentDefinitions:
             BorderThickness: "=0"
             FocusedBorderThickness: "=2"
             FocusedBorderColor: "=cmpFieldDeskBottomNav.AccentColor"
-            OnSelect: "=cmpFieldDeskBottomNav.OnMore()"
+            OnSelect: "=If(!IsBlank(cmpFieldDeskBottomNav.MoreDestination), Navigate(cmpFieldDeskBottomNav.MoreDestination, ScreenTransition.None))"
             RadiusTopLeft: "=0"
             RadiusTopRight: "=0"
             RadiusBottomLeft: "=0"
