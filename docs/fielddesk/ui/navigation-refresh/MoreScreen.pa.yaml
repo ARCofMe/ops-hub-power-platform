@@ -1,0 +1,122 @@
+Screens:
+  MoreScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White})); UpdateContext({ctxShowFDAbout: false})
+    Children:
+      - lblMoreApp:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="FieldDesk"
+            X: =24 * Max(1, App.Width / 430)
+            Y: =10 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =40 * Max(1, App.Width / 430)
+            Size: =18 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Color: =varFDTheme.Text
+            FontWeight: =FontWeight.Semibold
+      - lblMoreTitle:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="More"
+            X: =24 * Max(1, App.Width / 430)
+            Y: =62 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Color: =varFDTheme.Text
+            FontWeight: =FontWeight.Semibold
+      - lblMoreProfile:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Coalesce(varCurrentTechnician.'Technician Name', User().FullName)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =128 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =16 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.Surface
+            PaddingLeft: =12 * Max(1, App.Width / 430)
+      - lblMoreEmail:
+          Control: Label@2.5.1
+          Properties:
+            Text: =User().Email
+            X: =24 * Max(1, App.Width / 430)
+            Y: =178 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =36 * Max(1, App.Width / 430)
+            Size: =12 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Color: =varFDTheme.TextMuted
+      - btnMoreSettings:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Settings    ›"
+            X: =24 * Max(1, App.Width / 430)
+            Y: =236 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =52 * Max(1, App.Width / 430)
+            Size: =15 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Fill: =varFDTheme.Surface
+            Color: =varFDTheme.Text
+            BorderColor: =varFDTheme.Border
+            HoverFill: =varFDTheme.SurfaceAlt
+            HoverColor: =varFDTheme.Text
+            PressedFill: =varFDTheme.Accent
+            PressedColor: =varFDTheme.OnAccent
+            OnSelect: =Navigate(SettingsScreen, ScreenTransition.None)
+      - btnMoreSupport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="About & Support"
+            X: =24 * Max(1, App.Width / 430)
+            Y: =304 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =52 * Max(1, App.Width / 430)
+            Size: =15 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Fill: =varFDTheme.Surface
+            Color: =varFDTheme.Text
+            BorderColor: =varFDTheme.Border
+            HoverFill: =varFDTheme.SurfaceAlt
+            HoverColor: =varFDTheme.Text
+            PressedFill: =varFDTheme.Accent
+            PressedColor: =varFDTheme.OnAccent
+            OnSelect: |-
+              =UpdateContext({ctxShowFDAbout: !ctxShowFDAbout})
+      - lblMoreSupport:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="FieldDesk" & Char(10) & "Your technician workspace." & Char(10) & Char(10) & "For account, access, or inventory questions, contact your office."
+            X: =24 * Max(1, App.Width / 430)
+            Y: =378 * Max(1, App.Width / 430)
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            Height: =150 * Max(1, App.Width / 430)
+            Size: =14 * Max(1, App.Width / 430)
+            Font: =Font.'Open Sans'
+            Color: =varFDTheme.Text
+            Visible: =ctxShowFDAbout
+      - navMore:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            X: =0
+            Y: =Parent.Height - Self.Height
+            Width: =Parent.Width
+            Height: =72 * Self.SizeFactor
+            SizeFactor: =Max(1, App.Width / 430)
+            ActiveTab: ="More"
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            MoreDestination: =MoreScreen
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            BorderColor: =varFDTheme.Border
