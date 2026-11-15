@@ -5,6 +5,19 @@ Screens:
       LoadingSpinnerColor: =varFDTheme.Accent
       OnVisible: |-
         =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        Refresh('Service Requests');
+        Set(
+            varSelectedServiceRequest,
+            If(
+                IsBlank(varSelectedAssignment.'Service Request'.'Service Request'),
+                Blank(),
+                LookUp(
+                    'Service Requests',
+                    'Service Request' =
+                        varSelectedAssignment.'Service Request'.'Service Request'
+                )
+            )
+        );
         Set(
             varCurrentWaiver,
             If(
