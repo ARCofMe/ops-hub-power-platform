@@ -445,7 +445,7 @@ Screens:
                         - lblRDHomeIssuesHeading:
                             Control: Label@2.5.1
                             Properties:
-                              Text: ="Recent open vehicle issues"
+                              Text: ="Active vehicle issues"
                               X: =16
                               Y: =12
                               Width: =Parent.Width - 32
@@ -457,7 +457,7 @@ Screens:
                         - lblRDHomeIssuesLimit:
                             Control: Label@2.5.1
                             Properties:
-                              Text: ="Up to 8 records"
+                              Text: ="Up to 8 records • Select a record to open it"
                               X: =16
                               Y: =60
                               Width: =Parent.Width - 32
@@ -468,27 +468,39 @@ Screens:
                         - galRDHomeIssues:
                             Control: Gallery@2.15.0
                             Properties:
-                              Items: =If(varRDOpsAdmin && ctxRDDashboardView = "Operations" && !varRDDashboardLoading, FirstN(Sort(Filter('Vehicle Issues', 'Issue Status' = LookUp(Choices('Vehicle Issues'.'Issue Status'), Text(Value) = "Open").Value), 'Reported On', SortOrder.Descending), 8), Blank())
+                              Items: =If(varRDOpsAdmin && ctxRDDashboardView = "Operations" && !varRDDashboardLoading, FirstN(Sort(Filter('Vehicle Issues', 'Issue Status' = LookUp(Choices('Vehicle Issues'.'Issue Status'), Text(Value) = "Open").Value || 'Issue Status' = LookUp(Choices('Vehicle Issues'.'Issue Status'), Text(Value) = "Under Review").Value || 'Issue Status' = LookUp(Choices('Vehicle Issues'.'Issue Status'), Text(Value) = "Scheduled for Repair").Value), 'Reported On', SortOrder.Descending), 8), Blank())
                               X: =8
                               Y: =100
                               Width: =Parent.Width - 16
                               Height: =Parent.Height - 108
-                              TemplateSize: =172
+                              TemplateSize: =216
                               TemplatePadding: =8
-                              TemplateFill: =varTheme.Background
+                              TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                              OnSelect: =Set(varRDNavFleetIssue, ThisItem); Set(varRDNavFleetKind, "Issue"); Navigate(FleetScreen, ScreenTransition.None)
                             Children:
+                              - recRDHomeIssuesPriority:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    X: =0
+                                    Y: =8
+                                    Width: =3
+                                    Height: =Parent.TemplateHeight - 16
+                                    Fill: =If(lblRDHomeIssuesPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeIssuesPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeIssuesPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    BorderThickness: =0
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeIssuesTitle:
                                   Control: Label@2.5.1
                                   Properties:
                                     Text: =ThisItem.Vehicle.'Unit Number' & " • " & Text(ThisItem.Severity)
                                     X: =12
                                     Y: =8
-                                    Width: =Parent.TemplateWidth - 24
+                                    Width: =Max(80, Parent.TemplateWidth - 184)
                                     Height: =44
                                     Size: =13
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     FontWeight: =FontWeight.Semibold
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeIssuesMeta:
                                   Control: Label@2.5.1
                                   Properties:
@@ -500,6 +512,7 @@ Screens:
                                     Size: =11
                                     Color: =varTheme.TextMuted
                                     Font: =Font.'Open Sans'
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeIssuesDescription:
                                   Control: Label@2.5.1
                                   Properties:
@@ -507,12 +520,45 @@ Screens:
                                     X: =12
                                     Y: =94
                                     Width: =Parent.TemplateWidth - 24
-                                    Height: =66
+                                    Height: =56
                                     Size: =12
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     Overflow: =Overflow.Scroll
                                     Tooltip: =ThisItem.'Issue Description'
+                                    OnSelect: =Select(Parent)
+                              - lblRDHomeIssuesPriority:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =If(Text(ThisItem.'Vehicle Use Concern') = "Do Not Operate", "Do not operate", Text(ThisItem.Severity) = "Urgent", "Urgent", Text(ThisItem.Severity) = "High", "High priority", Text(ThisItem.'Issue Status'))
+                                    X: =Parent.TemplateWidth - 164
+                                    Y: =12
+                                    Width: =152
+                                    Height: =30
+                                    Size: =10
+                                    Align: =Align.Center
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(lblRDHomeIssuesPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeIssuesPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeIssuesPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    Fill: =If(lblRDHomeIssuesPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeIssuesPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeIssuesPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                    OnSelect: =Select(Parent)
+                              - btnRDHomeIssuesOpen:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Text: ="Review issue"
+                                    X: =12
+                                    Y: =164
+                                    Width: =Min(184, Parent.TemplateWidth - 24)
+                                    Height: =36
+                                    Size: =11
+                                    Font: =Font.'Open Sans'
+                                    Fill: =varTheme.SurfaceAlt
+                                    Color: =varTheme.Text
+                                    BorderColor: =varTheme.Border
+                                    BorderThickness: =0
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+                                    OnSelect: =Select(Parent)
                             Variant: Vertical
                         - lblRDHomeIssuesEmpty:
                             Control: Label@2.5.1
@@ -552,7 +598,7 @@ Screens:
                         - lblRDHomeMaintenanceLimit:
                             Control: Label@2.5.1
                             Properties:
-                              Text: ="Up to 8 records"
+                              Text: ="Up to 8 records • Select a record to open it"
                               X: =16
                               Y: =60
                               Width: =Parent.Width - 32
@@ -568,22 +614,34 @@ Screens:
                               Y: =100
                               Width: =Parent.Width - 16
                               Height: =Parent.Height - 108
-                              TemplateSize: =172
+                              TemplateSize: =216
                               TemplatePadding: =8
-                              TemplateFill: =varTheme.Background
+                              TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                              OnSelect: =Set(varRDNavFleetMaintenance, ThisItem); Set(varRDNavFleetKind, "Maintenance"); Navigate(FleetScreen, ScreenTransition.None)
                             Children:
+                              - recRDHomeMaintenancePriority:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    X: =0
+                                    Y: =8
+                                    Width: =3
+                                    Height: =Parent.TemplateHeight - 16
+                                    Fill: =If(lblRDHomeMaintenancePriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeMaintenancePriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeMaintenancePriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    BorderThickness: =0
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeMaintenanceTitle:
                                   Control: Label@2.5.1
                                   Properties:
                                     Text: =ThisItem.Vehicle.'Unit Number' & " • " & Text(ThisItem.'Maintenance Type')
                                     X: =12
                                     Y: =8
-                                    Width: =Parent.TemplateWidth - 24
+                                    Width: =Max(80, Parent.TemplateWidth - 184)
                                     Height: =44
                                     Size: =13
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     FontWeight: =FontWeight.Semibold
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeMaintenanceMeta:
                                   Control: Label@2.5.1
                                   Properties:
@@ -595,6 +653,7 @@ Screens:
                                     Size: =11
                                     Color: =varTheme.TextMuted
                                     Font: =Font.'Open Sans'
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeMaintenanceDescription:
                                   Control: Label@2.5.1
                                   Properties:
@@ -602,12 +661,45 @@ Screens:
                                     X: =12
                                     Y: =94
                                     Width: =Parent.TemplateWidth - 24
-                                    Height: =66
+                                    Height: =56
                                     Size: =12
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     Overflow: =Overflow.Scroll
                                     Tooltip: =ThisItem.'Work Performed'
+                                    OnSelect: =Select(Parent)
+                              - lblRDHomeMaintenancePriority:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =If(!IsBlank(ThisItem.'Scheduled Date') && ThisItem.'Scheduled Date' < Today(), "Overdue", Text(ThisItem.'Maintenance Status') = "In Progress", "In progress", IsBlank(ThisItem.'Scheduled Date'), "Date needed", ThisItem.'Scheduled Date' = Today(), "Today", "Scheduled")
+                                    X: =Parent.TemplateWidth - 164
+                                    Y: =12
+                                    Width: =152
+                                    Height: =30
+                                    Size: =10
+                                    Align: =Align.Center
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(lblRDHomeMaintenancePriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeMaintenancePriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeMaintenancePriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    Fill: =If(lblRDHomeMaintenancePriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeMaintenancePriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeMaintenancePriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                    OnSelect: =Select(Parent)
+                              - btnRDHomeMaintenanceOpen:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Text: ="View maintenance"
+                                    X: =12
+                                    Y: =164
+                                    Width: =Min(184, Parent.TemplateWidth - 24)
+                                    Height: =36
+                                    Size: =11
+                                    Font: =Font.'Open Sans'
+                                    Fill: =varTheme.SurfaceAlt
+                                    Color: =varTheme.Text
+                                    BorderColor: =varTheme.Border
+                                    BorderThickness: =0
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+                                    OnSelect: =Select(Parent)
                             Variant: Vertical
                         - lblRDHomeMaintenanceEmpty:
                             Control: Label@2.5.1
@@ -647,7 +739,7 @@ Screens:
                         - lblRDHomeRequestsLimit:
                             Control: Label@2.5.1
                             Properties:
-                              Text: ="Up to 8 records"
+                              Text: ="Up to 8 records • Select a record to open it"
                               X: =16
                               Y: =60
                               Width: =Parent.Width - 32
@@ -663,22 +755,34 @@ Screens:
                               Y: =100
                               Width: =Parent.Width - 16
                               Height: =Parent.Height - 108
-                              TemplateSize: =172
+                              TemplateSize: =216
                               TemplatePadding: =8
-                              TemplateFill: =varTheme.Background
+                              TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                              OnSelect: =Set(varRDNavRequestNumber, ThisItem.'Service Request Number'); Set(varRDNavQueueKind, "Request"); Navigate(DispatchQueueScreen, ScreenTransition.None)
                             Children:
+                              - recRDHomeRequestsPriority:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    X: =0
+                                    Y: =8
+                                    Width: =3
+                                    Height: =Parent.TemplateHeight - 16
+                                    Fill: =If(lblRDHomeRequestsPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeRequestsPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeRequestsPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    BorderThickness: =0
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeRequestsTitle:
                                   Control: Label@2.5.1
                                   Properties:
                                     Text: '="SR #" & ThisItem.''Service Request Number'' & " • " & ThisItem.''Customer Name'''
                                     X: =12
                                     Y: =8
-                                    Width: =Parent.TemplateWidth - 24
+                                    Width: =Max(80, Parent.TemplateWidth - 184)
                                     Height: =44
                                     Size: =13
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     FontWeight: =FontWeight.Semibold
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeRequestsMeta:
                                   Control: Label@2.5.1
                                   Properties:
@@ -691,6 +795,7 @@ Screens:
                                     Size: =11
                                     Color: =varTheme.TextMuted
                                     Font: =Font.'Open Sans'
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeRequestsDescription:
                                   Control: Label@2.5.1
                                   Properties:
@@ -698,12 +803,47 @@ Screens:
                                     X: =12
                                     Y: =94
                                     Width: =Parent.TemplateWidth - 24
-                                    Height: =66
+                                    Height: =56
                                     Size: =12
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     Overflow: =Overflow.Scroll
                                     Tooltip: =ThisItem.'Appliance Brand' & " " & ThisItem.'Appliance Type'
+                                    OnSelect: =Select(Parent)
+                              - lblRDHomeRequestsPriority:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: |-
+                                      =With({blocked: !IsEmpty(Filter('Readiness Blockers', 'Service Request'.'Service Request Number' = ThisItem.'Service Request Number' && ('Blocker Status' = 'Blocker Status (Readiness Blockers)'.Open || 'Blocker Status' = 'Blocker Status (Readiness Blockers)'.'In Progress')))},
+                                      If(blocked, "Blocked", ThisItem.'BlueFolder Status' = "Waiting Parts" || ThisItem.'BlueFolder Status' = "ORDER PARTS(Scheduled)", "Parts check", IsBlank(ThisItem.'Triage Status') || ThisItem.'Triage Status' <> 'Triage Status (Service Requests)'.Complete, "Needs triage", ThisItem.'Dispatch Stage' = 'Dispatch Stage (Service Requests)'.'Ready to Schedule', "Ready to schedule", "Needs review"))
+                                    X: =Parent.TemplateWidth - 164
+                                    Y: =12
+                                    Width: =152
+                                    Height: =30
+                                    Size: =10
+                                    Align: =Align.Center
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(lblRDHomeRequestsPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeRequestsPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeRequestsPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    Fill: =If(lblRDHomeRequestsPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeRequestsPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeRequestsPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                    OnSelect: =Select(Parent)
+                              - btnRDHomeRequestsOpen:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Text: ="Open request"
+                                    X: =12
+                                    Y: =164
+                                    Width: =Min(184, Parent.TemplateWidth - 24)
+                                    Height: =36
+                                    Size: =11
+                                    Font: =Font.'Open Sans'
+                                    Fill: =varTheme.SurfaceAlt
+                                    Color: =varTheme.Text
+                                    BorderColor: =varTheme.Border
+                                    BorderThickness: =0
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+                                    OnSelect: =Select(Parent)
                             Variant: Vertical
                         - lblRDHomeRequestsEmpty:
                             Control: Label@2.5.1
@@ -743,7 +883,7 @@ Screens:
                         - lblRDHomeBlockersLimit:
                             Control: Label@2.5.1
                             Properties:
-                              Text: ="Up to 8 records"
+                              Text: ="Up to 8 records • Select a record to open it"
                               X: =16
                               Y: =60
                               Width: =Parent.Width - 32
@@ -759,22 +899,34 @@ Screens:
                               Y: =100
                               Width: =Parent.Width - 16
                               Height: =Parent.Height - 108
-                              TemplateSize: =172
+                              TemplateSize: =216
                               TemplatePadding: =8
-                              TemplateFill: =varTheme.Background
+                              TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                              OnSelect: =If(IsBlank(ThisItem.'Service Request'.'Service Request Number'), Notify("This blocker has no linked service request.", NotificationType.Warning), Set(varRDNavBlocker, ThisItem); Set(varRDNavRequestNumber, ThisItem.'Service Request'.'Service Request Number'); Set(varRDNavQueueKind, "Blocker"); Navigate(DispatchQueueScreen, ScreenTransition.None))
                             Children:
+                              - recRDHomeBlockersPriority:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    X: =0
+                                    Y: =8
+                                    Width: =3
+                                    Height: =Parent.TemplateHeight - 16
+                                    Fill: =If(lblRDHomeBlockersPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeBlockersPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeBlockersPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    BorderThickness: =0
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeBlockersTitle:
                                   Control: Label@2.5.1
                                   Properties:
                                     Text: =ThisItem.'Blocker Name'
                                     X: =12
                                     Y: =8
-                                    Width: =Parent.TemplateWidth - 24
+                                    Width: =Max(80, Parent.TemplateWidth - 184)
                                     Height: =44
                                     Size: =13
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     FontWeight: =FontWeight.Semibold
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeBlockersMeta:
                                   Control: Label@2.5.1
                                   Properties:
@@ -786,6 +938,7 @@ Screens:
                                     Size: =11
                                     Color: =varTheme.TextMuted
                                     Font: =Font.'Open Sans'
+                                    OnSelect: =Select(Parent)
                               - lblRDHomeBlockersDescription:
                                   Control: Label@2.5.1
                                   Properties:
@@ -793,12 +946,45 @@ Screens:
                                     X: =12
                                     Y: =94
                                     Width: =Parent.TemplateWidth - 24
-                                    Height: =66
+                                    Height: =56
                                     Size: =12
                                     Color: =varTheme.Text
                                     Font: =Font.'Open Sans'
                                     Overflow: =Overflow.Scroll
                                     Tooltip: =ThisItem.'Blocker Description'
+                                    OnSelect: =Select(Parent)
+                              - lblRDHomeBlockersPriority:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =Text(ThisItem.'Blocker Status')
+                                    X: =Parent.TemplateWidth - 164
+                                    Y: =12
+                                    Width: =152
+                                    Height: =30
+                                    Size: =10
+                                    Align: =Align.Center
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Color: =If(lblRDHomeBlockersPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeBlockersPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeBlockersPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                    Fill: =If(lblRDHomeBlockersPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeBlockersPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeBlockersPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                    OnSelect: =Select(Parent)
+                              - btnRDHomeBlockersOpen:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Text: ="Review blocker"
+                                    X: =12
+                                    Y: =164
+                                    Width: =Min(184, Parent.TemplateWidth - 24)
+                                    Height: =36
+                                    Size: =11
+                                    Font: =Font.'Open Sans'
+                                    Fill: =varTheme.SurfaceAlt
+                                    Color: =varTheme.Text
+                                    BorderColor: =varTheme.Border
+                                    BorderThickness: =0
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+                                    OnSelect: =Select(Parent)
                             Variant: Vertical
                         - lblRDHomeBlockersEmpty:
                             Control: Label@2.5.1
