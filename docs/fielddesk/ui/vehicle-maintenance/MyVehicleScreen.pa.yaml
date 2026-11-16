@@ -90,7 +90,8 @@ Screens:
             Notify("Vehicle data could not be loaded. Choose Refresh to retry.", NotificationType.Error);
             false
         );
-        Set(varFDVehicleLoading, false)
+        Set(varFDVehicleLoading, false);
+        UpdateContext({ctxFDMileageOpen: false}); Set(varFDMileageSaving, false)
     Children:
       - lblVehicleTitle:
           Control: Label@2.5.1
@@ -118,6 +119,7 @@ Screens:
             HoverFill: =ColorFade(Self.Fill, -10%)
             HoverColor: =Self.Color
             OnSelect: =Navigate(MoreScreen, ScreenTransition.None)
+            DisplayMode: =If(ctxFDMileageOpen, DisplayMode.Disabled, DisplayMode.Edit)
       - btnVehicleRefresh:
           Control: Classic/Button@2.2.0
           Properties:
@@ -130,7 +132,7 @@ Screens:
             Fill: =varFDTheme.Accent
             Color: =varFDTheme.OnAccent
             BorderColor: =varFDTheme.Border
-            DisplayMode: =If(varFDVehicleLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            DisplayMode: =If(ctxFDMileageOpen, DisplayMode.Disabled, If(varFDVehicleLoading, DisplayMode.Disabled, DisplayMode.Edit))
             OnSelect: |-
               =Set(varFDVehicleLoading, true);
               Set(varFDVehicleLoadFailed, false);
@@ -326,9 +328,10 @@ Screens:
                         BorderColor: =varFDTheme.Border
                         HoverFill: =ColorFade(Self.Fill, -10%)
                         HoverColor: =Self.Color
-                        OnSelect: =false
-                        DisplayMode: =DisplayMode.Disabled
-                        Tooltip: ="Entry forms will be connected next."
+                        OnSelect: |-
+                          =UpdateContext({ctxFDMileageOpen: true}); Reset(txtFDMileage)
+                        DisplayMode: =If(varFDVehicleLoading || varFDVehicleLoadFailed || IsBlank(varFDVehicleRecord.'Unit Number') || IsBlank(varCurrentTechnician.arcom_technicianid), DisplayMode.Disabled, DisplayMode.Edit)
+                        Tooltip: ="Record the current odometer reading"
                   - btnVehicleService:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -480,3 +483,190 @@ Screens:
             TextColor: =varFDTheme.TextMuted
             AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
             BorderColor: =varFDTheme.Border
+            Visible: =!ctxFDMileageOpen
+      - recFDMileageShade:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0,0,0,0.65)
+            BorderThickness: =0
+            Visible: =ctxFDMileageOpen
+      - conFDMileageDialog:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =20 * Max(1, Min(App.Width, App.Height) / 430)
+            Y: =Max(12 * Max(1, Min(App.Width, App.Height) / 430), (Parent.Height - Self.Height) / 2)
+            Width: =Parent.Width - 40 * Max(1, Min(App.Width, App.Height) / 430)
+            Height: =Min(Parent.Height - 24 * Max(1, Min(App.Width, App.Height) / 430), 372 * Max(1, Min(App.Width, App.Height) / 430))
+            Fill: =varFDTheme.Surface
+            Visible: =ctxFDMileageOpen
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conFDMileageContent:
+                Control: GroupContainer@1.5.0
+                Properties:
+                  Width: =Parent.Width
+                  Height: =372 * Max(1, Min(App.Width, App.Height) / 430)
+                  FillPortions: =0
+                  LayoutMinHeight: =0
+                  Fill: =varFDTheme.Surface
+                Children:
+                  - lblFDMileageTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Log mileage"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =40 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =21 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - lblFDMileageVehicle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =varFDVehicleRecord.'Unit Number' & " • Current: " & If(IsBlank(varFDVehicleRecord.'Current Mileage'), "Not recorded", Text(varFDVehicleRecord.'Current Mileage', "#,##0") & " mi")
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =58 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =56 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - lblFDMileagePrompt:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Odometer reading (whole miles)"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =124 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - txtFDMileage:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: =If(IsBlank(varFDMileagePendingLog), "", Text(varFDMileagePendingLog.Mileage, "0"))
+                        HintText: ="Enter the current odometer reading"
+                        Format: =TextFormat.Number
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =158 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =16 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDMileageSaving || !IsBlank(varFDMileagePendingLog), DisplayMode.Disabled, DisplayMode.Edit)
+                  - lblFDMileageHelp:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =If(!IsBlank(varFDMileagePendingLog), "The mileage log is saved. Choose Retry to finish updating the vehicle.", "Saves a mileage log and updates the vehicle’s current mileage.")
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =218 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =76 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - btnFDMileageCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(IsBlank(varFDMileagePendingLog), "Cancel", "Close")
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =308 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =(Parent.Width - 60 * Max(1, Min(App.Width, App.Height) / 430)) / 2
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Fill: =varFDTheme.SurfaceAlt
+                        Color: =varFDTheme.Text
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: |-
+                          =If(IsBlank(varFDMileagePendingLog), Set(varFDMileageEntryKey, Blank())); UpdateContext({ctxFDMileageOpen: false})
+                        DisplayMode: =If(varFDMileageSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                  - btnFDMileageSave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varFDMileageSaving, "Saving…", !IsBlank(varFDMileagePendingLog), "Retry", "Save mileage")
+                        X: =Parent.Width / 2 + 6 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =308 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =(Parent.Width - 60 * Max(1, Min(App.Width, App.Height) / 430)) / 2
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Fill: =varFDTheme.Accent
+                        Color: =varFDTheme.OnAccent
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: |-
+                          =If(
+                              !varFDMileageSaving,
+                              If(
+                                  !IsBlank(varFDMileagePendingLog) && varFDMileagePendingLog.Vehicle.'Unit Number' <> varFDVehicleRecord.'Unit Number',
+                                  Notify("A saved mileage log for another vehicle still needs its vehicle update. Reopen that vehicle before retrying.", NotificationType.Error),
+                                  IsBlank(varFDMileagePendingLog) && (IsBlank(Trim(txtFDMileage.Text)) || !IsNumeric(txtFDMileage.Text)),
+                                  Notify("Enter an odometer reading in whole miles.", NotificationType.Warning),
+                                  With({miles: If(IsBlank(varFDMileagePendingLog), Value(txtFDMileage.Text), varFDMileagePendingLog.Mileage)},
+                                      If(
+                                          miles < 0 || miles > 2147483647 || miles <> RoundDown(miles, 0),
+                                          Notify("Enter a non-negative whole-number mileage within the supported range.", NotificationType.Warning),
+                                          Set(varFDMileageSaving, true);
+                                          IfError(
+                                              Refresh(Vehicles);
+                                              Set(varFDMileageLatestVehicle, LookUp(Vehicles, 'Unit Number' = varFDVehicleRecord.'Unit Number'));
+                                              If(
+                                                  IsBlank(varFDMileageLatestVehicle.'Unit Number'),
+                                                  Notify("The vehicle could not be found. Close and refresh this screen.", NotificationType.Error),
+                                                  IsBlank(varFDMileagePendingLog) && !IsBlank(varFDMileageLatestVehicle.'Current Mileage') && miles < varFDMileageLatestVehicle.'Current Mileage',
+                                                  Set(varFDVehicleRecord, varFDMileageLatestVehicle);
+                                                  Notify("The reading cannot be below the vehicle's current mileage of " & Text(varFDMileageLatestVehicle.'Current Mileage', "#,##0") & " mi.", NotificationType.Warning),
+                                                  If(
+                                                      IsBlank(varFDMileagePendingLog),
+                                                      If(IsBlank(varFDMileageEntryKey), Set(varFDMileageEntryKey, "FD-" & Text(GUID())); Set(varFDMileageEntryTime, Now()));
+                                                      Set(
+                                                          varFDMileagePendingLog,
+                                                          Patch(
+                                                              'Vehicle Mileage Logs',
+                                                              Coalesce(LookUp('Vehicle Mileage Logs', 'Vehicle Mileage Log Name' = varFDMileageEntryKey), Defaults('Vehicle Mileage Logs')),
+                                                              {
+                                                                  'Vehicle Mileage Log Name': varFDMileageEntryKey,
+                                                                  Vehicle: varFDMileageLatestVehicle,
+                                                                  Mileage: miles,
+                                                                  'Recorded On': varFDMileageEntryTime,
+                                                                  'Recorded By Technician': varCurrentTechnician,
+                                                                  'Reading Source': LookUp(Choices('Vehicle Mileage Logs'.'Reading Source'), Text(Value) = "Manual").Value
+                                                              }
+                                                          )
+                                                      )
+                                                  );
+                                                  If(
+                                                      IsBlank(varFDMileageLatestVehicle.'Current Mileage') || miles >= varFDMileageLatestVehicle.'Current Mileage',
+                                                      Set(varFDVehicleRecord, Patch(Vehicles, varFDMileageLatestVehicle, {'Current Mileage': miles, 'Current Mileage Recorded On': varFDMileagePendingLog.'Recorded On'})),
+                                                      Set(varFDVehicleRecord, varFDMileageLatestVehicle)
+                                                  );
+                                                  Set(varFDMileagePendingLog, Blank());
+                                                  Set(varFDMileageEntryKey, Blank());
+                                                  UpdateContext({ctxFDMileageOpen: false});
+                                                  Notify("Mileage saved.", NotificationType.Success);
+                                                  Select(btnVehicleRefresh)
+                                              );
+                                              true,
+                                              Notify(If(IsBlank(varFDMileagePendingLog), "Mileage could not be saved. " & FirstError.Message, "Mileage log saved; the vehicle update failed. Choose Retry to finish. " & FirstError.Message), NotificationType.Error);
+                                              false
+                                          );
+                                          Set(varFDMileageSaving, false)
+                                      )
+                                  )
+                              )
+                          )
+                        DisplayMode: =If(varFDMileageSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                Variant: ManualLayout
+          Variant: AutoLayout
