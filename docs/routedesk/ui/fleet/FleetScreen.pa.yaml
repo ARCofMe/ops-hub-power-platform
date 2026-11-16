@@ -1,3 +1,7 @@
+# Confirmed Vehicle Issues choices (Dataverse values):
+# Issue Status: Open=151650000; Under Review=151650001; Scheduled for Repair=151650002; Resolved=151650003; Cancelled=151650004
+# Severity: Low=151650000; Normal=151650001; High=151650002; Urgent=151650003
+# Vehicle Use Concern: Not Assessed=151650000; No Restriction Reported=151650001; Office Review Required=151650002; Do Not Operate=151650003
 Screens:
   FleetScreen:
     Properties:
@@ -33,7 +37,8 @@ Screens:
             Clear(colRDCurrentUserRoles);
             Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
             false
-        )
+        );
+        UpdateContext({ctxFleetIssueReviewOpen: false}); Set(varFleetIssueReviewSaving, false)
     Children:
       - rdFleetHeader:
           Control: Rectangle@2.3.0
@@ -312,7 +317,7 @@ Screens:
                         Y: =drpFleetView.Y + drpFleetView.Height + 12
                         Width: =Parent.Width - 24
                         Height: =Max(0, Parent.Height - Self.Y - 8)
-                        TemplateSize: =216
+                        TemplateSize: =264
                         TemplatePadding: =8
                         TemplateFill: =varTheme.Surface
                         Visible: =drpFleetView.Selected.Value = "Issues" && !IsBlank(varFleetVehicle.'Unit Number')
@@ -344,7 +349,7 @@ Screens:
                             Control: Label@2.5.1
                             Properties:
                               Text: |-
-                                ="Use concern: " & Text(ThisItem.'Vehicle Use Concern') & Char(10) & "Reported mileage: " & If(IsBlank(ThisItem.'Reported Mileage'), "Not recorded", Text(ThisItem.'Reported Mileage', "#,##0")) & Char(10) & ThisItem.'Issue Description'
+                                ="Use concern: " & Text(ThisItem.'Vehicle Use Concern') & Char(10) & "Reported mileage: " & If(IsBlank(ThisItem.'Reported Mileage'), "Not recorded", Text(ThisItem.'Reported Mileage', "#,##0")) & Char(10) & ThisItem.'Issue Description' & If(IsBlank(ThisItem.'Resolution Notes'), "", Char(10) & "Resolution: " & ThisItem.'Resolution Notes')
                               X: =12
                               Y: =100
                               Width: =Parent.TemplateWidth - 24
@@ -354,7 +359,29 @@ Screens:
                               Font: =Font.'Open Sans'
                               Overflow: =Overflow.Scroll
                               Tooltip: |-
-                                ="Use concern: " & Text(ThisItem.'Vehicle Use Concern') & Char(10) & "Reported mileage: " & If(IsBlank(ThisItem.'Reported Mileage'), "Not recorded", Text(ThisItem.'Reported Mileage', "#,##0")) & Char(10) & ThisItem.'Issue Description'
+                                ="Use concern: " & Text(ThisItem.'Vehicle Use Concern') & Char(10) & "Reported mileage: " & If(IsBlank(ThisItem.'Reported Mileage'), "Not recorded", Text(ThisItem.'Reported Mileage', "#,##0")) & Char(10) & ThisItem.'Issue Description' & If(IsBlank(ThisItem.'Resolution Notes'), "", Char(10) & "Resolution: " & ThisItem.'Resolution Notes')
+                        - btnFleetReviewIssue:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Review issue"
+                              X: =12
+                              Y: =216
+                              Width: =Min(180, Parent.TemplateWidth - 24)
+                              Height: =36
+                              Size: =12
+                              Font: =Font.'Open Sans'
+                              Color: =varTheme.OnAccent
+                              Fill: =varTheme.Accent
+                              BorderColor: =varTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+                              OnSelect: |-
+                                =If(varRDOpsAdmin,
+                                    Set(varFleetIssueReview, ThisItem);
+                                    UpdateContext({ctxFleetIssueReviewOpen: true});
+                                    Reset(drpFleetReviewStatus); Reset(drpFleetReviewSeverity); Reset(drpFleetReviewConcern); Reset(txtFleetReviewNotes)
+                                )
+                              Visible: =varRDOpsAdmin
                       Variant: Vertical
                   - lblFleetIssuesEmpty:
                       Control: Label@2.5.1
@@ -842,4 +869,294 @@ Screens:
                   Visible: =ctxFleetNavOpen && varRDCanDispatch
                   OnSelect: =Select(rdFleetUnifiedNavSettingsButton)
                   FontWeight: =FontWeight.Normal
+          Variant: ManualLayout
+      - recFleetIssueReviewShade:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0,0,0,0.65)
+            BorderThickness: =0
+            Visible: =ctxFleetIssueReviewOpen
+      - conFleetIssueReviewDialog:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            Width: =Min(760, Parent.Width - 32)
+            Height: =Min(800, Parent.Height - 32)
+            Fill: =varTheme.Surface
+            Visible: =ctxFleetIssueReviewOpen
+          Children:
+            - lblFleetReviewTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Review vehicle issue"
+                  X: =20
+                  Y: =12
+                  Width: =Parent.Width - 40
+                  Height: =36
+                  Size: =21
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+            - lblFleetReviewVehicle:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =varFleetIssueReview.Vehicle.'Unit Number' & " • " & varFleetIssueReview.Vehicle.'Vehicle Name'
+                  X: =20
+                  Y: =52
+                  Width: =Parent.Width - 40
+                  Height: =36
+                  Size: =12
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+            - conFleetReviewScroll:
+                Control: GroupContainer@1.5.0
+                Properties:
+                  X: =0
+                  Y: =96
+                  Width: =Parent.Width
+                  Height: =Max(0, Parent.Height - 180)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                Children:
+                  - conFleetReviewContent:
+                      Control: GroupContainer@1.5.0
+                      Properties:
+                        Width: =Parent.Width
+                        Height: =If(Parent.Width >= 600, 584, 672)
+                        FillPortions: =0
+                        LayoutMinHeight: =0
+                      Children:
+                        - lblFleetReviewReported:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Reported " & Text(varFleetIssueReview.'Reported On', "mmm d, yyyy h:mm AM/PM") & " • " & Coalesce(varFleetIssueReview.'Reported By Technician'.'Technician Name', "Reporter not recorded") & If(IsBlank(varFleetIssueReview.'Reported Mileage'), "", " • " & Text(varFleetIssueReview.'Reported Mileage', "#,##0") & " mi")
+                              X: =20
+                              Y: =8
+                              Width: =Parent.Width - 40
+                              Height: =56
+                              Size: =11
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                        - lblFleetReviewOriginal:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =varFleetIssueReview.'Issue Description'
+                              X: =20
+                              Y: =72
+                              Width: =Parent.Width - 40
+                              Height: =88
+                              Size: =13
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Overflow: =Overflow.Scroll
+                              Fill: =varTheme.SurfaceAlt
+                        - lblFleetReviewStatus:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Status"
+                              X: =20
+                              Y: =176
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                              Height: =28
+                              Size: =12
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                        - drpFleetReviewStatus:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              Height: =44
+                              Size: =12
+                              Color: =varTheme.Text
+                              Fill: =varTheme.SurfaceAlt
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              SelectionColor: =varTheme.OnAccent
+                              SelectionFill: =varTheme.Accent
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Items: =Choices('Vehicle Issues'.'Issue Status')
+                              Default: =Text(varFleetIssueReview.'Issue Status')
+                              X: =20
+                              Y: =(176) + 34
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                        - lblFleetReviewSeverity:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Severity"
+                              X: =If(Parent.Width >= 600, Parent.Width / 2 + 8, 20)
+                              Y: =If(Parent.Width >= 600, 176, 264)
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                              Height: =28
+                              Size: =12
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                        - drpFleetReviewSeverity:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              Height: =44
+                              Size: =12
+                              Color: =varTheme.Text
+                              Fill: =varTheme.SurfaceAlt
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              SelectionColor: =varTheme.OnAccent
+                              SelectionFill: =varTheme.Accent
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Items: =Choices('Vehicle Issues'.'Severity')
+                              Default: =Text(varFleetIssueReview.'Severity')
+                              X: =If(Parent.Width >= 600, Parent.Width / 2 + 8, 20)
+                              Y: =(If(Parent.Width >= 600, 176, 264)) + 34
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                        - lblFleetReviewConcern:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Vehicle use concern"
+                              X: =20
+                              Y: =If(Parent.Width >= 600, 264, 352)
+                              Width: =Parent.Width - 40
+                              Height: =28
+                              Size: =12
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                        - drpFleetReviewConcern:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              Height: =44
+                              Size: =12
+                              Color: =varTheme.Text
+                              Fill: =varTheme.SurfaceAlt
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              SelectionColor: =varTheme.OnAccent
+                              SelectionFill: =varTheme.Accent
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Items: =Choices('Vehicle Issues'.'Vehicle Use Concern')
+                              Default: =Text(varFleetIssueReview.'Vehicle Use Concern')
+                              X: =20
+                              Y: =(If(Parent.Width >= 600, 264, 352)) + 34
+                              Width: =Parent.Width - 40
+                        - lblFleetReviewNotes:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Resolution / review notes"
+                              X: =20
+                              Y: =If(Parent.Width >= 600, 352, 440)
+                              Width: =Parent.Width - 40
+                              Height: =28
+                              Size: =12
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                        - txtFleetReviewNotes:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              Default: =Coalesce(varFleetIssueReview.'Resolution Notes', "")
+                              HintText: ="Add the assessment, repair plan, or resolution. Required when resolving an issue."
+                              X: =20
+                              Y: =lblFleetReviewNotes.Y + 34
+                              Width: =Parent.Width - 40
+                              Height: =132
+                              Size: =12
+                              Mode: =TextMode.MultiLine
+                              Font: =Font.'Open Sans'
+                              Color: =varTheme.Text
+                              Fill: =varTheme.SurfaceAlt
+                              BorderColor: =varTheme.Border
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        - lblFleetReviewResolved:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(varFleetIssueReview.'Resolved On'), "", "Resolved on: " & Text(varFleetIssueReview.'Resolved On', "mmm d, yyyy h:mm AM/PM"))
+                              X: =20
+                              Y: =txtFleetReviewNotes.Y + txtFleetReviewNotes.Height + 8
+                              Width: =Parent.Width - 40
+                              Height: =40
+                              Size: =11
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                      Variant: ManualLayout
+                Variant: AutoLayout
+            - btnFleetReviewCancel:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="Cancel"
+                  X: =20
+                  Y: =Parent.Height - 64
+                  Width: =(Parent.Width - 56) / 2
+                  Height: =44
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =varTheme.SurfaceAlt
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: |-
+                    =UpdateContext({ctxFleetIssueReviewOpen: false})
+                  DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+            - btnFleetReviewSave:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =If(varFleetIssueReviewSaving, "Saving…", "Save review")
+                  X: =Parent.Width / 2 + 8
+                  Y: =Parent.Height - 64
+                  Width: =(Parent.Width - 56) / 2
+                  Height: =44
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.OnAccent
+                  Fill: =varTheme.Accent
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: |-
+                    ==If(!varFleetIssueReviewSaving,
+                        If(
+                            !varRDOpsAdmin, Notify("Ops Hub Admin access is required to review vehicle issues.", NotificationType.Error),
+                            IsBlank(drpFleetReviewStatus.Selected.Value) || IsBlank(drpFleetReviewSeverity.Selected.Value) || IsBlank(drpFleetReviewConcern.Selected.Value), Notify("Select a status, severity, and vehicle use concern.", NotificationType.Warning),
+                            Text(drpFleetReviewStatus.Selected.Value) = "Resolved" && IsBlank(Trim(txtFleetReviewNotes.Text)), Notify("Add resolution notes before marking this issue Resolved.", NotificationType.Warning),
+                            Set(varFleetIssueReviewSaving, true);
+                            IfError(
+                                Refresh(Users);
+                                If(
+                                    CountIf(LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)', Name = "Ops Hub Admin") = 0,
+                                    Set(varRDOpsAdmin, false);
+                                    Notify("Ops Hub Admin access is required to save this review.", NotificationType.Error),
+                                    Refresh('Vehicle Issues');
+                                    Set(varFleetIssueLatest, LookUp('Vehicle Issues', 'Vehicle Issue Name' = varFleetIssueReview.'Vehicle Issue Name'));
+                                    If(
+                                        IsBlank(varFleetIssueLatest.'Vehicle Issue Name'),
+                                        Notify("This issue could not be found. Close the review and refresh Fleet.", NotificationType.Error),
+                                        varFleetIssueLatest.'Modified On' <> varFleetIssueReview.'Modified On',
+                                        Notify("This issue changed while you were reviewing it. Close and reopen the review to load the latest values.", NotificationType.Warning),
+                                        Set(varFleetIssueReview,
+                                            Patch('Vehicle Issues', varFleetIssueLatest,
+                                                {
+                                                    'Issue Status': drpFleetReviewStatus.Selected.Value,
+                                                    Severity: drpFleetReviewSeverity.Selected.Value,
+                                                    'Vehicle Use Concern': drpFleetReviewConcern.Selected.Value,
+                                                    'Resolution Notes': Trim(txtFleetReviewNotes.Text),
+                                                    'Resolved On': If(Text(drpFleetReviewStatus.Selected.Value) = "Resolved", Coalesce(varFleetIssueLatest.'Resolved On', Now()), Blank())
+                                                }
+                                            )
+                                        );
+                                        UpdateContext({ctxFleetIssueReviewOpen: false});
+                                        Notify("Vehicle issue review saved.", NotificationType.Success)
+                                    )
+                                );
+                                true,
+                                Notify("The issue review could not be saved. Your entries are still here. " & FirstError.Message, NotificationType.Error);
+                                false
+                            );
+                            Set(varFleetIssueReviewSaving, false)
+                        )
+                    )
+                  DisplayMode: =If(varFleetIssueReviewSaving || !varRDOpsAdmin, DisplayMode.Disabled, DisplayMode.Edit)
           Variant: ManualLayout
