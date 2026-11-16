@@ -4,7 +4,7 @@ Screens:
       Fill: =varTheme.Background
       LoadingSpinnerColor: =varTheme.Accent
       OnVisible: |-
-        =UpdateContext({ctxFleetNavOpen: App.Width >= 1100, ctxFleetShowDetail: false});
+        =UpdateContext({ctxFleetNavOpen: App.Width >= 1000, ctxFleetShowDetail: false});
         Set(varFleetLoading, true);
         Set(varFleetLoadFailed, false);
         IfError(
@@ -17,30 +17,36 @@ Screens:
         );
         Set(varFleetLoading, false)
     Children:
-      - btnFleetMenu:
-          Control: Classic/Button@2.2.0
+      - rdFleetHeader:
+          Control: Rectangle@2.3.0
           Properties:
-            Text: =If(ctxFleetNavOpen, "Close", "Menu")
-            X: =12
-            Y: =10
-            Width: =76
-            Height: =40
-            Size: =12
-            Fill: =varTheme.SurfaceAlt
-            Color: =varTheme.Text
-            BorderColor: =varTheme.Border
-            HoverFill: =ColorFade(Self.Fill, -10%)
-            HoverColor: =Self.Color
-            Font: =Font.'Open Sans'
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =64
+            Fill: =varTheme.Surface
+            BorderThickness: =0
+      - rdFleetMenu:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Icon: =Icon.Hamburger
+            X: =22
+            Y: =20
+            Width: =24
+            Height: =24
+            Color: =varTheme.TextMuted
             OnSelect: |-
               =UpdateContext({ctxFleetNavOpen: !ctxFleetNavOpen})
-      - lblFleetApp:
+            Tooltip: ="Expand or collapse navigation"
+            AccessibleLabel: ="Expand or collapse navigation"
+            TabIndex: =0
+      - rdFleetBrand:
           Control: Label@2.5.1
           Properties:
             Text: ="RouteDesk / Ops Hub"
-            X: =100
-            Y: =10
-            Width: =Max(0, Parent.Width - 112)
+            X: =68
+            Y: =12
+            Width: =Parent.Width - 92
             Height: =40
             Size: =18
             Color: =varTheme.Text
@@ -48,10 +54,10 @@ Screens:
       - conFleetBody:
           Control: GroupContainer@1.5.0
           Properties:
-            X: =If(Parent.Width >= 1100, If(ctxFleetNavOpen, 232, 88), 16)
-            Y: =76
-            Width: =Max(0, Parent.Width - Self.X - 16)
-            Height: =Max(0, Parent.Height - Self.Y - 16)
+            X: =If(Parent.Width >= 1000, If(ctxFleetNavOpen, 256, 96), 20)
+            Y: =88
+            Width: =Max(0, Min(1440, Parent.Width - Self.X - 24))
+            Height: =Max(0, Parent.Height - Self.Y - 24)
           Children:
             - lblFleetHeading:
                 Control: Label@2.5.1
@@ -61,9 +67,10 @@ Screens:
                   Y: =0
                   Width: =Parent.Width - 120
                   Height: =40
-                  Size: =24
+                  Size: =26
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
             - btnFleetRefresh:
                 Control: Classic/Button@2.2.0
                 Properties:
@@ -181,11 +188,11 @@ Screens:
                         - btnFleetOpen:
                             Control: Classic/Button@2.2.0
                             Properties:
-                              Text: ="View vehicle"
+                              Text: ="Open vehicle"
                               X: =12
                               Y: =116
                               Width: =Parent.TemplateWidth - 24
-                              Height: =40
+                              Height: =36
                               Size: =12
                               Fill: =varTheme.SurfaceAlt
                               Color: =varTheme.Text
@@ -194,6 +201,7 @@ Screens:
                               HoverColor: =Self.Color
                               Font: =Font.'Open Sans'
                               OnSelect: =Select(Parent)
+                              BorderThickness: =0
                       Variant: Vertical
                   - lblFleetNoVehicles:
                       Control: Label@2.5.1
@@ -215,7 +223,7 @@ Screens:
                   Y: =conFleetList.Y
                   Width: =Parent.Width - Self.X
                   Height: =Max(0, Parent.Height - Self.Y)
-                  Fill: =varTheme.SurfaceAlt
+                  Fill: =varTheme.Background
                   Visible: =Parent.Width >= 900 || ctxFleetShowDetail
                 Children:
                   - btnFleetBackToList:
@@ -243,7 +251,7 @@ Screens:
                         X: =12
                         Y: =If(conFleetBody.Width < 900, 56, 8)
                         Width: =Parent.Width - 24
-                        Height: =64
+                        Height: =52
                         Size: =18
                         Color: =varTheme.Text
                         Font: =Font.'Open Sans'
@@ -256,9 +264,9 @@ Screens:
                         X: =12
                         Y: =lblFleetSelected.Y + lblFleetSelected.Height + 4
                         Width: =Parent.Width - 24
-                        Height: =60
+                        Height: =52
                         Size: =12
-                        Color: =varTheme.Text
+                        Color: =varTheme.TextMuted
                         Font: =Font.'Open Sans'
                   - drpFleetView:
                       Control: Classic/DropDown@2.3.1
@@ -286,7 +294,7 @@ Screens:
                         Y: =drpFleetView.Y + drpFleetView.Height + 12
                         Width: =Parent.Width - 24
                         Height: =Max(0, Parent.Height - Self.Y - 8)
-                        TemplateSize: =240
+                        TemplateSize: =216
                         TemplatePadding: =8
                         TemplateFill: =varTheme.Surface
                         Visible: =drpFleetView.Selected.Value = "Issues" && !IsBlank(varFleetVehicle.'Unit Number')
@@ -322,7 +330,7 @@ Screens:
                               X: =12
                               Y: =100
                               Width: =Parent.TemplateWidth - 24
-                              Height: =132
+                              Height: =108
                               Size: =12
                               Color: =varTheme.Text
                               Font: =Font.'Open Sans'
@@ -350,7 +358,7 @@ Screens:
                         Y: =drpFleetView.Y + drpFleetView.Height + 12
                         Width: =Parent.Width - 24
                         Height: =Max(0, Parent.Height - Self.Y - 8)
-                        TemplateSize: =240
+                        TemplateSize: =216
                         TemplatePadding: =8
                         TemplateFill: =varTheme.Surface
                         Visible: =drpFleetView.Selected.Value = "Maintenance" && !IsBlank(varFleetVehicle.'Unit Number')
@@ -386,7 +394,7 @@ Screens:
                               X: =12
                               Y: =100
                               Width: =Parent.TemplateWidth - 24
-                              Height: =132
+                              Height: =108
                               Size: =12
                               Color: =varTheme.Text
                               Font: =Font.'Open Sans'
@@ -549,87 +557,126 @@ Screens:
                         Fill: =varTheme.Surface
                 Variant: ManualLayout
           Variant: ManualLayout
-      - conFleetNav:
+      - rdFleetNavPanel:
           Control: GroupContainer@1.5.0
           Properties:
             X: =0
-            Y: =60
-            Width: =If(ctxFleetNavOpen, Min(216, Parent.Width - 16), 72)
+            Y: =64
+            Width: =If(ctxFleetNavOpen, Min(232, Parent.Width - 16), 72)
             Height: =Max(0, Parent.Height - Self.Y)
             Fill: =varTheme.Surface
-            Visible: =Parent.Width >= 1100 || ctxFleetNavOpen
+            Visible: =Parent.Width >= 1000 || ctxFleetNavOpen
           Children:
-            - lblFleetNavBrand:
+            - rdFleetNavSection:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =If(ctxFleetNavOpen, "WORKSPACES", "NAV")
-                  X: =12
-                  Y: =12
-                  Width: =Parent.Width - 24
-                  Height: =32
-                  Size: =11
+                  Text: ="WORKSPACES"
+                  X: =20
+                  Y: =16
+                  Width: =Parent.Width - 40
+                  Height: =28
+                  Size: =10
                   Color: =varTheme.TextMuted
                   Font: =Font.'Open Sans'
-            - btnFleetNavQueue:
+                  Visible: =ctxFleetNavOpen
+            - rdFleetNavQueueButton:
                 Control: Classic/Button@2.2.0
                 Properties:
-                  Text: =If(ctxFleetNavOpen, "Dispatch Queue", "DQ")
+                  Text: =""
                   X: =8
-                  Y: =56
+                  Y: =64
                   Width: =Parent.Width - 16
-                  Height: =40
+                  Height: =48
                   Size: =12
-                  Fill: =varTheme.SurfaceAlt
+                  Fill: =RGBA(0,0,0,0)
                   Color: =varTheme.Text
                   BorderColor: =varTheme.Border
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
                   Font: =Font.'Open Sans'
                   OnSelect: =Navigate(DispatchQueueScreen, ScreenTransition.None)
+                  BorderThickness: =0
                   Tooltip: ="Dispatch Queue"
-            - btnFleetNavRoutes:
+            - rdFleetNavQueueIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Home
+                  X: =22
+                  Y: =(64) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdFleetNavQueueButton)
+                  Tooltip: ="Dispatch Queue"
+                  AccessibleLabel: ="Dispatch Queue"
+                  TabIndex: =0
+            - rdFleetNavQueueLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Dispatch Queue"
+                  X: =58
+                  Y: =(64) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxFleetNavOpen
+                  OnSelect: =Select(rdFleetNavQueueButton)
+                  FontWeight: =FontWeight.Normal
+            - rdFleetNavRoutesButton:
                 Control: Classic/Button@2.2.0
                 Properties:
-                  Text: =If(ctxFleetNavOpen, "Route Planning", "RP")
+                  Text: =""
                   X: =8
-                  Y: =108
+                  Y: =120
                   Width: =Parent.Width - 16
-                  Height: =40
+                  Height: =48
                   Size: =12
-                  Fill: =varTheme.SurfaceAlt
+                  Fill: =RGBA(0,0,0,0)
                   Color: =varTheme.Text
                   BorderColor: =varTheme.Border
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
                   Font: =Font.'Open Sans'
                   OnSelect: =Navigate(RoutePlanningScreen, ScreenTransition.None)
+                  BorderThickness: =0
                   Tooltip: ="Route Planning"
-            - btnFleetNavFleet:
-                Control: Classic/Button@2.2.0
+            - rdFleetNavRoutesIcon:
+                Control: Classic/Icon@2.5.0
                 Properties:
-                  Text: =If(ctxFleetNavOpen, "Fleet", "FL")
-                  X: =8
-                  Y: =160
-                  Width: =Parent.Width - 16
-                  Height: =40
+                  Icon: =Icon.CalendarBlank
+                  X: =22
+                  Y: =(120) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdFleetNavRoutesButton)
+                  Tooltip: ="Route Planning"
+                  AccessibleLabel: ="Route Planning"
+                  TabIndex: =0
+            - rdFleetNavRoutesLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Route Planning"
+                  X: =58
+                  Y: =(120) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
                   Size: =12
-                  Fill: =varTheme.Accent
-                  Color: =varTheme.OnAccent
-                  BorderColor: =varTheme.Border
-                  HoverFill: =ColorFade(Self.Fill, -10%)
-                  HoverColor: =Self.Color
+                  Color: =varTheme.Text
                   Font: =Font.'Open Sans'
-                  OnSelect: |-
-                    =UpdateContext({ctxFleetNavOpen: false})
-                  Tooltip: ="Fleet"
-            - btnFleetTheme:
+                  Visible: =ctxFleetNavOpen
+                  OnSelect: =Select(rdFleetNavRoutesButton)
+                  FontWeight: =FontWeight.Normal
+            - rdFleetNavFleetButton:
                 Control: Classic/Button@2.2.0
                 Properties:
-                  Text: =If(ctxFleetNavOpen, If(varDarkMode, "Light mode", "Dark mode"), "Theme")
+                  Text: =""
                   X: =8
-                  Y: =224
+                  Y: =176
                   Width: =Parent.Width - 16
-                  Height: =40
+                  Height: =48
                   Size: =12
                   Fill: =varTheme.SurfaceAlt
                   Color: =varTheme.Text
@@ -637,5 +684,88 @@ Screens:
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
                   Font: =Font.'Open Sans'
-                  OnSelect: =Set(varDarkMode, !varDarkMode); Set(varTheme, If(varDarkMode, varThemeDark, varThemeLight))
+                  OnSelect: =false
+                  BorderThickness: =0
+                  Tooltip: ="Fleet"
+            - rdFleetNavFleetIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Shop
+                  X: =22
+                  Y: =(176) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.Accent
+                  OnSelect: =Select(rdFleetNavFleetButton)
+                  Tooltip: ="Fleet"
+                  AccessibleLabel: ="Fleet"
+                  TabIndex: =0
+            - rdFleetNavFleetLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Fleet"
+                  X: =58
+                  Y: =(176) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxFleetNavOpen
+                  OnSelect: =Select(rdFleetNavFleetButton)
+                  FontWeight: =FontWeight.Semibold
+            - rdFleetNavActiveMark:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =8
+                  Y: =(176) + 12
+                  Width: =3
+                  Height: =24
+                  Fill: =varTheme.Accent
+                  BorderThickness: =0
+            - rdFleetNavSettingsButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =Max(240, Parent.Height - 72)
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =varTheme.Text
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  Font: =Font.'Open Sans'
+                  OnSelect: =Navigate(OpsSettingsScreen, ScreenTransition.None)
+                  BorderThickness: =0
+                  Tooltip: ="Settings"
+            - rdFleetNavSettingsIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Settings
+                  X: =22
+                  Y: =(Max(240, Parent.Height - 72)) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdFleetNavSettingsButton)
+                  Tooltip: ="Settings"
+                  AccessibleLabel: ="Settings"
+                  TabIndex: =0
+            - rdFleetNavSettingsLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Settings"
+                  X: =58
+                  Y: =(Max(240, Parent.Height - 72)) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxFleetNavOpen
+                  OnSelect: =Select(rdFleetNavSettingsButton)
+                  FontWeight: =FontWeight.Normal
           Variant: ManualLayout
