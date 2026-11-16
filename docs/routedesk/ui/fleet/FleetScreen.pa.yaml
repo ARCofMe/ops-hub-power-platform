@@ -38,7 +38,35 @@ Screens:
             Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
             false
         );
-        UpdateContext({ctxFleetIssueReviewOpen: false}); Set(varFleetIssueReviewSaving, false)
+        UpdateContext({ctxFleetIssueReviewOpen: false}); Set(varFleetIssueReviewSaving, false);
+        If(
+            !IsBlank(varRDNavFleetKind),
+            IfError(
+                If(
+                    !varRDOpsAdmin,
+                    Notify("Ops Hub Admin access is required for fleet review.", NotificationType.Error),
+                    Set(varFleetVehicle, LookUp(Vehicles, 'Unit Number' = If(varRDNavFleetKind = "Issue", varRDNavFleetIssue.Vehicle.'Unit Number', varRDNavFleetMaintenance.Vehicle.'Unit Number')));
+                    If(
+                        IsBlank(varFleetVehicle.'Unit Number'),
+                        Notify("The linked vehicle could not be found. Refresh Fleet and select it manually.", NotificationType.Error),
+                        UpdateContext({ctxFleetShowDetail: true, ctxRDNavFleetView: If(varRDNavFleetKind = "Issue", "Issues", "Maintenance")});
+                        Reset(drpFleetView);
+                        If(varRDNavFleetKind = "Issue",
+                            Set(varFleetIssueReview, LookUp('Vehicle Issues', 'Vehicle Issue Name' = varRDNavFleetIssue.'Vehicle Issue Name'));
+                            If(!IsBlank(varFleetIssueReview.'Vehicle Issue Name'),
+                                UpdateContext({ctxFleetIssueReviewOpen: true});
+                                Reset(drpFleetReviewStatus); Reset(drpFleetReviewSeverity); Reset(drpFleetReviewConcern); Reset(txtFleetReviewNotes),
+                                Notify("This issue could not be found. Refresh Fleet to retry.", NotificationType.Warning)
+                            )
+                        )
+                    )
+                );
+                true,
+                Notify("The dashboard record could not be opened. " & FirstError.Message, NotificationType.Error);
+                false
+            );
+            Set(varRDNavFleetKind, Blank())
+        )
     Children:
       - rdFleetHeader:
           Control: Rectangle@2.3.0
@@ -295,7 +323,7 @@ Screens:
                       Control: Classic/DropDown@2.3.1
                       Properties:
                         Items: =["Issues", "Maintenance", "Mileage logs", "Assignments", "Vehicle details"]
-                        Default: ="Issues"
+                        Default: =Coalesce(ctxRDNavFleetView, "Issues")
                         X: =12
                         Y: =lblFleetVehicleFacts.Y + lblFleetVehicleFacts.Height + 12
                         Width: =Parent.Width - 24
