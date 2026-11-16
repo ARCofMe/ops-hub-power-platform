@@ -23,6 +23,35 @@ Screens:
             Clear(colRDCurrentUserRoles);
             Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
             false
+        );
+        If(
+            !IsBlank(varRDNavQueueKind),
+            IfError(
+                If(!varRDCanDispatch,
+                    Notify("Dispatch workspace access is required.", NotificationType.Error),
+                    Set(varSelectedRequest, LookUp('Service Requests', 'Service Request Number' = varRDNavRequestNumber));
+                    If(IsBlank(varSelectedRequest.'Service Request Number'),
+                        Notify("The linked request could not be found. Refresh the dispatch queue to retry.", NotificationType.Error),
+                        UpdateContext({ctxRDNavQueueRequestNumber: varRDNavRequestNumber});
+                        Reset(txtSearchRequests); Reset(drpQueueView); Reset(galServiceRequests);
+                        Set(varShowAddBlocker, false); Set(varShowBlockerHistory, false);
+                        Set(varTriageRequest, varSelectedRequest);
+                        Set(varShowTriagePanel, varRDNavQueueKind = "Blocker");
+                        Set(varShowBlockerDetails, varRDNavQueueKind = "Blocker");
+                        Set(varComplaintExpanded, false);
+                        Reset(drpTriageStatus); Reset(txtTriageNotes);
+                        If(varRDNavQueueKind = "Blocker",
+                            Set(varSelectedBlocker, varRDNavBlocker);
+                            Reset(drpBlockerStatus); Reset(txtBlockerResolutionNotes),
+                            Set(varSelectedBlocker, Blank())
+                        )
+                    )
+                );
+                true,
+                Notify("The dashboard record could not be opened. " & FirstError.Message, NotificationType.Error);
+                false
+            );
+            Set(varRDNavQueueKind, Blank())
         )
     Children:
       - rdDispatchNavHeader:
@@ -163,6 +192,7 @@ Screens:
                         Width: =RoundDown(Parent.Width * 0.22, 0) - 24
                         X: =16
                         Y: =150
+                        Default: =If(!IsBlank(ctxRDNavQueueRequestNumber), LookUp('Service Requests', 'Service Request Number' = ctxRDNavQueueRequestNumber), Blank())
                       Children:
                         - lblDQServiceRequestNumber:
                             Control: Label@2.5.1
@@ -356,7 +386,7 @@ Screens:
                       Properties:
                         BorderColor: =varTheme.Border
                         Color: =varTheme.Text
-                        Default: '='
+                        Default: =Coalesce(ctxRDNavQueueRequestNumber, "")
                         Fill: =varTheme.Surface
                         Font: =Font.'Open Sans'
                         Height: =38
@@ -991,7 +1021,7 @@ Screens:
                         ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
                         ChevronHoverFill: =RGBA(255, 255, 255, 1)
                         Color: =varTheme.Text
-                        Default: ="Needs Action"
+                        Default: =If(IsBlank(ctxRDNavQueueRequestNumber), "Needs Action", "All Requests")
                         Fill: =varTheme.Surface
                         Font: =Font.'Open Sans'
                         Height: =38
@@ -1086,31 +1116,6 @@ Screens:
                         Width: =galServiceRequests.Width - 32
                         X: =galServiceRequests.X + 16
                         Y: =galServiceRequests.Y + 24
-                  - btnTerritoryRoutePlanner:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        BorderColor: =varTheme.Accent
-                        Color: =varTheme.OnAccent
-                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
-                        Fill: =varTheme.Accent
-                        Font: =Font.'Open Sans'
-                        Height: =38
-                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
-                        HoverColor: =varTheme.OnAccent
-                        HoverFill: =ColorFade(varTheme.Accent, -10%)
-                        OnSelect: |-
-                          =Navigate(
-                              RoutePlanningScreen,
-                              ScreenTransition.Fade
-                          )
-                        PressedBorderColor: =Self.Fill
-                        PressedColor: =Self.Fill
-                        PressedFill: =Self.Color
-                        Size: =11
-                        Text: ="Territory & Route Planner"
-                        Width: =220
-                        X: =btnReviewTriage.X + btnReviewTriage.Width + 12
-                        Y: =92
                   - conDQOverview:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
