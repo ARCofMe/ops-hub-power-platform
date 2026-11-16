@@ -15,7 +15,25 @@ Screens:
             Notify("Fleet data could not be refreshed. " & FirstError.Message, NotificationType.Error);
             false
         );
-        Set(varFleetLoading, false)
+        Set(varFleetLoading, false);
+        Set(varRDOpsAdmin, false);
+        Set(varRDDispatcher, false);
+        Set(varRDCanDispatch, false);
+        Set(varRDRoleLoadFailed, false);
+        Clear(colRDCurrentUserRoles);
+        IfError(
+            Refresh(Users);
+            ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+            Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Set(varRDRoleLoadFailed, true);
+            Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+            Clear(colRDCurrentUserRoles);
+            Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
+            false
+        )
     Children:
       - rdFleetHeader:
           Control: Rectangle@2.3.0
@@ -557,7 +575,7 @@ Screens:
                         Fill: =varTheme.Surface
                 Variant: ManualLayout
           Variant: ManualLayout
-      - rdFleetNavPanel:
+      - rdFleetUnifiedNavPanel:
           Control: GroupContainer@1.5.0
           Properties:
             X: =0
@@ -567,7 +585,7 @@ Screens:
             Fill: =varTheme.Surface
             Visible: =Parent.Width >= 1000 || ctxFleetNavOpen
           Children:
-            - rdFleetNavSection:
+            - rdFleetUnifiedNavSection:
                 Control: Label@2.5.1
                 Properties:
                   Text: ="WORKSPACES"
@@ -579,7 +597,7 @@ Screens:
                   Color: =varTheme.TextMuted
                   Font: =Font.'Open Sans'
                   Visible: =ctxFleetNavOpen
-            - rdFleetNavQueueButton:
+            - rdFleetUnifiedNavDashboardButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -588,32 +606,34 @@ Screens:
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
-                  Fill: =RGBA(0,0,0,0)
+                  Font: =Font.'Open Sans'
                   Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
                   BorderColor: =varTheme.Border
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
-                  Font: =Font.'Open Sans'
-                  OnSelect: =Navigate(DispatchQueueScreen, ScreenTransition.None)
+                  OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+                  Visible: =true
                   BorderThickness: =0
-                  Tooltip: ="Dispatch Queue"
-            - rdFleetNavQueueIcon:
+                  Tooltip: ="Dashboard"
+            - rdFleetUnifiedNavDashboardIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
                   Icon: =Icon.Home
                   X: =22
                   Y: =(64) + 13
-                  Width: =22
-                  Height: =22
+                  Width: =24
+                  Height: =24
                   Color: =varTheme.TextMuted
-                  OnSelect: =Select(rdFleetNavQueueButton)
-                  Tooltip: ="Dispatch Queue"
-                  AccessibleLabel: ="Dispatch Queue"
+                  OnSelect: =Select(rdFleetUnifiedNavDashboardButton)
+                  Tooltip: ="Dashboard"
+                  AccessibleLabel: ="Dashboard"
                   TabIndex: =0
-            - rdFleetNavQueueLabel:
+                  Visible: =true
+            - rdFleetUnifiedNavDashboardLabel:
                 Control: Label@2.5.1
                 Properties:
-                  Text: ="Dispatch Queue"
+                  Text: ="Dashboard"
                   X: =58
                   Y: =(64) + 8
                   Width: =Max(0, Parent.Width - 72)
@@ -621,10 +641,10 @@ Screens:
                   Size: =12
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
-                  Visible: =ctxFleetNavOpen
-                  OnSelect: =Select(rdFleetNavQueueButton)
+                  Visible: =ctxFleetNavOpen && true
+                  OnSelect: =Select(rdFleetUnifiedNavDashboardButton)
                   FontWeight: =FontWeight.Normal
-            - rdFleetNavRoutesButton:
+            - rdFleetUnifiedNavQueueButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -633,32 +653,34 @@ Screens:
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
-                  Fill: =RGBA(0,0,0,0)
+                  Font: =Font.'Open Sans'
                   Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
                   BorderColor: =varTheme.Border
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
-                  Font: =Font.'Open Sans'
-                  OnSelect: =Navigate(RoutePlanningScreen, ScreenTransition.None)
+                  OnSelect: =Navigate(DispatchQueueScreen, ScreenTransition.None)
+                  Visible: =varRDCanDispatch
                   BorderThickness: =0
-                  Tooltip: ="Route Planning"
-            - rdFleetNavRoutesIcon:
+                  Tooltip: ="Dispatch Queue"
+            - rdFleetUnifiedNavQueueIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
-                  Icon: =Icon.CalendarBlank
+                  Icon: =Icon.History
                   X: =22
                   Y: =(120) + 13
-                  Width: =22
-                  Height: =22
+                  Width: =24
+                  Height: =24
                   Color: =varTheme.TextMuted
-                  OnSelect: =Select(rdFleetNavRoutesButton)
-                  Tooltip: ="Route Planning"
-                  AccessibleLabel: ="Route Planning"
+                  OnSelect: =Select(rdFleetUnifiedNavQueueButton)
+                  Tooltip: ="Dispatch Queue"
+                  AccessibleLabel: ="Dispatch Queue"
                   TabIndex: =0
-            - rdFleetNavRoutesLabel:
+                  Visible: =varRDCanDispatch
+            - rdFleetUnifiedNavQueueLabel:
                 Control: Label@2.5.1
                 Properties:
-                  Text: ="Route Planning"
+                  Text: ="Dispatch Queue"
                   X: =58
                   Y: =(120) + 8
                   Width: =Max(0, Parent.Width - 72)
@@ -666,10 +688,10 @@ Screens:
                   Size: =12
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
-                  Visible: =ctxFleetNavOpen
-                  OnSelect: =Select(rdFleetNavRoutesButton)
+                  Visible: =ctxFleetNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdFleetUnifiedNavQueueButton)
                   FontWeight: =FontWeight.Normal
-            - rdFleetNavFleetButton:
+            - rdFleetUnifiedNavRoutesButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -678,32 +700,34 @@ Screens:
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
-                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
                   Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
                   BorderColor: =varTheme.Border
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
-                  Font: =Font.'Open Sans'
-                  OnSelect: =false
+                  OnSelect: =Navigate(RoutePlanningScreen, ScreenTransition.None)
+                  Visible: =varRDCanDispatch
                   BorderThickness: =0
-                  Tooltip: ="Fleet"
-            - rdFleetNavFleetIcon:
+                  Tooltip: ="Route Planning"
+            - rdFleetUnifiedNavRoutesIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
-                  Icon: =Icon.Shop
+                  Icon: =Icon.CalendarBlank
                   X: =22
                   Y: =(176) + 13
-                  Width: =22
-                  Height: =22
-                  Color: =varTheme.Accent
-                  OnSelect: =Select(rdFleetNavFleetButton)
-                  Tooltip: ="Fleet"
-                  AccessibleLabel: ="Fleet"
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdFleetUnifiedNavRoutesButton)
+                  Tooltip: ="Route Planning"
+                  AccessibleLabel: ="Route Planning"
                   TabIndex: =0
-            - rdFleetNavFleetLabel:
+                  Visible: =varRDCanDispatch
+            - rdFleetUnifiedNavRoutesLabel:
                 Control: Label@2.5.1
                 Properties:
-                  Text: ="Fleet"
+                  Text: ="Route Planning"
                   X: =58
                   Y: =(176) + 8
                   Width: =Max(0, Parent.Width - 72)
@@ -711,61 +735,111 @@ Screens:
                   Size: =12
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
-                  Visible: =ctxFleetNavOpen
-                  OnSelect: =Select(rdFleetNavFleetButton)
-                  FontWeight: =FontWeight.Semibold
-            - rdFleetNavActiveMark:
-                Control: Rectangle@2.3.0
-                Properties:
-                  X: =8
-                  Y: =(176) + 12
-                  Width: =3
-                  Height: =24
-                  Fill: =varTheme.Accent
-                  BorderThickness: =0
-            - rdFleetNavSettingsButton:
+                  Visible: =ctxFleetNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdFleetUnifiedNavRoutesButton)
+                  FontWeight: =FontWeight.Normal
+            - rdFleetUnifiedNavFleetButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
                   X: =8
-                  Y: =Max(240, Parent.Height - 72)
+                  Y: =232
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
-                  Fill: =RGBA(0,0,0,0)
+                  Font: =Font.'Open Sans'
                   Color: =varTheme.Text
+                  Fill: =varTheme.SurfaceAlt
                   BorderColor: =varTheme.Border
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
-                  Font: =Font.'Open Sans'
-                  OnSelect: =Navigate(OpsSettingsScreen, ScreenTransition.None)
+                  OnSelect: =false
+                  Visible: =varRDOpsAdmin
                   BorderThickness: =0
-                  Tooltip: ="Settings"
-            - rdFleetNavSettingsIcon:
+                  Tooltip: ="Fleet"
+            - rdFleetUnifiedNavFleetIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
-                  Icon: =Icon.Settings
+                  Icon: =Icon.Shop
                   X: =22
-                  Y: =(Max(240, Parent.Height - 72)) + 13
-                  Width: =22
-                  Height: =22
-                  Color: =varTheme.TextMuted
-                  OnSelect: =Select(rdFleetNavSettingsButton)
-                  Tooltip: ="Settings"
-                  AccessibleLabel: ="Settings"
+                  Y: =(232) + 13
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.Accent
+                  OnSelect: =Select(rdFleetUnifiedNavFleetButton)
+                  Tooltip: ="Fleet"
+                  AccessibleLabel: ="Fleet"
                   TabIndex: =0
-            - rdFleetNavSettingsLabel:
+                  Visible: =varRDOpsAdmin
+            - rdFleetUnifiedNavFleetLabel:
                 Control: Label@2.5.1
                 Properties:
-                  Text: ="Settings"
+                  Text: ="Fleet"
                   X: =58
-                  Y: =(Max(240, Parent.Height - 72)) + 8
+                  Y: =(232) + 8
                   Width: =Max(0, Parent.Width - 72)
                   Height: =32
                   Size: =12
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
-                  Visible: =ctxFleetNavOpen
-                  OnSelect: =Select(rdFleetNavSettingsButton)
+                  Visible: =ctxFleetNavOpen && varRDOpsAdmin
+                  OnSelect: =Select(rdFleetUnifiedNavFleetButton)
+                  FontWeight: =FontWeight.Semibold
+            - rdFleetUnifiedNavActiveMark:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =8
+                  Y: =(232) + 12
+                  Width: =3
+                  Height: =24
+                  Fill: =varTheme.Accent
+                  BorderThickness: =0
+                  Visible: =varRDOpsAdmin
+            - rdFleetUnifiedNavSettingsButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =Max(304, Parent.Height - 72)
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =Navigate(OpsSettingsScreen, ScreenTransition.None)
+                  Visible: =varRDCanDispatch
+                  BorderThickness: =0
+                  Tooltip: ="Settings"
+            - rdFleetUnifiedNavSettingsIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Settings
+                  X: =22
+                  Y: =(Max(304, Parent.Height - 72)) + 13
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdFleetUnifiedNavSettingsButton)
+                  Tooltip: ="Settings"
+                  AccessibleLabel: ="Settings"
+                  TabIndex: =0
+                  Visible: =varRDCanDispatch
+            - rdFleetUnifiedNavSettingsLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Settings"
+                  X: =58
+                  Y: =(Max(304, Parent.Height - 72)) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxFleetNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdFleetUnifiedNavSettingsButton)
                   FontWeight: =FontWeight.Normal
           Variant: ManualLayout
