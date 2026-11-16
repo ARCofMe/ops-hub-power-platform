@@ -1,0 +1,373 @@
+Screens:
+  OpsSettingsScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =varTheme.Accent
+      OnVisible: |-
+        =UpdateContext({ctxOpsSettingsNavOpen: App.Width >= 1000})
+    Children:
+      - rdSettingsHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =64
+            Fill: =varTheme.Surface
+            BorderThickness: =0
+      - rdSettingsMenu:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Icon: =Icon.Hamburger
+            X: =22
+            Y: =20
+            Width: =24
+            Height: =24
+            Color: =varTheme.TextMuted
+            OnSelect: |-
+              =UpdateContext({ctxOpsSettingsNavOpen: !ctxOpsSettingsNavOpen})
+            Tooltip: ="Expand or collapse navigation"
+            AccessibleLabel: ="Expand or collapse navigation"
+            TabIndex: =0
+      - rdSettingsBrand:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="RouteDesk / Ops Hub"
+            X: =68
+            Y: =12
+            Width: =Parent.Width - 92
+            Height: =40
+            Size: =18
+            Color: =varTheme.Text
+            Font: =Font.'Open Sans'
+      - conOpsSettingsBody:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =If(Parent.Width >= 1000, If(ctxOpsSettingsNavOpen, 256, 96), 20)
+            Y: =88
+            Width: =Max(0, Parent.Width - Self.X - 24)
+            Height: =Max(0, Parent.Height - Self.Y - 24)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conOpsSettingsContent:
+                Control: GroupContainer@1.5.0
+                Properties:
+                  Width: =Parent.Width
+                  Height: =376
+                  FillPortions: =0
+                  LayoutMinHeight: =0
+                Children:
+                  - lblOpsSettingsTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Settings"
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =44
+                        Size: =26
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                  - lblOpsSettingsIntro:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Personalize your RouteDesk workspace."
+                        X: =0
+                        Y: =48
+                        Width: =Parent.Width
+                        Height: =40
+                        Size: =12
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                  - conOpsAppearanceCard:
+                      Control: GroupContainer@1.5.0
+                      Properties:
+                        X: =0
+                        Y: =108
+                        Width: =Min(680, Parent.Width)
+                        Height: =244
+                        Fill: =varTheme.Surface
+                      Children:
+                        - lblOpsAppearanceTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Appearance"
+                              X: =24
+                              Y: =16
+                              Width: =Parent.Width - 48
+                              Height: =36
+                              Size: =18
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                        - lblOpsAppearanceCurrent:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =If(varDarkMode, "Dark mode is active", "Light mode is active")
+                              X: =24
+                              Y: =60
+                              Width: =Parent.Width - 48
+                              Height: =32
+                              Size: =12
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                        - btnOpsAppearanceLight:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Light"
+                              X: =24
+                              Y: =108
+                              Width: =132
+                              Height: =44
+                              Size: =12
+                              Fill: =If(!varDarkMode, varTheme.Accent, varTheme.SurfaceAlt)
+                              Color: =If(!varDarkMode, varTheme.OnAccent, varTheme.Text)
+                              BorderColor: =varTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+                              Font: =Font.'Open Sans'
+                              OnSelect: =Set(varDarkMode, false); Set(varTheme, If(varDarkMode, varThemeDark, varThemeLight))
+                        - btnOpsAppearanceDark:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: ="Dark"
+                              X: =168
+                              Y: =108
+                              Width: =132
+                              Height: =44
+                              Size: =12
+                              Fill: =If(varDarkMode, varTheme.Accent, varTheme.SurfaceAlt)
+                              Color: =If(varDarkMode, varTheme.OnAccent, varTheme.Text)
+                              BorderColor: =varTheme.Border
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              HoverColor: =Self.Color
+                              Font: =Font.'Open Sans'
+                              OnSelect: =Set(varDarkMode, true); Set(varTheme, If(varDarkMode, varThemeDark, varThemeLight))
+                        - lblOpsAppearanceSession:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: ="Your selection applies across this app for the current session."
+                              X: =24
+                              Y: =168
+                              Width: =Parent.Width - 48
+                              Height: =60
+                              Size: =11
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                      Variant: ManualLayout
+                Variant: ManualLayout
+          Variant: AutoLayout
+      - rdSettingsNavPanel:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =If(ctxOpsSettingsNavOpen, Min(232, Parent.Width - 16), 72)
+            Height: =Max(0, Parent.Height - Self.Y)
+            Fill: =varTheme.Surface
+            Visible: =Parent.Width >= 1000 || ctxOpsSettingsNavOpen
+          Children:
+            - rdSettingsNavSection:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="WORKSPACES"
+                  X: =20
+                  Y: =16
+                  Width: =Parent.Width - 40
+                  Height: =28
+                  Size: =10
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxOpsSettingsNavOpen
+            - rdSettingsNavQueueButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =64
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =varTheme.Text
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  Font: =Font.'Open Sans'
+                  OnSelect: =Navigate(DispatchQueueScreen, ScreenTransition.None)
+                  BorderThickness: =0
+                  Tooltip: ="Dispatch Queue"
+            - rdSettingsNavQueueIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Home
+                  X: =22
+                  Y: =(64) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdSettingsNavQueueButton)
+                  Tooltip: ="Dispatch Queue"
+                  AccessibleLabel: ="Dispatch Queue"
+                  TabIndex: =0
+            - rdSettingsNavQueueLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Dispatch Queue"
+                  X: =58
+                  Y: =(64) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxOpsSettingsNavOpen
+                  OnSelect: =Select(rdSettingsNavQueueButton)
+                  FontWeight: =FontWeight.Normal
+            - rdSettingsNavRoutesButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =120
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =varTheme.Text
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  Font: =Font.'Open Sans'
+                  OnSelect: =Navigate(RoutePlanningScreen, ScreenTransition.None)
+                  BorderThickness: =0
+                  Tooltip: ="Route Planning"
+            - rdSettingsNavRoutesIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.CalendarBlank
+                  X: =22
+                  Y: =(120) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdSettingsNavRoutesButton)
+                  Tooltip: ="Route Planning"
+                  AccessibleLabel: ="Route Planning"
+                  TabIndex: =0
+            - rdSettingsNavRoutesLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Route Planning"
+                  X: =58
+                  Y: =(120) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxOpsSettingsNavOpen
+                  OnSelect: =Select(rdSettingsNavRoutesButton)
+                  FontWeight: =FontWeight.Normal
+            - rdSettingsNavFleetButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =176
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =varTheme.Text
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  Font: =Font.'Open Sans'
+                  OnSelect: =Navigate(FleetScreen, ScreenTransition.None)
+                  BorderThickness: =0
+                  Tooltip: ="Fleet"
+            - rdSettingsNavFleetIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Shop
+                  X: =22
+                  Y: =(176) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdSettingsNavFleetButton)
+                  Tooltip: ="Fleet"
+                  AccessibleLabel: ="Fleet"
+                  TabIndex: =0
+            - rdSettingsNavFleetLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Fleet"
+                  X: =58
+                  Y: =(176) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxOpsSettingsNavOpen
+                  OnSelect: =Select(rdSettingsNavFleetButton)
+                  FontWeight: =FontWeight.Normal
+            - rdSettingsNavSettingsButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =Max(240, Parent.Height - 72)
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Fill: =varTheme.SurfaceAlt
+                  Color: =varTheme.Text
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  Font: =Font.'Open Sans'
+                  OnSelect: =false
+                  BorderThickness: =0
+                  Tooltip: ="Settings"
+            - rdSettingsNavSettingsIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Settings
+                  X: =22
+                  Y: =(Max(240, Parent.Height - 72)) + 13
+                  Width: =22
+                  Height: =22
+                  Color: =varTheme.Accent
+                  OnSelect: =Select(rdSettingsNavSettingsButton)
+                  Tooltip: ="Settings"
+                  AccessibleLabel: ="Settings"
+                  TabIndex: =0
+            - rdSettingsNavSettingsLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Settings"
+                  X: =58
+                  Y: =(Max(240, Parent.Height - 72)) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxOpsSettingsNavOpen
+                  OnSelect: =Select(rdSettingsNavSettingsButton)
+                  FontWeight: =FontWeight.Semibold
+            - rdSettingsNavActiveMark:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =8
+                  Y: =(Max(240, Parent.Height - 72)) + 12
+                  Width: =3
+                  Height: =24
+                  Fill: =varTheme.Accent
+                  BorderThickness: =0
+          Variant: ManualLayout
