@@ -815,7 +815,7 @@ Screens:
                       Variant: ManualLayout
                 Variant: ManualLayout
           Variant: AutoLayout
-      - conRDHomeNav:
+      - rdHomeUnifiedNavPanel:
           Control: GroupContainer@1.5.0
           Properties:
             X: =0
@@ -825,7 +825,7 @@ Screens:
             Fill: =varTheme.Surface
             Visible: =Parent.Width >= 1000 || ctxRDHomeNavOpen
           Children:
-            - lblRDHomeNavSection:
+            - rdHomeUnifiedNavSection:
                 Control: Label@2.5.1
                 Properties:
                   Text: ="WORKSPACES"
@@ -837,7 +837,7 @@ Screens:
                   Color: =varTheme.TextMuted
                   Font: =Font.'Open Sans'
                   Visible: =ctxRDHomeNavOpen
-            - btnRDHomeNavDashboard:
+            - rdHomeUnifiedNavDashboardButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -856,7 +856,7 @@ Screens:
                   Visible: =true
                   BorderThickness: =0
                   Tooltip: ="Dashboard"
-            - icoRDHomeNavDashboard:
+            - rdHomeUnifiedNavDashboardIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
                   Icon: =Icon.Home
@@ -864,13 +864,13 @@ Screens:
                   Y: =(64) + 13
                   Width: =24
                   Height: =24
-                  Color: =varTheme.TextMuted
-                  OnSelect: =Select(btnRDHomeNavDashboard)
+                  Color: =varTheme.Accent
+                  OnSelect: =Select(rdHomeUnifiedNavDashboardButton)
                   Tooltip: ="Dashboard"
                   AccessibleLabel: ="Dashboard"
                   TabIndex: =0
                   Visible: =true
-            - lblRDHomeNavDashboard:
+            - rdHomeUnifiedNavDashboardLabel:
                 Control: Label@2.5.1
                 Properties:
                   Text: ="Dashboard"
@@ -882,9 +882,19 @@ Screens:
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
                   Visible: =ctxRDHomeNavOpen && true
-                  OnSelect: =Select(btnRDHomeNavDashboard)
+                  OnSelect: =Select(rdHomeUnifiedNavDashboardButton)
                   FontWeight: =FontWeight.Semibold
-            - btnRDHomeNavQueue:
+            - rdHomeUnifiedNavActiveMark:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =8
+                  Y: =(64) + 12
+                  Width: =3
+                  Height: =24
+                  Fill: =varTheme.Accent
+                  BorderThickness: =0
+                  Visible: =true
+            - rdHomeUnifiedNavQueueButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -903,7 +913,7 @@ Screens:
                   Visible: =varRDCanDispatch
                   BorderThickness: =0
                   Tooltip: ="Dispatch Queue"
-            - icoRDHomeNavQueue:
+            - rdHomeUnifiedNavQueueIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
                   Icon: =Icon.History
@@ -912,12 +922,12 @@ Screens:
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
-                  OnSelect: =Select(btnRDHomeNavQueue)
+                  OnSelect: =Select(rdHomeUnifiedNavQueueButton)
                   Tooltip: ="Dispatch Queue"
                   AccessibleLabel: ="Dispatch Queue"
                   TabIndex: =0
                   Visible: =varRDCanDispatch
-            - lblRDHomeNavQueue:
+            - rdHomeUnifiedNavQueueLabel:
                 Control: Label@2.5.1
                 Properties:
                   Text: ="Dispatch Queue"
@@ -929,9 +939,9 @@ Screens:
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
                   Visible: =ctxRDHomeNavOpen && varRDCanDispatch
-                  OnSelect: =Select(btnRDHomeNavQueue)
+                  OnSelect: =Select(rdHomeUnifiedNavQueueButton)
                   FontWeight: =FontWeight.Normal
-            - btnRDHomeNavRoutes:
+            - rdHomeUnifiedNavRoutesButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -950,7 +960,7 @@ Screens:
                   Visible: =varRDCanDispatch
                   BorderThickness: =0
                   Tooltip: ="Route Planning"
-            - icoRDHomeNavRoutes:
+            - rdHomeUnifiedNavRoutesIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
                   Icon: =Icon.CalendarBlank
@@ -959,12 +969,12 @@ Screens:
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
-                  OnSelect: =Select(btnRDHomeNavRoutes)
+                  OnSelect: =Select(rdHomeUnifiedNavRoutesButton)
                   Tooltip: ="Route Planning"
                   AccessibleLabel: ="Route Planning"
                   TabIndex: =0
                   Visible: =varRDCanDispatch
-            - lblRDHomeNavRoutes:
+            - rdHomeUnifiedNavRoutesLabel:
                 Control: Label@2.5.1
                 Properties:
                   Text: ="Route Planning"
@@ -976,9 +986,9 @@ Screens:
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
                   Visible: =ctxRDHomeNavOpen && varRDCanDispatch
-                  OnSelect: =Select(btnRDHomeNavRoutes)
+                  OnSelect: =Select(rdHomeUnifiedNavRoutesButton)
                   FontWeight: =FontWeight.Normal
-            - btnRDHomeNavFleet:
+            - rdHomeUnifiedNavFleetButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -997,7 +1007,7 @@ Screens:
                   Visible: =varRDOpsAdmin
                   BorderThickness: =0
                   Tooltip: ="Fleet"
-            - icoRDHomeNavFleet:
+            - rdHomeUnifiedNavFleetIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
                   Icon: =Icon.Shop
@@ -1006,12 +1016,12 @@ Screens:
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
-                  OnSelect: =Select(btnRDHomeNavFleet)
+                  OnSelect: =Select(rdHomeUnifiedNavFleetButton)
                   Tooltip: ="Fleet"
                   AccessibleLabel: ="Fleet"
                   TabIndex: =0
                   Visible: =varRDOpsAdmin
-            - lblRDHomeNavFleet:
+            - rdHomeUnifiedNavFleetLabel:
                 Control: Label@2.5.1
                 Properties:
                   Text: ="Fleet"
@@ -1023,9 +1033,9 @@ Screens:
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
                   Visible: =ctxRDHomeNavOpen && varRDOpsAdmin
-                  OnSelect: =Select(btnRDHomeNavFleet)
+                  OnSelect: =Select(rdHomeUnifiedNavFleetButton)
                   FontWeight: =FontWeight.Normal
-            - btnRDHomeNavSettings:
+            - rdHomeUnifiedNavSettingsButton:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
@@ -1044,7 +1054,7 @@ Screens:
                   Visible: =varRDCanDispatch
                   BorderThickness: =0
                   Tooltip: ="Settings"
-            - icoRDHomeNavSettings:
+            - rdHomeUnifiedNavSettingsIcon:
                 Control: Classic/Icon@2.5.0
                 Properties:
                   Icon: =Icon.Settings
@@ -1053,12 +1063,12 @@ Screens:
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
-                  OnSelect: =Select(btnRDHomeNavSettings)
+                  OnSelect: =Select(rdHomeUnifiedNavSettingsButton)
                   Tooltip: ="Settings"
                   AccessibleLabel: ="Settings"
                   TabIndex: =0
                   Visible: =varRDCanDispatch
-            - lblRDHomeNavSettings:
+            - rdHomeUnifiedNavSettingsLabel:
                 Control: Label@2.5.1
                 Properties:
                   Text: ="Settings"
@@ -1070,15 +1080,6 @@ Screens:
                   Color: =varTheme.Text
                   Font: =Font.'Open Sans'
                   Visible: =ctxRDHomeNavOpen && varRDCanDispatch
-                  OnSelect: =Select(btnRDHomeNavSettings)
+                  OnSelect: =Select(rdHomeUnifiedNavSettingsButton)
                   FontWeight: =FontWeight.Normal
-            - recRDHomeActive:
-                Control: Rectangle@2.3.0
-                Properties:
-                  X: =8
-                  Y: =76
-                  Width: =3
-                  Height: =24
-                  Fill: =varTheme.Accent
-                  BorderThickness: =0
           Variant: ManualLayout
