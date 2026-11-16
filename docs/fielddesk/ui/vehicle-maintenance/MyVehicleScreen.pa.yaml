@@ -92,7 +92,8 @@ Screens:
         );
         Set(varFDVehicleLoading, false);
         UpdateContext({ctxFDMileageOpen: false}); Set(varFDMileageSaving, false);
-        UpdateContext({ctxFDIssueOpen: false}); Set(varFDIssueSaving, false)
+        UpdateContext({ctxFDIssueOpen: false}); Set(varFDIssueSaving, false);
+        UpdateContext({ctxFDServiceOpen: false}); Set(varFDServiceSaving, false)
     Children:
       - lblVehicleTitle:
           Control: Label@2.5.1
@@ -120,7 +121,7 @@ Screens:
             HoverFill: =ColorFade(Self.Fill, -10%)
             HoverColor: =Self.Color
             OnSelect: =Navigate(MoreScreen, ScreenTransition.None)
-            DisplayMode: =If(ctxFDMileageOpen || ctxFDIssueOpen, DisplayMode.Disabled, DisplayMode.Edit)
+            DisplayMode: =If(ctxFDMileageOpen || ctxFDIssueOpen || ctxFDServiceOpen, DisplayMode.Disabled, DisplayMode.Edit)
       - btnVehicleRefresh:
           Control: Classic/Button@2.2.0
           Properties:
@@ -133,7 +134,7 @@ Screens:
             Fill: =varFDTheme.Accent
             Color: =varFDTheme.OnAccent
             BorderColor: =varFDTheme.Border
-            DisplayMode: =If(ctxFDMileageOpen || ctxFDIssueOpen, DisplayMode.Disabled, If(varFDVehicleLoading, DisplayMode.Disabled, DisplayMode.Edit))
+            DisplayMode: =If(ctxFDMileageOpen || ctxFDIssueOpen || ctxFDServiceOpen, DisplayMode.Disabled, If(varFDVehicleLoading, DisplayMode.Disabled, DisplayMode.Edit))
             OnSelect: |-
               =Set(varFDVehicleLoading, true);
               Set(varFDVehicleLoadFailed, false);
@@ -301,9 +302,14 @@ Screens:
                       Properties:
                         Text: |-
                           =With(
-                              {planned: First(Sort(Filter(colFDVehicleHistory, EventKind = "Service" && Status in ["Planned", "Scheduled", "In Progress"]), EventDate, SortOrder.Ascending))},
+                              {
+                                  planned: First(Sort(Filter(colFDVehicleHistory, EventKind = "Service" && Status in ["Planned", "Scheduled", "In Progress"]), EventDate, SortOrder.Ascending)),
+                                  reminder: First(Sort(Filter(colFDVehicleHistory, EventKind = "Service" && Status = "Completed" && (!IsBlank(DueDate) || !IsBlank(DueMileage))), EventDate, SortOrder.Descending))
+                              },
                               "Upcoming service" & Char(10) &
-                              If(IsBlank(planned.Summary), "No planned service recorded", planned.Summary & If(IsBlank(planned.EventDate), " • Date not set", " • " & Text(planned.EventDate, "mmm d, yyyy")))
+                              If(!IsBlank(planned.Summary), planned.Summary & If(IsBlank(planned.EventDate), " • Date not set", " • " & Text(planned.EventDate, "mmm d, yyyy")),
+                                 !IsBlank(reminder.Summary), reminder.Summary & " • " & Concat(Filter(Table({Part: If(IsBlank(reminder.DueMileage), "", Text(reminder.DueMileage, "#,##0") & " mi")}, {Part: If(IsBlank(reminder.DueDate), "", Text(reminder.DueDate, "mmm d, yyyy"))}), !IsBlank(Part)), Part, " • "),
+                                 "No planned service recorded")
                           )
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =268 * Max(1, Min(App.Width, App.Height) / 430)
@@ -347,9 +353,10 @@ Screens:
                         BorderColor: =varFDTheme.Border
                         HoverFill: =ColorFade(Self.Fill, -10%)
                         HoverColor: =Self.Color
-                        OnSelect: =false
-                        DisplayMode: =DisplayMode.Disabled
-                        Tooltip: ="Entry forms will be connected next."
+                        OnSelect: |-
+                          =Set(varFDServiceEntryKey, "FD-SVC-" & Text(GUID())); UpdateContext({ctxFDServiceOpen: true}); Reset(drpFDServiceType); Reset(dpFDServiceDate); Reset(txtFDServiceMileage); Reset(txtFDServiceWork); Reset(txtFDServiceProvider); Reset(txtFDServiceInvoice); Reset(txtFDServiceCost); Reset(drpFDServiceReminder); Reset(dpFDServiceDue); Reset(txtFDServiceDueMileage)
+                        DisplayMode: =If(varFDVehicleLoading || varFDVehicleLoadFailed || IsBlank(varFDVehicleRecord.'Unit Number') || IsBlank(varCurrentTechnician.arcom_technicianid), DisplayMode.Disabled, DisplayMode.Edit)
+                        Tooltip: ="Record completed vehicle maintenance"
                   - btnVehicleIssue:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -486,7 +493,7 @@ Screens:
             TextColor: =varFDTheme.TextMuted
             AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
             BorderColor: =varFDTheme.Border
-            Visible: =!(ctxFDMileageOpen || ctxFDIssueOpen)
+            Visible: =!(ctxFDMileageOpen || ctxFDIssueOpen || ctxFDServiceOpen)
       - recFDMileageShade:
           Control: Rectangle@2.3.0
           Properties:
@@ -929,5 +936,422 @@ Screens:
                               )
                           )
                         DisplayMode: =If(varFDIssueSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                Variant: ManualLayout
+          Variant: AutoLayout
+      - recFDServiceShade:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(0,0,0,0.65)
+            BorderThickness: =0
+            Visible: =ctxFDServiceOpen
+      - conFDServiceDialog:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =20 * Max(1, Min(App.Width, App.Height) / 430)
+            Y: =12 * Max(1, Min(App.Width, App.Height) / 430)
+            Width: =Parent.Width - 40 * Max(1, Min(App.Width, App.Height) / 430)
+            Height: =Parent.Height - 24 * Max(1, Min(App.Width, App.Height) / 430)
+            Fill: =varFDTheme.Surface
+            Visible: =ctxFDServiceOpen
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conFDServiceContent:
+                Control: GroupContainer@1.5.0
+                Properties:
+                  Width: =Parent.Width
+                  Height: =1180 * Max(1, Min(App.Width, App.Height) / 430)
+                  FillPortions: =0
+                  LayoutMinHeight: =0
+                  Fill: =varFDTheme.Surface
+                Children:
+                  - lblFDServiceTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Record completed service"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =40 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =19 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - lblFDServiceVehicle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =varFDVehicleRecord.'Unit Number' & " • " & varFDVehicleRecord.'Vehicle Name'
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =58 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =52 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - lbldrpFDServiceType:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Service type *"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =118 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - drpFDServiceType:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Items: =Choices('Vehicle Maintenance Records'.'Maintenance Type')
+                        Default: ="Other"
+                        Y: =152 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        ChevronBackground: =varFDTheme.Accent
+                        ChevronFill: =varFDTheme.OnAccent
+                        SelectionColor: =varFDTheme.OnAccent
+                        SelectionFill: =varFDTheme.Accent
+                  - lbldpFDServiceDate:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Service date *"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =206 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - dpFDServiceDate:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        DefaultDate: =Today()
+                        Y: =240 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        IconBackground: =varFDTheme.Accent
+                        IconFill: =varFDTheme.OnAccent
+                  - lbltxtFDServiceMileage:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Mileage at service (optional)"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =294 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - txtFDServiceMileage:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Default: =If(IsBlank(varFDVehicleRecord.'Current Mileage'), "", Text(varFDVehicleRecord.'Current Mileage', "0"))
+                        HintText: ="Whole miles"
+                        Y: =328 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Format: =TextFormat.Number
+                  - lbltxtFDServiceWork:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Work performed *"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =382 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - txtFDServiceWork:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Default: =""
+                        HintText: ="Describe the maintenance or repair"
+                        Y: =416 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =88 * Max(1, Min(App.Width, App.Height) / 430)
+                        Mode: =TextMode.MultiLine
+                  - lbltxtFDServiceProvider:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Service provider (optional)"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =514 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - txtFDServiceProvider:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Default: =""
+                        HintText: ="Shop or person who performed the work"
+                        Y: =548 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                  - lbltxtFDServiceInvoice:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Invoice number (optional)"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =602 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - txtFDServiceInvoice:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Default: =""
+                        HintText: =""
+                        Y: =636 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                  - lbltxtFDServiceCost:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Total cost (optional)"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =690 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - txtFDServiceCost:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Default: =""
+                        HintText: ="0.00"
+                        Y: =724 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Format: =TextFormat.Number
+                  - lbldrpFDServiceReminder:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Next-service reminder"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =778 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - drpFDServiceReminder:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Items: =["None", "Date", "Mileage", "Date and mileage"]
+                        Default: ="None"
+                        Y: =812 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        ChevronBackground: =varFDTheme.Accent
+                        ChevronFill: =varFDTheme.OnAccent
+                        SelectionColor: =varFDTheme.OnAccent
+                        SelectionFill: =varFDTheme.Accent
+                  - lbldpFDServiceDue:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Next due date"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =866 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Visible: =drpFDServiceReminder.Selected.Value in ["Date", "Date and mileage"]
+                  - dpFDServiceDue:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        DefaultDate: =DateAdd(Today(), 90, TimeUnit.Days)
+                        Y: =900 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        IconBackground: =varFDTheme.Accent
+                        IconFill: =varFDTheme.OnAccent
+                        Visible: =drpFDServiceReminder.Selected.Value in ["Date", "Date and mileage"]
+                  - lbltxtFDServiceDueMileage:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Next due mileage"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =954 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Visible: =drpFDServiceReminder.Selected.Value in ["Mileage", "Date and mileage"]
+                  - txtFDServiceDueMileage:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        BorderColor: =varFDTheme.Border
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                        Default: =""
+                        HintText: ="Whole miles"
+                        Y: =988 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Format: =TextFormat.Number
+                        Visible: =drpFDServiceReminder.Selected.Value in ["Mileage", "Date and mileage"]
+                  - lblFDServiceHelp:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Saves a completed maintenance record. Use Mileage to update the vehicle’s current odometer."
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =1042 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
+                        Height: =62 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =11 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                  - btnFDServiceCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Cancel"
+                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =1116 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =(Parent.Width - 60 * Max(1, Min(App.Width, App.Height) / 430)) / 2
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Fill: =varFDTheme.SurfaceAlt
+                        Color: =varFDTheme.Text
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: |-
+                          =UpdateContext({ctxFDServiceOpen: false}); Set(varFDServiceEntryKey, Blank())
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                  - btnFDServiceSave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varFDServiceSaving, "Saving…", "Save service")
+                        X: =Parent.Width / 2 + 6 * Max(1, Min(App.Width, App.Height) / 430)
+                        Y: =1116 * Max(1, Min(App.Width, App.Height) / 430)
+                        Width: =(Parent.Width - 60 * Max(1, Min(App.Width, App.Height) / 430)) / 2
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+                        Fill: =varFDTheme.Accent
+                        Color: =varFDTheme.OnAccent
+                        BorderColor: =varFDTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: |-
+                          =If(!varFDServiceSaving,
+                              If(
+                                  IsBlank(Trim(txtFDServiceWork.Text)), Notify("Describe the work performed.", NotificationType.Warning),
+                                  IsBlank(drpFDServiceType.Selected.Value), Notify("Choose a service type.", NotificationType.Warning),
+                                  IsBlank(dpFDServiceDate.SelectedDate) || dpFDServiceDate.SelectedDate > Today(), Notify("Choose today or an earlier service date.", NotificationType.Warning),
+                                  !IsBlank(Trim(txtFDServiceMileage.Text)) && !IsNumeric(txtFDServiceMileage.Text), Notify("Enter whole miles or leave service mileage blank.", NotificationType.Warning),
+                                  !IsBlank(Trim(txtFDServiceCost.Text)) && !IsNumeric(txtFDServiceCost.Text), Notify("Enter a valid total cost or leave it blank.", NotificationType.Warning),
+                                  drpFDServiceReminder.Selected.Value in ["Mileage", "Date and mileage"] && (IsBlank(Trim(txtFDServiceDueMileage.Text)) || !IsNumeric(txtFDServiceDueMileage.Text)), Notify("Enter the next due mileage.", NotificationType.Warning),
+                                  With({miles: If(IsBlank(Trim(txtFDServiceMileage.Text)), Blank(), Value(txtFDServiceMileage.Text)), cost: If(IsBlank(Trim(txtFDServiceCost.Text)), Blank(), Value(txtFDServiceCost.Text)), dueMiles: If(drpFDServiceReminder.Selected.Value in ["Mileage", "Date and mileage"], Value(txtFDServiceDueMileage.Text), Blank()), dueDate: If(drpFDServiceReminder.Selected.Value in ["Date", "Date and mileage"], dpFDServiceDue.SelectedDate, Blank())},
+                                      If(
+                                          !IsBlank(miles) && (miles < 0 || miles > 2147483647 || miles <> RoundDown(miles, 0)), Notify("Service mileage must be a non-negative whole number within the supported range.", NotificationType.Warning),
+                                          !IsBlank(cost) && (cost < 0 || cost <> Round(cost, 2)), Notify("Cost must be non-negative with up to two decimal places.", NotificationType.Warning),
+                                          !IsBlank(dueMiles) && (dueMiles < 0 || dueMiles > 2147483647 || dueMiles <> RoundDown(dueMiles, 0) || (!IsBlank(miles) && dueMiles <= miles)), Notify("Next due mileage must be a whole number greater than the service mileage.", NotificationType.Warning),
+                                          drpFDServiceReminder.Selected.Value in ["Date", "Date and mileage"] && (IsBlank(dueDate) || dueDate <= dpFDServiceDate.SelectedDate), Notify("Next due date must be after the service date.", NotificationType.Warning),
+                                          IsBlank(varFDVehicleRecord.'Unit Number'), Notify("Close and refresh the vehicle before recording service.", NotificationType.Error),
+                                          IsBlank(LookUp(Choices('Vehicle Maintenance Records'.'Maintenance Status'), Text(Value) = "Completed").Value), Notify("Refresh Vehicle Maintenance Records in the Data pane and check the Completed status choice.", NotificationType.Error),
+                                          Set(varFDServiceSaving, true);
+                                          IfError(
+                                              Set(varFDServiceSavedRecord,
+                                                  Patch('Vehicle Maintenance Records',
+                                                      Coalesce(LookUp('Vehicle Maintenance Records', 'Vehicle Maintenance Record Name' = varFDServiceEntryKey), Defaults('Vehicle Maintenance Records')),
+                                                      {
+                                                          'Vehicle Maintenance Record Name': varFDServiceEntryKey,
+                                                          Vehicle: varFDVehicleRecord,
+                                                          'Maintenance Type': drpFDServiceType.Selected.Value,
+                                                          'Maintenance Status': LookUp(Choices('Vehicle Maintenance Records'.'Maintenance Status'), Text(Value) = "Completed").Value,
+                                                          'Service Date': dpFDServiceDate.SelectedDate,
+                                                          'Service Mileage': miles,
+                                                          'Work Performed': Trim(txtFDServiceWork.Text),
+                                                          'Service Provider': Trim(txtFDServiceProvider.Text),
+                                                          'Invoice Number': Trim(txtFDServiceInvoice.Text),
+                                                          'Total Cost': cost,
+                                                          'Next Due Date': dueDate,
+                                                          'Next Due Mileage': dueMiles
+                                                      }
+                                                  )
+                                              );
+                                              UpdateContext({ctxFDServiceOpen: false});
+                                              Set(varFDServiceEntryKey, Blank());
+                                              Notify("Completed service saved.", NotificationType.Success);
+                                              Select(btnVehicleRefresh);
+                                              true,
+                                              Notify("Service could not be saved. Your entries are still here. " & FirstError.Message, NotificationType.Error);
+                                              false
+                                          );
+                                          Set(varFDServiceSaving, false)
+                                      )
+                                  )
+                              )
+                          )
+                        DisplayMode: =If(varFDServiceSaving, DisplayMode.Disabled, DisplayMode.Edit)
                 Variant: ManualLayout
           Variant: AutoLayout
