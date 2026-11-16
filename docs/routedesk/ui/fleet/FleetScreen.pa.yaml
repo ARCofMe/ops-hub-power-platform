@@ -1145,7 +1145,7 @@ Screens:
                   HoverFill: =ColorFade(Self.Fill, -10%)
                   HoverColor: =Self.Color
                   OnSelect: |-
-                    ==If(!varFleetIssueReviewSaving,
+                    =If(!varFleetIssueReviewSaving,
                         If(
                             !varRDOpsAdmin, Notify("Ops Hub Admin access is required to review vehicle issues.", NotificationType.Error),
                             IsBlank(drpFleetReviewStatus.Selected.Value) || IsBlank(drpFleetReviewSeverity.Selected.Value) || IsBlank(drpFleetReviewConcern.Selected.Value), Notify("Select a status, severity, and vehicle use concern.", NotificationType.Warning),
