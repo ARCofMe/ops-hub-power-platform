@@ -5,16 +5,92 @@ Screens:
       LoadingSpinnerColor: =varFDTheme.Accent
       OnVisible: |-
         =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
-        If(
-            !Coalesce(varFDVehiclePreviewLoaded, false),
-            Set(varFDVehiclePreview, {VehicleCode: "DEMO-01", VehicleName: "Sample service van", Plate: "DEMO", Mileage: 52480, NextServiceMileage: 55000, NextServiceDate: DateAdd(Today(), 30, TimeUnit.Days)});
-            ClearCollect(colFDVehiclePreviewEvents,
-                {EventId: GUID(), EventKind: "Service", EventDate: DateAdd(Today(), -21, TimeUnit.Days), Summary: "Oil and filter change", Details: "Sample maintenance entry", Mileage: 51000, Status: "Recorded"},
-                {EventId: GUID(), EventKind: "Service", EventDate: DateAdd(Today(), -60, TimeUnit.Days), Summary: "Tire rotation and inspection", Details: "Sample maintenance entry", Mileage: 49000, Status: "Recorded"}
+        Set(varFDVehicleLoading, true);
+        Set(varFDVehicleLoadFailed, false);
+        Set(varFDVehicleRecord, Blank());
+        Clear(colFDCurrentVehicleAssignments);
+        Clear(colFDVehicleHistory);
+        IfError(
+            Refresh('Vehicle Assignments');
+            Refresh(Vehicles);
+            Refresh('Vehicle Mileage Logs');
+            Refresh('Vehicle Maintenance Records');
+            Refresh('Vehicle Issues');
+            If(
+                !IsBlank(varCurrentTechnician.arcom_technicianid),
+                ClearCollect(
+                    colFDCurrentVehicleAssignments,
+                    FirstN(
+                        Filter(
+                            'Vehicle Assignments',
+                            Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
+                            'Effective From' <= Now(),
+                            IsBlank('Effective To') || 'Effective To' > Now()
+                        ),
+                        2
+                    )
+                )
             );
-            Set(varFDVehiclePreviewLoaded, true)
+            If(
+                CountRows(colFDCurrentVehicleAssignments) = 1,
+                Set(
+                    varFDVehicleRecord,
+                    LookUp(
+                        Vehicles,
+                        'Unit Number' = First(colFDCurrentVehicleAssignments).Vehicle.'Unit Number'
+                    )
+                )
+            );
+            If(
+                !IsBlank(varFDVehicleRecord.'Unit Number'),
+                ClearCollect(
+                    colFDVehicleHistory,
+                    ForAll(
+                        Filter('Vehicle Maintenance Records', Vehicle.'Unit Number' = varFDVehicleRecord.'Unit Number') As service,
+                        {
+                            EventKind: "Service",
+                            EventDate: Coalesce(service.'Service Date', service.'Scheduled Date'),
+                            Summary: Text(service.'Maintenance Type'),
+                            Details: service.'Work Performed',
+                            Mileage: service.'Service Mileage',
+                            Status: Text(service.'Maintenance Status'),
+                            DueMileage: service.'Next Due Mileage',
+                            DueDate: service.'Next Due Date'
+                        }
+                    )
+                );
+                Collect(
+                    colFDVehicleHistory,
+                    ForAll(
+                        Filter('Vehicle Mileage Logs', Vehicle.'Unit Number' = varFDVehicleRecord.'Unit Number') As reading,
+                        {
+                            EventKind: "Mileage", EventDate: reading.'Recorded On',
+                            Summary: "Odometer reading", Details: Text(reading.'Reading Source'),
+                            Mileage: reading.Mileage, Status: "Recorded",
+                            DueMileage: Blank(), DueDate: Blank()
+                        }
+                    )
+                );
+                Collect(
+                    colFDVehicleHistory,
+                    ForAll(
+                        Filter('Vehicle Issues', Vehicle.'Unit Number' = varFDVehicleRecord.'Unit Number') As issue,
+                        {
+                            EventKind: "Issue", EventDate: issue.'Reported On',
+                            Summary: Left(issue.'Issue Description', 80), Details: issue.'Issue Description',
+                            Mileage: issue.'Reported Mileage', Status: Text(issue.'Issue Status'),
+                            DueMileage: Blank(), DueDate: Blank()
+                        }
+                    )
+                )
+            );
+            true,
+            Set(varFDVehicleLoadFailed, true);
+            Clear(colFDVehicleHistory);
+            Notify("Vehicle data could not be loaded. Choose Refresh to retry.", NotificationType.Error);
+            false
         );
-        UpdateContext({ctxVehicleEntryOpen: false, ctxVehicleEntryMode: "Mileage"})
+        Set(varFDVehicleLoading, false)
     Children:
       - lblVehicleTitle:
           Control: Label@2.5.1
@@ -42,7 +118,106 @@ Screens:
             HoverFill: =ColorFade(Self.Fill, -10%)
             HoverColor: =Self.Color
             OnSelect: =Navigate(MoreScreen, ScreenTransition.None)
-            DisplayMode: =If(ctxVehicleEntryOpen, DisplayMode.Disabled, DisplayMode.Edit)
+      - btnVehicleRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Refresh"
+            X: =Parent.Width - 136 * Max(1, Min(App.Width, App.Height) / 430)
+            Y: =66 * Max(1, Min(App.Width, App.Height) / 430)
+            Width: =112 * Max(1, Min(App.Width, App.Height) / 430)
+            Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+            Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
+            Fill: =varFDTheme.Accent
+            Color: =varFDTheme.OnAccent
+            BorderColor: =varFDTheme.Border
+            DisplayMode: =If(varFDVehicleLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            OnSelect: |-
+              =Set(varFDVehicleLoading, true);
+              Set(varFDVehicleLoadFailed, false);
+              Set(varFDVehicleRecord, Blank());
+              Clear(colFDCurrentVehicleAssignments);
+              Clear(colFDVehicleHistory);
+              IfError(
+                  Refresh('Vehicle Assignments');
+                  Refresh(Vehicles);
+                  Refresh('Vehicle Mileage Logs');
+                  Refresh('Vehicle Maintenance Records');
+                  Refresh('Vehicle Issues');
+                  If(
+                      !IsBlank(varCurrentTechnician.arcom_technicianid),
+                      ClearCollect(
+                          colFDCurrentVehicleAssignments,
+                          FirstN(
+                              Filter(
+                                  'Vehicle Assignments',
+                                  Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid,
+                                  'Effective From' <= Now(),
+                                  IsBlank('Effective To') || 'Effective To' > Now()
+                              ),
+                              2
+                          )
+                      )
+                  );
+                  If(
+                      CountRows(colFDCurrentVehicleAssignments) = 1,
+                      Set(
+                          varFDVehicleRecord,
+                          LookUp(
+                              Vehicles,
+                              'Unit Number' = First(colFDCurrentVehicleAssignments).Vehicle.'Unit Number'
+                          )
+                      )
+                  );
+                  If(
+                      !IsBlank(varFDVehicleRecord.'Unit Number'),
+                      ClearCollect(
+                          colFDVehicleHistory,
+                          ForAll(
+                              Filter('Vehicle Maintenance Records', Vehicle.'Unit Number' = varFDVehicleRecord.'Unit Number') As service,
+                              {
+                                  EventKind: "Service",
+                                  EventDate: Coalesce(service.'Service Date', service.'Scheduled Date'),
+                                  Summary: Text(service.'Maintenance Type'),
+                                  Details: service.'Work Performed',
+                                  Mileage: service.'Service Mileage',
+                                  Status: Text(service.'Maintenance Status'),
+                                  DueMileage: service.'Next Due Mileage',
+                                  DueDate: service.'Next Due Date'
+                              }
+                          )
+                      );
+                      Collect(
+                          colFDVehicleHistory,
+                          ForAll(
+                              Filter('Vehicle Mileage Logs', Vehicle.'Unit Number' = varFDVehicleRecord.'Unit Number') As reading,
+                              {
+                                  EventKind: "Mileage", EventDate: reading.'Recorded On',
+                                  Summary: "Odometer reading", Details: Text(reading.'Reading Source'),
+                                  Mileage: reading.Mileage, Status: "Recorded",
+                                  DueMileage: Blank(), DueDate: Blank()
+                              }
+                          )
+                      );
+                      Collect(
+                          colFDVehicleHistory,
+                          ForAll(
+                              Filter('Vehicle Issues', Vehicle.'Unit Number' = varFDVehicleRecord.'Unit Number') As issue,
+                              {
+                                  EventKind: "Issue", EventDate: issue.'Reported On',
+                                  Summary: Left(issue.'Issue Description', 80), Details: issue.'Issue Description',
+                                  Mileage: issue.'Reported Mileage', Status: Text(issue.'Issue Status'),
+                                  DueMileage: Blank(), DueDate: Blank()
+                              }
+                          )
+                      )
+                  );
+                  true,
+                  Set(varFDVehicleLoadFailed, true);
+                  Clear(colFDVehicleHistory);
+                  Notify("Vehicle data could not be loaded. Choose Refresh to retry.", NotificationType.Error);
+                  false
+              );
+              Set(varFDVehicleLoading, false)
       - conVehicleScroll:
           Control: GroupContainer@1.5.0
           Properties:
@@ -66,21 +241,21 @@ Screens:
                   - lblVehiclePreview:
                       Control: Label@2.5.1
                       Properties:
-                        Text: ="DESIGN PREVIEW • SAMPLE VEHICLE"
+                        Text: =If(varFDVehicleLoading, "Loading vehicle…", varFDVehicleLoadFailed, "Vehicle data could not be loaded", IsBlank(varCurrentTechnician.arcom_technicianid), "Technician profile is not mapped", CountRows(colFDCurrentVehicleAssignments) = 0, "No current vehicle assignment", CountRows(colFDCurrentVehicleAssignments) > 1, "Multiple current assignments — contact the office", IsBlank(varFDVehicleRecord.'Unit Number'), "Assigned vehicle could not be found", "Assigned vehicle")
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =8 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =38 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =11 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =If(varFDDark, RGBA(253,230,138,1), RGBA(120,53,15,1))
+                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
+                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
+                        Color: =varFDTheme.Text
                         Font: =Font.'Open Sans'
-                        Fill: =If(varFDDark, RGBA(69,45,15,1), RGBA(254,243,199,1))
+                        Fill: =varFDTheme.SurfaceAlt
                         PaddingLeft: =10 * Max(1, Min(App.Width, App.Height) / 430)
                   - lblVehicleIdentity:
                       Control: Label@2.5.1
                       Properties:
                         Text: |-
-                          =varFDVehiclePreview.VehicleCode & " • " & varFDVehiclePreview.VehicleName & Char(10) & "Plate: " & varFDVehiclePreview.Plate
+                          =If(IsBlank(varFDVehicleRecord.'Unit Number'), "No vehicle available", varFDVehicleRecord.'Unit Number' & " • " & varFDVehicleRecord.'Vehicle Name' & Char(10) & "Plate: " & Coalesce(varFDVehicleRecord.'License Plate', "Not recorded") & " • " & Text(varFDVehicleRecord.'Vehicle Status'))
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =58 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
@@ -95,7 +270,8 @@ Screens:
                   - lblVehicleDriver:
                       Control: Label@2.5.1
                       Properties:
-                        Text: ="Viewing as " & Coalesce(varCurrentTechnician.'Technician Name', User().FullName)
+                        Text: |-
+                          ="Technician: " & Coalesce(varCurrentTechnician.'Technician Name', User().FullName)
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =142 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
@@ -106,7 +282,7 @@ Screens:
                   - lblVehicleMileage:
                       Control: Label@2.5.1
                       Properties:
-                        Text: ="Current mileage" & Char(10) & Text(varFDVehiclePreview.Mileage, "#,##0") & " mi"
+                        Text: ="Current mileage" & Char(10) & If(IsBlank(varFDVehicleRecord.'Current Mileage'), "Not recorded", Text(varFDVehicleRecord.'Current Mileage', "#,##0") & " mi")
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =186 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
@@ -120,7 +296,12 @@ Screens:
                   - lblVehicleDue:
                       Control: Label@2.5.1
                       Properties:
-                        Text: ="Next planned service" & Char(10) & Text(varFDVehiclePreview.NextServiceMileage, "#,##0") & " mi • " & Text(varFDVehiclePreview.NextServiceDate, "mmm d, yyyy")
+                        Text: |-
+                          =With(
+                              {planned: First(Sort(Filter(colFDVehicleHistory, EventKind = "Service" && Status in ["Planned", "Scheduled", "In Progress"]), EventDate, SortOrder.Ascending))},
+                              "Upcoming service" & Char(10) &
+                              If(IsBlank(planned.Summary), "No planned service recorded", planned.Summary & If(IsBlank(planned.EventDate), " • Date not set", " • " & Text(planned.EventDate, "mmm d, yyyy")))
+                          )
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =268 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
@@ -145,9 +326,9 @@ Screens:
                         BorderColor: =varFDTheme.Border
                         HoverFill: =ColorFade(Self.Fill, -10%)
                         HoverColor: =Self.Color
-                        OnSelect: |-
-                          =UpdateContext({ctxVehicleEntryMode: "Mileage", ctxVehicleEntryOpen: true}); Reset(txtVehicleEntryMileage); Reset(txtVehicleEntryTitle); Reset(txtVehicleEntryDetails); Reset(dpVehicleEntryDate)
-                        DisplayMode: =If(ctxVehicleEntryOpen, DisplayMode.Disabled, DisplayMode.Edit)
+                        OnSelect: =false
+                        DisplayMode: =DisplayMode.Disabled
+                        Tooltip: ="Entry forms will be connected next."
                   - btnVehicleService:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -162,9 +343,9 @@ Screens:
                         BorderColor: =varFDTheme.Border
                         HoverFill: =ColorFade(Self.Fill, -10%)
                         HoverColor: =Self.Color
-                        OnSelect: |-
-                          =UpdateContext({ctxVehicleEntryMode: "Service", ctxVehicleEntryOpen: true}); Reset(txtVehicleEntryMileage); Reset(txtVehicleEntryTitle); Reset(txtVehicleEntryDetails); Reset(dpVehicleEntryDate)
-                        DisplayMode: =If(ctxVehicleEntryOpen, DisplayMode.Disabled, DisplayMode.Edit)
+                        OnSelect: =false
+                        DisplayMode: =DisplayMode.Disabled
+                        Tooltip: ="Entry forms will be connected next."
                   - btnVehicleIssue:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -179,9 +360,9 @@ Screens:
                         BorderColor: =varFDTheme.Border
                         HoverFill: =ColorFade(Self.Fill, -10%)
                         HoverColor: =Self.Color
-                        OnSelect: |-
-                          =UpdateContext({ctxVehicleEntryMode: "Issue", ctxVehicleEntryOpen: true}); Reset(txtVehicleEntryMileage); Reset(txtVehicleEntryTitle); Reset(txtVehicleEntryDetails); Reset(dpVehicleEntryDate)
-                        DisplayMode: =If(ctxVehicleEntryOpen, DisplayMode.Disabled, DisplayMode.Edit)
+                        OnSelect: =false
+                        DisplayMode: =DisplayMode.Disabled
+                        Tooltip: ="Entry forms will be connected next."
                   - drpVehicleHistory:
                       Control: Classic/DropDown@2.3.1
                       Properties:
@@ -199,11 +380,10 @@ Screens:
                         ChevronFill: =varFDTheme.OnAccent
                         SelectionColor: =varFDTheme.OnAccent
                         SelectionFill: =varFDTheme.Accent
-                        DisplayMode: =If(ctxVehicleEntryOpen, DisplayMode.Disabled, DisplayMode.Edit)
                   - galVehicleHistory:
                       Control: Gallery@2.15.0
                       Properties:
-                        Items: =Sort(Filter(colFDVehiclePreviewEvents, EventKind = Switch(drpVehicleHistory.Selected.Value, "Service history", "Service", "Mileage logs", "Mileage", "Issue")), EventDate, SortOrder.Descending)
+                        Items: =Sort(Filter(colFDVehicleHistory, EventKind = Switch(drpVehicleHistory.Selected.Value, "Service history", "Service", "Mileage logs", "Mileage", "Issue")), EventDate, SortOrder.Descending)
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =474 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
@@ -226,7 +406,7 @@ Screens:
                         - lblVehicleEventDate:
                             Control: Label@2.5.1
                             Properties:
-                              Text: =Text(ThisItem.EventDate, "mmm d, yyyy") & " • " & Text(ThisItem.Mileage, "#,##0") & " mi"
+                              Text: =If(IsBlank(ThisItem.EventDate), "Date not recorded", Text(ThisItem.EventDate, "mmm d, yyyy")) & If(IsBlank(ThisItem.Mileage), "", " • " & Text(ThisItem.Mileage, "#,##0") & " mi")
                               X: =12 * Max(1, Min(App.Width, App.Height) / 430)
                               Y: =42 * Max(1, Min(App.Width, App.Height) / 430)
                               Width: =Parent.TemplateWidth - 24 * Max(1, Min(App.Width, App.Height) / 430)
@@ -249,7 +429,7 @@ Screens:
                             Control: Label@2.5.1
                             Properties:
                               Text: |-
-                                =If(ThisItem.EventKind = "Issue", "Status: " & ThisItem.Status, "")
+                                =If(IsBlank(ThisItem.Status), "", "Status: " & ThisItem.Status)
                               X: =12 * Max(1, Min(App.Width, App.Height) / 430)
                               Y: =126 * Max(1, Min(App.Width, App.Height) / 430)
                               Width: =Parent.TemplateWidth - 24 * Max(1, Min(App.Width, App.Height) / 430)
@@ -261,7 +441,7 @@ Screens:
                   - lblVehicleHistoryEmpty:
                       Control: Label@2.5.1
                       Properties:
-                        Text: ="No entries in this preview view."
+                        Text: =If(varFDVehicleLoading, "Loading history…", varFDVehicleLoadFailed, "Vehicle history could not be loaded.", "No records in this view.")
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =482 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
@@ -273,7 +453,7 @@ Screens:
                   - lblVehicleSession:
                       Control: Label@2.5.1
                       Properties:
-                        Text: ="Sample data only. Entries last for this app session."
+                        Text: ="Vehicle history • Loaded records are subject to the app data-row limit."
                         X: =24 * Max(1, Min(App.Width, App.Height) / 430)
                         Y: =galVehicleHistory.Y + Max(galVehicleHistory.Height, 70 * Max(1, Min(App.Width, App.Height) / 430)) + 12 * Max(1, Min(App.Width, App.Height) / 430)
                         Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
@@ -300,208 +480,3 @@ Screens:
             TextColor: =varFDTheme.TextMuted
             AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
             BorderColor: =varFDTheme.Border
-            Visible: =!ctxVehicleEntryOpen
-      - recVehicleEntryShade:
-          Control: Rectangle@2.3.0
-          Properties:
-            X: =0
-            Y: =0
-            Width: =Parent.Width
-            Height: =Parent.Height
-            Fill: =RGBA(0,0,0,0.65)
-            BorderThickness: =0
-            Visible: =ctxVehicleEntryOpen
-      - conVehicleEntryDialog:
-          Control: GroupContainer@1.5.0
-          Properties:
-            X: =20 * Max(1, Min(App.Width, App.Height) / 430)
-            Y: =Max(12 * Max(1, Min(App.Width, App.Height) / 430), (Parent.Height - Self.Height) / 2)
-            Width: =Parent.Width - 40 * Max(1, Min(App.Width, App.Height) / 430)
-            Height: =Min(Parent.Height - 24 * Max(1, Min(App.Width, App.Height) / 430), If(ctxVehicleEntryMode = "Mileage", 284, 540) * Max(1, Min(App.Width, App.Height) / 430))
-            Fill: =varFDTheme.Surface
-            Visible: =ctxVehicleEntryOpen
-            LayoutDirection: =LayoutDirection.Vertical
-            LayoutOverflowY: =LayoutOverflow.Scroll
-          Children:
-            - conVehicleEntryContent:
-                Control: GroupContainer@1.5.0
-                Properties:
-                  Width: =Parent.Width
-                  Height: =If(ctxVehicleEntryMode = "Mileage", 284, 540) * Max(1, Min(App.Width, App.Height) / 430)
-                  FillPortions: =0
-                  LayoutMinHeight: =0
-                  Fill: =varFDTheme.Surface
-                Children:
-                  - lblVehicleEntryTitle:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: =Switch(ctxVehicleEntryMode, "Mileage", "Log mileage", "Service", "Record service", "Report an issue")
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =12 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =42 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =21 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Font: =Font.'Open Sans'
-                        FontWeight: =FontWeight.Semibold
-                  - lblVehicleEntryPreview:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: ="Preview entry — no vehicle records will be changed."
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =62 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =11 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.TextMuted
-                        Font: =Font.'Open Sans'
-                  - lblVehicleEntryMileage:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: ="Odometer reading (whole miles)"
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =116 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Font: =Font.'Open Sans'
-                  - txtVehicleEntryMileage:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        Default: =Text(varFDVehiclePreview.Mileage, "0")
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =150 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =14 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Fill: =varFDTheme.SurfaceAlt
-                        BorderColor: =varFDTheme.Border
-                  - lblVehicleEntrySummary:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: =If(ctxVehicleEntryMode = "Service", "Service performed", "Issue summary")
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =206 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Font: =Font.'Open Sans'
-                        Visible: =ctxVehicleEntryMode <> "Mileage"
-                  - lblVehicleEntryDetails:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: ="Notes (optional)"
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =292 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =28 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =12 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Font: =Font.'Open Sans'
-                        Visible: =ctxVehicleEntryMode <> "Mileage"
-                  - txtVehicleEntryTitle:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        Default: =""
-                        HintText: ="Oil change, tire service, warning light…"
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =240 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Fill: =varFDTheme.SurfaceAlt
-                        BorderColor: =varFDTheme.Border
-                        Visible: =ctxVehicleEntryMode <> "Mileage"
-                  - txtVehicleEntryDetails:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        Default: =""
-                        HintText: ="Add details for the office or service history"
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =326 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =72 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Fill: =varFDTheme.SurfaceAlt
-                        BorderColor: =varFDTheme.Border
-                        Visible: =ctxVehicleEntryMode <> "Mileage"
-                        Mode: =TextMode.MultiLine
-                  - dpVehicleEntryDate:
-                      Control: Classic/DatePicker@2.6.0
-                      Properties:
-                        DefaultDate: =Today()
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =410 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =Parent.Width - 48 * Max(1, Min(App.Width, App.Height) / 430)
-                        Height: =42 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
-                        Color: =varFDTheme.Text
-                        Fill: =varFDTheme.SurfaceAlt
-                        BorderColor: =varFDTheme.Border
-                        IconBackground: =varFDTheme.Accent
-                        IconFill: =varFDTheme.OnAccent
-                        Visible: =ctxVehicleEntryMode <> "Mileage"
-                  - btnVehicleEntryCancel:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        Text: ="Cancel"
-                        X: =24 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =Parent.Height - 66 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =(Parent.Width - 60 * Max(1, Min(App.Width, App.Height) / 430)) / 2
-                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
-                        Fill: =varFDTheme.SurfaceAlt
-                        Color: =varFDTheme.Text
-                        BorderColor: =varFDTheme.Border
-                        HoverFill: =ColorFade(Self.Fill, -10%)
-                        HoverColor: =Self.Color
-                        OnSelect: |-
-                          =UpdateContext({ctxVehicleEntryOpen: false})
-                  - btnVehicleEntrySave:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        Text: ="Add entry"
-                        X: =Parent.Width / 2 + 6 * Max(1, Min(App.Width, App.Height) / 430)
-                        Y: =Parent.Height - 66 * Max(1, Min(App.Width, App.Height) / 430)
-                        Width: =(Parent.Width - 60 * Max(1, Min(App.Width, App.Height) / 430)) / 2
-                        Height: =44 * Max(1, Min(App.Width, App.Height) / 430)
-                        Size: =13 * Max(1, Min(App.Width, App.Height) / 430)
-                        Fill: =varFDTheme.Accent
-                        Color: =varFDTheme.OnAccent
-                        BorderColor: =varFDTheme.Border
-                        HoverFill: =ColorFade(Self.Fill, -10%)
-                        HoverColor: =Self.Color
-                        OnSelect: |-
-                          =If(
-                              !IsNumeric(txtVehicleEntryMileage.Text),
-                              Notify("Enter a valid mileage.", NotificationType.Warning),
-                              With({miles: Value(txtVehicleEntryMileage.Text)},
-                                  If(
-                                      miles < 0 || miles <> RoundDown(miles, 0),
-                                      Notify("Mileage must be a non-negative whole number.", NotificationType.Warning),
-                                      ctxVehicleEntryMode = "Mileage" && miles < varFDVehiclePreview.Mileage,
-                                      Notify("A new reading cannot be below the current mileage.", NotificationType.Warning),
-                                      ctxVehicleEntryMode <> "Mileage" && IsBlank(Trim(txtVehicleEntryTitle.Text)),
-                                      Notify("Enter a service or issue summary.", NotificationType.Warning),
-                                      ctxVehicleEntryMode <> "Mileage" && (IsBlank(dpVehicleEntryDate.SelectedDate) || dpVehicleEntryDate.SelectedDate > Today()),
-                                      Notify("Choose today or an earlier date.", NotificationType.Warning),
-                                      Collect(colFDVehiclePreviewEvents, {
-                                          EventId: GUID(), EventKind: ctxVehicleEntryMode,
-                                          EventDate: If(ctxVehicleEntryMode = "Mileage", Today(), dpVehicleEntryDate.SelectedDate),
-                                          Summary: If(ctxVehicleEntryMode = "Mileage", "Odometer reading", Trim(txtVehicleEntryTitle.Text)),
-                                          Details: If(ctxVehicleEntryMode = "Mileage", "", txtVehicleEntryDetails.Text),
-                                          Mileage: miles, Status: If(ctxVehicleEntryMode = "Issue", "Open", "Recorded")
-                                      });
-                                      If(ctxVehicleEntryMode = "Mileage", Set(varFDVehiclePreview, Patch(varFDVehiclePreview, {Mileage: miles})));
-                                      UpdateContext({ctxVehicleEntryOpen: false});
-                                      Notify("Entry added to this session's sample history.", NotificationType.Success)
-                                  )
-                              )
-                          )
-                Variant: ManualLayout
-          Variant: AutoLayout
