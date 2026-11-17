@@ -323,13 +323,13 @@ Screens:
                                     Height: =24
                                     Color: =varTheme.TextMuted
                                     OnSelect: =Select(rdHomeCardQueueOpen)
-                                    Tooltip: ="Dispatch Queue"
-                                    AccessibleLabel: ="Dispatch Queue"
+                                    Tooltip: ="Dispatch Board"
+                                    AccessibleLabel: ="Dispatch Board"
                                     TabIndex: =0
                               - rdHomeCardQueueTitle:
                                   Control: Label@2.5.1
                                   Properties:
-                                    Text: ="Dispatch Queue"
+                                    Text: ="Dispatch Board"
                                     X: =60
                                     Y: =14
                                     Width: =Parent.Width - 80
@@ -341,7 +341,7 @@ Screens:
                               - rdHomeCardQueueSubtitle:
                                   Control: Label@2.5.1
                                   Properties:
-                                    Text: ="Review requests and readiness"
+                                    Text: ="Appointments and technician activity by day"
                                     X: =20
                                     Y: =58
                                     Width: =Parent.Width - 40
@@ -364,7 +364,7 @@ Screens:
                                     BorderColor: =varTheme.Border
                                     HoverFill: =ColorFade(Self.Fill, -10%)
                                     HoverColor: =Self.Color
-                                    OnSelect: =Navigate(DispatchQueueScreen, ScreenTransition.None)
+                                    OnSelect: =Navigate(DispatchBoardScreen, ScreenTransition.None)
                                     BorderThickness: =0
                             Variant: ManualLayout
                         - rdHomeCardRoutes:
@@ -1085,7 +1085,7 @@ Screens:
                 Properties:
                   Text: =""
                   X: =8
-                  Y: =120
+                  Y: =(120) + 56
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
@@ -1104,7 +1104,7 @@ Screens:
                 Properties:
                   Icon: =Icon.History
                   X: =22
-                  Y: =(120) + 13
+                  Y: =((120) + 13) + 56
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
@@ -1118,7 +1118,7 @@ Screens:
                 Properties:
                   Text: ="Dispatch Queue"
                   X: =58
-                  Y: =(120) + 8
+                  Y: =((120) + 8) + 56
                   Width: =Max(0, Parent.Width - 72)
                   Height: =32
                   Size: =12
@@ -1132,7 +1132,7 @@ Screens:
                 Properties:
                   Text: =""
                   X: =8
-                  Y: =176
+                  Y: =(176) + 56
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
@@ -1151,7 +1151,7 @@ Screens:
                 Properties:
                   Icon: =Icon.CalendarBlank
                   X: =22
-                  Y: =(176) + 13
+                  Y: =((176) + 13) + 56
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
@@ -1165,7 +1165,7 @@ Screens:
                 Properties:
                   Text: ="Route Planning"
                   X: =58
-                  Y: =(176) + 8
+                  Y: =((176) + 8) + 56
                   Width: =Max(0, Parent.Width - 72)
                   Height: =32
                   Size: =12
@@ -1179,7 +1179,7 @@ Screens:
                 Properties:
                   Text: =""
                   X: =8
-                  Y: =232
+                  Y: =(232) + 56
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
@@ -1198,7 +1198,7 @@ Screens:
                 Properties:
                   Icon: =Icon.Shop
                   X: =22
-                  Y: =(232) + 13
+                  Y: =((232) + 13) + 56
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
@@ -1212,7 +1212,7 @@ Screens:
                 Properties:
                   Text: ="Fleet"
                   X: =58
-                  Y: =(232) + 8
+                  Y: =((232) + 8) + 56
                   Width: =Max(0, Parent.Width - 72)
                   Height: =32
                   Size: =12
@@ -1226,7 +1226,7 @@ Screens:
                 Properties:
                   Text: =""
                   X: =8
-                  Y: =Max(304, Parent.Height - 72)
+                  Y: =Max(360, Parent.Height - 72)
                   Width: =Parent.Width - 16
                   Height: =48
                   Size: =12
@@ -1245,7 +1245,7 @@ Screens:
                 Properties:
                   Icon: =Icon.Settings
                   X: =22
-                  Y: =(Max(304, Parent.Height - 72)) + 13
+                  Y: =(Max(360, Parent.Height - 72)) + 13
                   Width: =24
                   Height: =24
                   Color: =varTheme.TextMuted
@@ -1259,7 +1259,7 @@ Screens:
                 Properties:
                   Text: ="Settings"
                   X: =58
-                  Y: =(Max(304, Parent.Height - 72)) + 8
+                  Y: =(Max(360, Parent.Height - 72)) + 8
                   Width: =Max(0, Parent.Width - 72)
                   Height: =32
                   Size: =12
@@ -1267,5 +1267,52 @@ Screens:
                   Font: =Font.'Open Sans'
                   Visible: =ctxRDHomeNavOpen && varRDCanDispatch
                   OnSelect: =Select(rdHomeUnifiedNavSettingsButton)
+                  FontWeight: =FontWeight.Normal
+            - rdHomeUnifiedNavBoardButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =120
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =Navigate(DispatchBoardScreen, ScreenTransition.None)
+                  Visible: =varRDCanDispatch
+                  BorderThickness: =0
+                  Tooltip: ="Dispatch Board"
+            - rdHomeUnifiedNavBoardIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.CalendarBlank
+                  X: =22
+                  Y: =133
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdHomeUnifiedNavBoardButton)
+                  Tooltip: ="Dispatch Board"
+                  AccessibleLabel: ="Dispatch Board"
+                  TabIndex: =0
+                  Visible: =varRDCanDispatch
+            - rdHomeUnifiedNavBoardLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Dispatch Board"
+                  X: =58
+                  Y: =128
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDHomeNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdHomeUnifiedNavBoardButton)
                   FontWeight: =FontWeight.Normal
           Variant: ManualLayout
