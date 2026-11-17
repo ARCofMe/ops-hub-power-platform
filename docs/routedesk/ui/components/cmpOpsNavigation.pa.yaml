@@ -1,0 +1,488 @@
+ComponentDefinitions:
+  cmpOpsNavigation:
+    DefinitionType: CanvasComponent
+    Description: Ops Hub and RouteDesk sidebar. Standard data inputs only; host owns expansion, theme, roles and destinations.
+    AccessAppScope: false
+    CustomProperties:
+      ActivePage:
+        PropertyKind: Input
+        Description: Dashboard, Dispatch Board, Dispatch Queue, Route Planning, Fleet, or Settings
+        DataType: Text
+        Default: ="Dashboard"
+      Expanded:
+        PropertyKind: Input
+        Description: Supplied by the host header menu button
+        DataType: Boolean
+        Default: =true
+      CanDispatch:
+        PropertyKind: Input
+        Description: Dispatcher workspace visibility supplied by the host
+        DataType: Boolean
+        Default: =false
+      IsAdmin:
+        PropertyKind: Input
+        Description: Operations admin visibility supplied by the host
+        DataType: Boolean
+        Default: =false
+      SurfaceColor:
+        PropertyKind: Input
+        Description: Sidebar background
+        DataType: Color
+        Default: =RGBA(17,24,39,1)
+      TextColor:
+        PropertyKind: Input
+        Description: Navigation labels
+        DataType: Color
+        Default: =RGBA(241,245,249,1)
+      MutedColor:
+        PropertyKind: Input
+        Description: Inactive icons and section label
+        DataType: Color
+        Default: =RGBA(191,219,254,1)
+      AccentColor:
+        PropertyKind: Input
+        Description: Active icon and indicator
+        DataType: Color
+        Default: =RGBA(96,165,250,1)
+      ActiveFillColor:
+        PropertyKind: Input
+        Description: Active navigation row
+        DataType: Color
+        Default: =RGBA(31,41,55,1)
+      BorderColor:
+        PropertyKind: Input
+        Description: Sidebar divider
+        DataType: Color
+        Default: =RGBA(51,65,85,1)
+      DashboardDestination:
+        PropertyKind: Input
+        Description: Host screen for Dashboard
+        DataType: Screen
+        Default: =App.ActiveScreen
+      BoardDestination:
+        PropertyKind: Input
+        Description: Host screen for Dispatch Board
+        DataType: Screen
+        Default: =App.ActiveScreen
+      QueueDestination:
+        PropertyKind: Input
+        Description: Host screen for Dispatch Queue
+        DataType: Screen
+        Default: =App.ActiveScreen
+      RoutesDestination:
+        PropertyKind: Input
+        Description: Host screen for Route Planning
+        DataType: Screen
+        Default: =App.ActiveScreen
+      FleetDestination:
+        PropertyKind: Input
+        Description: Host screen for Fleet
+        DataType: Screen
+        Default: =App.ActiveScreen
+      SettingsDestination:
+        PropertyKind: Input
+        Description: Host screen for Settings
+        DataType: Screen
+        Default: =App.ActiveScreen
+    Properties:
+      Width: =232
+      Height: =760
+      Fill: =cmpOpsNavigation.SurfaceColor
+    Children:
+      - conOpsNavScroll:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =cmpOpsNavigation.SurfaceColor
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+          Children:
+            - conOpsNavContent:
+                Control: GroupContainer@1.5.0
+                Properties:
+                  Width: =Parent.Width
+                  Height: =Max(448, Parent.Height)
+                  FillPortions: =0
+                  LayoutMinHeight: =0
+                  Fill: =cmpOpsNavigation.SurfaceColor
+                Children:
+                  - lblOpsNavSection:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="WORKSPACES"
+                        X: =20
+                        Y: =16
+                        Width: =Max(0, Parent.Width - 40)
+                        Height: =28
+                        Size: =10
+                        Color: =cmpOpsNavigation.MutedColor
+                        Font: =Font.'Open Sans'
+                        Visible: =cmpOpsNavigation.Expanded
+                  - btnOpsNavDashboard:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =""
+                        Tooltip: ="Dashboard"
+                        X: =8
+                        Y: =64
+                        Width: =Max(0, Parent.Width - 16)
+                        Height: =48
+                        Fill: =If(cmpOpsNavigation.ActivePage = "Dashboard", cmpOpsNavigation.ActiveFillColor, RGBA(0,0,0,0))
+                        Color: =cmpOpsNavigation.TextColor
+                        BorderThickness: =0
+                        FocusedBorderThickness: =2
+                        FocusedBorderColor: =cmpOpsNavigation.AccentColor
+                        HoverFill: =cmpOpsNavigation.ActiveFillColor
+                        HoverColor: =cmpOpsNavigation.TextColor
+                        OnSelect: =If(cmpOpsNavigation.ActivePage <> "Dashboard", Navigate(cmpOpsNavigation.DashboardDestination, ScreenTransition.None))
+                        Visible: =true
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                  - icoOpsNavDashboard:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Icon: =Icon.Home
+                        X: =22
+                        Y: =(64) + 13
+                        Width: =22
+                        Height: =22
+                        Color: =If(cmpOpsNavigation.ActivePage = "Dashboard", cmpOpsNavigation.AccentColor, cmpOpsNavigation.MutedColor)
+                        OnSelect: =Select(btnOpsNavDashboard)
+                        Tooltip: ="Dashboard"
+                        TabIndex: =-1
+                        Visible: =true
+                  - lblOpsNavDashboard:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Dashboard"
+                        X: =58
+                        Y: =(64) + 8
+                        Width: =Max(0, Parent.Width - 72)
+                        Height: =32
+                        Size: =12
+                        Color: =cmpOpsNavigation.TextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(cmpOpsNavigation.ActivePage = "Dashboard", FontWeight.Semibold, FontWeight.Normal)
+                        OnSelect: =Select(btnOpsNavDashboard)
+                        Visible: =cmpOpsNavigation.Expanded && (true)
+                  - recOpsNavDashboardActive:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =8
+                        Y: =(64) + 12
+                        Width: =3
+                        Height: =24
+                        Fill: =cmpOpsNavigation.AccentColor
+                        BorderThickness: =0
+                        Visible: =(cmpOpsNavigation.ActivePage = "Dashboard") && (true)
+                  - btnOpsNavBoard:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =""
+                        Tooltip: ="Dispatch Board"
+                        X: =8
+                        Y: =120
+                        Width: =Max(0, Parent.Width - 16)
+                        Height: =48
+                        Fill: =If(cmpOpsNavigation.ActivePage = "Dispatch Board", cmpOpsNavigation.ActiveFillColor, RGBA(0,0,0,0))
+                        Color: =cmpOpsNavigation.TextColor
+                        BorderThickness: =0
+                        FocusedBorderThickness: =2
+                        FocusedBorderColor: =cmpOpsNavigation.AccentColor
+                        HoverFill: =cmpOpsNavigation.ActiveFillColor
+                        HoverColor: =cmpOpsNavigation.TextColor
+                        OnSelect: =If(cmpOpsNavigation.ActivePage <> "Dispatch Board", Navigate(cmpOpsNavigation.BoardDestination, ScreenTransition.None))
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                  - icoOpsNavBoard:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Icon: =Icon.CalendarBlank
+                        X: =22
+                        Y: =(120) + 13
+                        Width: =22
+                        Height: =22
+                        Color: =If(cmpOpsNavigation.ActivePage = "Dispatch Board", cmpOpsNavigation.AccentColor, cmpOpsNavigation.MutedColor)
+                        OnSelect: =Select(btnOpsNavBoard)
+                        Tooltip: ="Dispatch Board"
+                        TabIndex: =-1
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                  - lblOpsNavBoard:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Dispatch Board"
+                        X: =58
+                        Y: =(120) + 8
+                        Width: =Max(0, Parent.Width - 72)
+                        Height: =32
+                        Size: =12
+                        Color: =cmpOpsNavigation.TextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(cmpOpsNavigation.ActivePage = "Dispatch Board", FontWeight.Semibold, FontWeight.Normal)
+                        OnSelect: =Select(btnOpsNavBoard)
+                        Visible: =cmpOpsNavigation.Expanded && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                  - recOpsNavBoardActive:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =8
+                        Y: =(120) + 12
+                        Width: =3
+                        Height: =24
+                        Fill: =cmpOpsNavigation.AccentColor
+                        BorderThickness: =0
+                        Visible: =(cmpOpsNavigation.ActivePage = "Dispatch Board") && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                  - btnOpsNavQueue:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =""
+                        Tooltip: ="Dispatch Queue"
+                        X: =8
+                        Y: =176
+                        Width: =Max(0, Parent.Width - 16)
+                        Height: =48
+                        Fill: =If(cmpOpsNavigation.ActivePage = "Dispatch Queue", cmpOpsNavigation.ActiveFillColor, RGBA(0,0,0,0))
+                        Color: =cmpOpsNavigation.TextColor
+                        BorderThickness: =0
+                        FocusedBorderThickness: =2
+                        FocusedBorderColor: =cmpOpsNavigation.AccentColor
+                        HoverFill: =cmpOpsNavigation.ActiveFillColor
+                        HoverColor: =cmpOpsNavigation.TextColor
+                        OnSelect: =If(cmpOpsNavigation.ActivePage <> "Dispatch Queue", Navigate(cmpOpsNavigation.QueueDestination, ScreenTransition.None))
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                  - icoOpsNavQueue:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Icon: =Icon.History
+                        X: =22
+                        Y: =(176) + 13
+                        Width: =22
+                        Height: =22
+                        Color: =If(cmpOpsNavigation.ActivePage = "Dispatch Queue", cmpOpsNavigation.AccentColor, cmpOpsNavigation.MutedColor)
+                        OnSelect: =Select(btnOpsNavQueue)
+                        Tooltip: ="Dispatch Queue"
+                        TabIndex: =-1
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                  - lblOpsNavQueue:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Dispatch Queue"
+                        X: =58
+                        Y: =(176) + 8
+                        Width: =Max(0, Parent.Width - 72)
+                        Height: =32
+                        Size: =12
+                        Color: =cmpOpsNavigation.TextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(cmpOpsNavigation.ActivePage = "Dispatch Queue", FontWeight.Semibold, FontWeight.Normal)
+                        OnSelect: =Select(btnOpsNavQueue)
+                        Visible: =cmpOpsNavigation.Expanded && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                  - recOpsNavQueueActive:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =8
+                        Y: =(176) + 12
+                        Width: =3
+                        Height: =24
+                        Fill: =cmpOpsNavigation.AccentColor
+                        BorderThickness: =0
+                        Visible: =(cmpOpsNavigation.ActivePage = "Dispatch Queue") && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                  - btnOpsNavRoutes:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =""
+                        Tooltip: ="Route Planning"
+                        X: =8
+                        Y: =232
+                        Width: =Max(0, Parent.Width - 16)
+                        Height: =48
+                        Fill: =If(cmpOpsNavigation.ActivePage = "Route Planning", cmpOpsNavigation.ActiveFillColor, RGBA(0,0,0,0))
+                        Color: =cmpOpsNavigation.TextColor
+                        BorderThickness: =0
+                        FocusedBorderThickness: =2
+                        FocusedBorderColor: =cmpOpsNavigation.AccentColor
+                        HoverFill: =cmpOpsNavigation.ActiveFillColor
+                        HoverColor: =cmpOpsNavigation.TextColor
+                        OnSelect: =If(cmpOpsNavigation.ActivePage <> "Route Planning", Navigate(cmpOpsNavigation.RoutesDestination, ScreenTransition.None))
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                  - icoOpsNavRoutes:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Icon: =Icon.CalendarBlank
+                        X: =22
+                        Y: =(232) + 13
+                        Width: =22
+                        Height: =22
+                        Color: =If(cmpOpsNavigation.ActivePage = "Route Planning", cmpOpsNavigation.AccentColor, cmpOpsNavigation.MutedColor)
+                        OnSelect: =Select(btnOpsNavRoutes)
+                        Tooltip: ="Route Planning"
+                        TabIndex: =-1
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                  - lblOpsNavRoutes:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Route Planning"
+                        X: =58
+                        Y: =(232) + 8
+                        Width: =Max(0, Parent.Width - 72)
+                        Height: =32
+                        Size: =12
+                        Color: =cmpOpsNavigation.TextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(cmpOpsNavigation.ActivePage = "Route Planning", FontWeight.Semibold, FontWeight.Normal)
+                        OnSelect: =Select(btnOpsNavRoutes)
+                        Visible: =cmpOpsNavigation.Expanded && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                  - recOpsNavRoutesActive:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =8
+                        Y: =(232) + 12
+                        Width: =3
+                        Height: =24
+                        Fill: =cmpOpsNavigation.AccentColor
+                        BorderThickness: =0
+                        Visible: =(cmpOpsNavigation.ActivePage = "Route Planning") && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                  - btnOpsNavFleet:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =""
+                        Tooltip: ="Fleet"
+                        X: =8
+                        Y: =288
+                        Width: =Max(0, Parent.Width - 16)
+                        Height: =48
+                        Fill: =If(cmpOpsNavigation.ActivePage = "Fleet", cmpOpsNavigation.ActiveFillColor, RGBA(0,0,0,0))
+                        Color: =cmpOpsNavigation.TextColor
+                        BorderThickness: =0
+                        FocusedBorderThickness: =2
+                        FocusedBorderColor: =cmpOpsNavigation.AccentColor
+                        HoverFill: =cmpOpsNavigation.ActiveFillColor
+                        HoverColor: =cmpOpsNavigation.TextColor
+                        OnSelect: =If(cmpOpsNavigation.ActivePage <> "Fleet", Navigate(cmpOpsNavigation.FleetDestination, ScreenTransition.None))
+                        Visible: =cmpOpsNavigation.IsAdmin
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                  - icoOpsNavFleet:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Icon: =Icon.Shop
+                        X: =22
+                        Y: =(288) + 13
+                        Width: =22
+                        Height: =22
+                        Color: =If(cmpOpsNavigation.ActivePage = "Fleet", cmpOpsNavigation.AccentColor, cmpOpsNavigation.MutedColor)
+                        OnSelect: =Select(btnOpsNavFleet)
+                        Tooltip: ="Fleet"
+                        TabIndex: =-1
+                        Visible: =cmpOpsNavigation.IsAdmin
+                  - lblOpsNavFleet:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Fleet"
+                        X: =58
+                        Y: =(288) + 8
+                        Width: =Max(0, Parent.Width - 72)
+                        Height: =32
+                        Size: =12
+                        Color: =cmpOpsNavigation.TextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(cmpOpsNavigation.ActivePage = "Fleet", FontWeight.Semibold, FontWeight.Normal)
+                        OnSelect: =Select(btnOpsNavFleet)
+                        Visible: =cmpOpsNavigation.Expanded && (cmpOpsNavigation.IsAdmin)
+                  - recOpsNavFleetActive:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =8
+                        Y: =(288) + 12
+                        Width: =3
+                        Height: =24
+                        Fill: =cmpOpsNavigation.AccentColor
+                        BorderThickness: =0
+                        Visible: =(cmpOpsNavigation.ActivePage = "Fleet") && (cmpOpsNavigation.IsAdmin)
+                  - btnOpsNavSettings:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =""
+                        Tooltip: ="Settings"
+                        X: =8
+                        Y: =Max(360, Parent.Height - 72)
+                        Width: =Max(0, Parent.Width - 16)
+                        Height: =48
+                        Fill: =If(cmpOpsNavigation.ActivePage = "Settings", cmpOpsNavigation.ActiveFillColor, RGBA(0,0,0,0))
+                        Color: =cmpOpsNavigation.TextColor
+                        BorderThickness: =0
+                        FocusedBorderThickness: =2
+                        FocusedBorderColor: =cmpOpsNavigation.AccentColor
+                        HoverFill: =cmpOpsNavigation.ActiveFillColor
+                        HoverColor: =cmpOpsNavigation.TextColor
+                        OnSelect: =If(cmpOpsNavigation.ActivePage <> "Settings", Navigate(cmpOpsNavigation.SettingsDestination, ScreenTransition.None))
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                  - icoOpsNavSettings:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Icon: =Icon.Settings
+                        X: =22
+                        Y: =(Max(360, Parent.Height - 72)) + 13
+                        Width: =22
+                        Height: =22
+                        Color: =If(cmpOpsNavigation.ActivePage = "Settings", cmpOpsNavigation.AccentColor, cmpOpsNavigation.MutedColor)
+                        OnSelect: =Select(btnOpsNavSettings)
+                        Tooltip: ="Settings"
+                        TabIndex: =-1
+                        Visible: =cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin
+                  - lblOpsNavSettings:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Settings"
+                        X: =58
+                        Y: =(Max(360, Parent.Height - 72)) + 8
+                        Width: =Max(0, Parent.Width - 72)
+                        Height: =32
+                        Size: =12
+                        Color: =cmpOpsNavigation.TextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(cmpOpsNavigation.ActivePage = "Settings", FontWeight.Semibold, FontWeight.Normal)
+                        OnSelect: =Select(btnOpsNavSettings)
+                        Visible: =cmpOpsNavigation.Expanded && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                  - recOpsNavSettingsActive:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =8
+                        Y: =(Max(360, Parent.Height - 72)) + 12
+                        Width: =3
+                        Height: =24
+                        Fill: =cmpOpsNavigation.AccentColor
+                        BorderThickness: =0
+                        Visible: =(cmpOpsNavigation.ActivePage = "Settings") && (cmpOpsNavigation.CanDispatch || cmpOpsNavigation.IsAdmin)
+                Variant: ManualLayout
+          Variant: AutoLayout
+      - recOpsNavDivider:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =Parent.Width - 1
+            Y: =0
+            Width: =1
+            Height: =Parent.Height
+            Fill: =cmpOpsNavigation.BorderColor
+            BorderThickness: =0
