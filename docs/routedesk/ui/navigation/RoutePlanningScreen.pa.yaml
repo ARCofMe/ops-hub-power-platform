@@ -97,7 +97,8 @@ Screens:
             Clear(colRDCurrentUserRoles);
             Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
             false
-        )
+        );
+        Set(varRDPublishing, false)
     Children:
       - rdPlannerNavHeader:
           Control: Rectangle@2.3.0
@@ -149,7 +150,7 @@ Screens:
                 Control: GroupContainer@1.5.0
                 Properties:
                   Width: =Max(Parent.Width, 1420)
-                  Height: =Max(Parent.Height, 840)
+                  Height: =Max(Parent.Height, If(Coalesce(varPlannerTab, "Routes") = "Routes", 1240, 840))
                   FillPortions: =0
                   AlignInContainer: =AlignInContainer.Start
                   LayoutMinWidth: =0
@@ -735,10 +736,10 @@ Screens:
                         Color: =varTheme.TextMuted
                         Height: =35
                         Size: =10
-                        Text: =If(varPlannerTab = "Territories", "Coverage browser • Read-only • Branches subject to the app data-row limit", "RouteDesk Planner v4 | Prototype data | No scheduling changes are saved")
+                        Text: =If(varPlannerTab = "Territories", "Coverage browser • Branches subject to the app data-row limit", "Drafts stay local until published. Published appointments use native Dataverse technician and service-request lookups.")
                         Width: =Parent.Width-455
                         X: =415
-                        Y: =Parent.Height-70
+                        Y: =Parent.Height - 48
                   - drpPlannerReadiness:
                       Control: Classic/DropDown@2.3.1
                       Properties:
@@ -861,12 +862,7 @@ Screens:
                       Control: Classic/DatePicker@2.6.0
                       Properties:
                         BorderColor: =RGBA(0, 18, 107, 1)
-                        DisplayMode: |-
-                          =If(
-                              CountRows(colPlannerDraftStops) > 0,
-                              DisplayMode.Disabled,
-                              DisplayMode.Edit
-                          )
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch || CountRows(colPlannerDraftStops) > 0, DisplayMode.Disabled, DisplayMode.Edit)
                         Font: =Font.'Open Sans'
                         Height: =36
                         IconBackground: =RGBA(56, 96, 178, 1)
@@ -884,12 +880,7 @@ Screens:
                         ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
                         ChevronHoverFill: =RGBA(255, 255, 255, 1)
                         DisplayFields: =["arcom_technicianname"]
-                        DisplayMode: |-
-                          =If(
-                              CountRows(colPlannerDraftStops) > 0,
-                              DisplayMode.Disabled,
-                              DisplayMode.Edit
-                          )
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch || CountRows(colPlannerDraftStops) > 0, DisplayMode.Disabled, DisplayMode.Edit)
                         Font: =Font.'Open Sans'
                         Height: =36
                         HoverFill: =RGBA(186, 202, 226, 1)
@@ -918,6 +909,12 @@ Screens:
                         HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
                         OnSelect: |-
                           =If(
+                              varRDPublishing || !varRDCanDispatch,
+                              Notify("Dispatch access is required and publishing must finish before editing the draft.", NotificationType.Warning),
+                              drpRDPublishWindow.Selected.Value = "Choose appointment window",
+                              Notify("Choose an appointment window before adding the stop.", NotificationType.Warning),
+                              dpPlannerRouteDate.SelectedDate < Today(),
+                              Notify("Choose today or a future route date.", NotificationType.Warning),
                               IsBlank(cmbPlannerTechnician.Selected.'Technician Name') ||
                               IsBlank(dpPlannerRouteDate.SelectedDate),
                               Notify(
@@ -965,6 +962,9 @@ Screens:
                                           req.'BlueFolder Status' = "Scheduled" ||
                                           req.'BlueFolder Status' = "Closed" ||
                                           req.'BlueFolder Status' = "Waiting Parts" ||
+                                          req.'BlueFolder Status' = "ORDER PARTS(Scheduled)" ||
+                                          req.'BlueFolder Status' = "Completed" ||
+                                          req.'BlueFolder Status' = "CANCELLED" ||
                                           IsBlank(req.'Triage Status') ||
                                           req.'Triage Status' <>
                                               'Triage Status (Service Requests)'.Complete ||
@@ -1010,7 +1010,11 @@ Screens:
                                                   ServiceAddress: req.'Service Address',
                                                   RequestRecord: req,
                                                   TechnicianRecord: cmbPlannerTechnician.Selected,
-                                                  RouteDate: dpPlannerRouteDate.SelectedDate
+                                                  RouteDate: dpPlannerRouteDate.SelectedDate,
+                                                  PublishKey: "RD-" & Text(GUID()),
+                                                  WindowName: Switch(drpRDPublishWindow.Selected.Value, "AM (7 AM - noon)", "AM", "PM (noon - 5 PM)", "PM", "All-Day"),
+                                                  AppointmentStart: DateAdd(dpPlannerRouteDate.SelectedDate, Switch(drpRDPublishWindow.Selected.Value, "AM (7 AM - noon)", 7, "PM (noon - 5 PM)", 12, 8), TimeUnit.Hours),
+                                                  AppointmentEnd: DateAdd(dpPlannerRouteDate.SelectedDate, Switch(drpRDPublishWindow.Selected.Value, "AM (7 AM - noon)", 12, "PM (noon - 5 PM)", 17, 16), TimeUnit.Hours)
                                               }
                                           );
                                           Notify(
@@ -1033,6 +1037,7 @@ Screens:
                         Width: =200
                         X: =892
                         Y: =214
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch, DisplayMode.Disabled, DisplayMode.Edit)
                   - lblPlannerDraftCount:
                       Control: Label@2.5.1
                       Properties:
@@ -1044,8 +1049,8 @@ Screens:
                           CountRows(colPlannerDraftStops) &
                           " stops"
                         Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
-                        Width: =175
-                        X: =1057
+                        Width: =160
+                        X: =lblPlannerDraftHeading.X + lblPlannerDraftHeading.Width + 12
                         Y: =lblPlannerDraftHeading.Y
                   - btnPlannerClearDraft:
                       Control: Classic/Button@2.2.0
@@ -1059,7 +1064,7 @@ Screens:
                         HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
                         HoverColor: =RGBA(255, 255, 255, 1)
                         HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
-                        OnSelect: =Clear(colPlannerDraftStops)
+                        OnSelect: =Clear(colPlannerDraftStops); Clear(colRDPublishResults)
                         PressedBorderColor: =Self.Fill
                         PressedColor: =Self.Fill
                         PressedFill: =Self.Color
@@ -1067,8 +1072,9 @@ Screens:
                         Text: ="Clear Draft"
                         Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
                         Width: =110
-                        X: =1246
+                        X: =Parent.Width - Self.Width - 24
                         Y: =lblPlannerDraftHeading.Y
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch, DisplayMode.Disabled, DisplayMode.Edit)
                   - lblPlannerDraftHeading:
                       Control: Label@2.5.1
                       Properties:
@@ -1087,18 +1093,18 @@ Screens:
                       Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                       Properties:
                         BorderColor: =RGBA(0, 18, 107, 1)
-                        Height: =180
+                        Height: =220
                         Items: |-
                           =Sort(
                               colPlannerDraftStops,
                               StopOrder,
                               SortOrder.Ascending
                           )
-                        TemplateSize: =80
+                        TemplateSize: =104
                         Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
                         Width: =lblPlannerDraftHeading.Width
                         X: =lblPlannerDraftHeading.X
-                        Y: =588
+                        Y: =lblPlannerDraftHeading.Y + lblPlannerDraftHeading.Height + 12
                       Children:
                         - Subtitle3:
                             Control: Label@2.5.1
@@ -1107,19 +1113,14 @@ Screens:
                               Color: =varTheme.Text
                               Font: =Font.'Open Sans'
                               FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =72
+                              Height: =96
                               OnSelect: =Select(Parent)
                               PaddingBottom: =0
                               PaddingLeft: =0
                               PaddingRight: =0
                               PaddingTop: =0
                               Size: =12
-                              Text: |-
-                                =Text(ThisItem.StopOrder) & ". SR " &
-                                ThisItem.RequestNumber & " — " &
-                                ThisItem.CustomerName &
-                                Char(10) &
-                                ThisItem.ServiceAddress
+                              Text: =Text(ThisItem.StopOrder) & ". SR " & ThisItem.RequestNumber & " • " & ThisItem.CustomerName & Char(10) & Text(ThisItem.RouteDate, "mmm d, yyyy") & " • " & ThisItem.WindowName & " • " & Text(ThisItem.AppointmentStart, "h:mm AM/PM") & "–" & Text(ThisItem.AppointmentEnd, "h:mm AM/PM") & Char(10) & ThisItem.ServiceAddress
                               VerticalAlign: =VerticalAlign.Top
                               Width: =Parent.TemplateWidth - 24
                               X: =12
@@ -1137,7 +1138,7 @@ Screens:
                           IsEmpty(colPlannerDraftStops)) && Coalesce(varPlannerTab, "Routes") <> "Territories"
                         Width: =galPlannerDraftStops.Width
                         X: =galPlannerDraftStops.X
-                        Y: =708
+                        Y: =galPlannerDraftStops.Y + 12
                   - lblCoverageTitle:
                       Control: Label@2.5.1
                       Properties:
@@ -1875,6 +1876,146 @@ Screens:
                           galPlannerZoneCoverage.Width -
                           Self.Width - 12
                         Y: =galPlannerZoneCoverage.Y - Self.Height - 24
+                  - drpRDPublishWindow:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: =["Choose appointment window", "AM (7 AM - noon)", "PM (noon - 5 PM)", "All day (8 AM - 4 PM)"]
+                        Default: ="Choose appointment window"
+                        X: =1110
+                        Y: =214
+                        Width: =280
+                        Height: =36
+                        Size: =12
+                        Color: =varTheme.Text
+                        Fill: =varTheme.Surface
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        DisplayMode: =If(varRDPublishing, DisplayMode.Disabled, DisplayMode.Edit)
+                  - btnRDPublishAppointments:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varRDPublishing, "Publishing…", "Publish route")
+                        X: =415
+                        Y: =galPlannerDraftStops.Y + galPlannerDraftStops.Height + 12
+                        Width: =180
+                        Height: =36
+                        Size: =11
+                        Color: =varTheme.OnAccent
+                        Fill: =varTheme.Accent
+                        BorderColor: =varTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: |-
+                          =If(
+                              Coalesce(varRDPublishing, false),
+                              Notify("Publishing is already in progress.", NotificationType.Information),
+                              !varRDCanDispatch,
+                              Notify("RouteDesk Dispatcher or Ops Hub Admin access is required.", NotificationType.Error),
+                              IsEmpty(colPlannerDraftStops),
+                              Notify("Add at least one ready request to the draft.", NotificationType.Warning),
+                              CountIf(colPlannerDraftStops, IsBlank(PublishKey) || IsBlank(WindowName) || IsBlank(AppointmentStart) || IsBlank(AppointmentEnd)) > 0,
+                              Notify("Older draft stops need an appointment window. Clear the draft and add them again.", NotificationType.Warning),
+                              Set(varRDPublishing, true);
+                              Clear(colRDPublishResults);
+                              IfError(
+                                  Refresh(Users);
+                                  If(
+                                      CountIf(LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)', Name = "Ops Hub Admin" || Name = "RouteDesk Dispatcher") = 0,
+                                      Set(varRDCanDispatch, false);
+                                      Notify("Your dispatch access could not be verified. Nothing was published.", NotificationType.Error),
+                                      Refresh(Assignments); Refresh('Service Requests'); Refresh('Readiness Blockers'); Refresh(Technicians);
+                                      Set(varRDPublishOrderBase, Coalesce(Max(Filter(Assignments, Technician.arcom_technicianid = cmbPlannerTechnician.Selected.arcom_technicianid && 'Appointment Start' >= dpPlannerRouteDate.SelectedDate && 'Appointment Start' < DateAdd(dpPlannerRouteDate.SelectedDate, 1, TimeUnit.Days)), 'Route Order'), 0));
+                                      ClearCollect(colRDPublishResults,
+                                          ForAll(colPlannerDraftStops As stop,
+                                              IfError(
+                                                  With({already: LookUp(Assignments, 'Assignment Name' = stop.PublishKey), req: LookUp('Service Requests', 'Service Request' = stop.RequestRecord.'Service Request'), tech: LookUp(Technicians, arcom_technicianid = stop.TechnicianRecord.arcom_technicianid)},
+                                                      If(
+                                                          !IsBlank(already.Assignment),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: true, Message: "Already published", AssignmentId: Text(already.Assignment)},
+                                                          IsBlank(req.'Service Request') || IsBlank(tech.arcom_technicianid),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Request or technician could not be found", AssignmentId: ""},
+                                                          stop.RouteDate < Today() || stop.AppointmentEnd <= stop.AppointmentStart,
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Choose a valid future appointment window", AssignmentId: ""},
+                                                          req.'BlueFolder Status' in ["Scheduled", "Closed", "Completed", "CANCELLED", "Waiting Parts", "ORDER PARTS(Scheduled)"] || IsBlank(req.'Triage Status') || req.'Triage Status' <> 'Triage Status (Service Requests)'.Complete || IsBlank(req.'Dispatch Stage') || req.'Dispatch Stage' <> 'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Request is no longer ready to schedule", AssignmentId: ""},
+                                                          !IsEmpty(Filter('Readiness Blockers', 'Service Request'.'Service Request' = req.'Service Request' && ('Blocker Status' = 'Blocker Status (Readiness Blockers)'.Open || 'Blocker Status' = 'Blocker Status (Readiness Blockers)'.'In Progress'))),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Unresolved readiness blockers", AssignmentId: ""},
+                                                          !IsBlank(LookUp(Assignments, 'Service Request'.'Service Request' = req.'Service Request' && 'Appointment Start' >= stop.RouteDate && 'Appointment Start' < DateAdd(stop.RouteDate, 1, TimeUnit.Days)).Assignment),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "An appointment already exists for this request on that date; review it before adding another", AssignmentId: ""},
+                                                          With({saved: Patch(Assignments, Defaults(Assignments), {'Assignment Name': stop.PublishKey, 'Service Request': req, Technician: tech, 'Appointment Start': stop.AppointmentStart, 'Appointment End': stop.AppointmentEnd, 'Appointment Window': stop.WindowName, 'Route Order': varRDPublishOrderBase + stop.StopOrder})},
+                                                              {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: true, Message: "Published", AssignmentId: Text(saved.Assignment)}
+                                                          )
+                                                      )
+                                                  ),
+                                                  {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: FirstError.Message, AssignmentId: ""}
+                                              )
+                                          )
+                                      );
+                                      RemoveIf(colPlannerDraftStops, PublishKey in Filter(colRDPublishResults, Succeeded).PublishKey);
+                                      Refresh(Assignments);
+                                      Notify(Text(CountIf(colRDPublishResults, Succeeded)) & " published or confirmed • " & Text(CountIf(colRDPublishResults, !Succeeded)) & " need attention. See publish results below.", If(CountIf(colRDPublishResults, !Succeeded) > 0, NotificationType.Warning, NotificationType.Success))
+                                  );
+                                  true,
+                                  Notify("Publishing could not finish. Review the results before retrying. " & FirstError.Message, NotificationType.Error);
+                                  false
+                              );
+                              Set(varRDPublishing, false)
+                          )
+                        Font: =Font.'Open Sans'
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch || IsEmpty(colPlannerDraftStops), DisplayMode.Disabled, DisplayMode.Edit)
+                  - lblRDPublishHelp:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Publishing creates real appointments in FieldDesk. It does not send customer messages. Choose a window for every stop before publishing."
+                        X: =610
+                        Y: =btnRDPublishAppointments.Y
+                        Width: =Parent.Width - 634
+                        Height: =52
+                        Size: =11
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                  - galRDPublishResults:
+                      Control: Gallery@2.15.0
+                      Properties:
+                        Items: =colRDPublishResults
+                        X: =415
+                        Y: =btnRDPublishAppointments.Y + 64
+                        Width: =Parent.Width - 439
+                        Height: =180
+                        TemplateSize: =88
+                        TemplatePadding: =4
+                        TemplateFill: =varTheme.Surface
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes" && !IsEmpty(colRDPublishResults)
+                      Children:
+                        - lblRDPublishResultTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: '="SR #" & ThisItem.RequestNumber & " • " & If(ThisItem.Succeeded, "Saved", "Needs attention")'
+                              X: =12
+                              Y: =4
+                              Width: =Parent.TemplateWidth - 24
+                              Height: =28
+                              Size: =12
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                        - lblRDPublishResultMessage:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =ThisItem.Message
+                              X: =12
+                              Y: =36
+                              Width: =Parent.TemplateWidth - 24
+                              Height: =44
+                              Size: =11
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
                 Variant: ManualLayout
           Variant: AutoLayout
       - rdPlannerNavPanel:
