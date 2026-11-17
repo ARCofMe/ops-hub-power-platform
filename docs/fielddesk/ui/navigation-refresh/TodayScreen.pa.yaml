@@ -4,7 +4,8 @@ Screens:
       Fill: =varFDTheme.Background
       LoadingSpinnerColor: =varFDTheme.Accent
       OnVisible: |-
-        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White})); If(IsBlank(varRouteDate), Set(varRouteDate, Today())); If(IsBlank(varAssignmentView) || varAssignmentView = "Today", Set(varAssignmentView, "Day"))
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White})); If(IsBlank(varRouteDate), Set(varRouteDate, Today())); If(IsBlank(varAssignmentView) || varAssignmentView = "Today", Set(varAssignmentView, "Day"));
+        Refresh(Assignments)
     Children:
       - lblFDAppHeader:
           Control: Label@2.5.1
@@ -180,10 +181,9 @@ Screens:
             BorderColor: =varFDTheme.Background
             Height: =Max(0, navToday.Y - Self.Y - 8 * Max(1, App.Width / 430))
             Items: |-
-              =SortByColumns(
-                  Filter(
+              =SortByColumns(AddColumns(Filter(
                       Assignments,
-                      'Technician BlueFolder ID' = varCurrentTechnician.'BlueFolder User ID' &&
+                      Technician.arcom_technicianid = varCurrentTechnician.arcom_technicianid &&
                       'Appointment Start' >=
                           If(
                               varAssignmentView = "Week",
@@ -204,10 +204,7 @@ Screens:
                               ),
                               DateAdd(varRouteDate, 1, TimeUnit.Days)
                           )
-                  ),
-                  "arcom_appointmentstart",
-                  SortOrder.Ascending
-              )
+                  ), RDDispatchDay, DateValue('Appointment Start'), RDDispatchOrder, Coalesce('Route Order', 2147483647)), "RDDispatchDay", SortOrder.Ascending, "RDDispatchOrder", SortOrder.Ascending, "arcom_appointmentstart", SortOrder.Ascending)
             OnSelect: |-
               =Set(varSelectedAssignment, ThisItem);
               Set(varSelectedServiceRequest, ThisItem.'Service Request');
