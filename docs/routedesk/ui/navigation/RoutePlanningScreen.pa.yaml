@@ -1982,6 +1982,7 @@ Screens:
                         Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
                   - galRDPublishResults:
                       Control: Gallery@2.15.0
+                      Variant: Vertical
                       Properties:
                         Items: =colRDPublishResults
                         X: =415
