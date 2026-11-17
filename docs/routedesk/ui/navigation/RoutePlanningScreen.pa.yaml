@@ -126,7 +126,7 @@ Screens:
       - rdPlannerNavBrand:
           Control: Label@2.5.1
           Properties:
-            Text: ="RouteDesk / Ops Hub"
+            Text: ="Ops Hub"
             X: =68
             Y: =12
             Width: =Parent.Width - 92
@@ -216,7 +216,7 @@ Screens:
                         FontWeight: =FontWeight.Semibold
                         Height: =78
                         Size: =21
-                        Text: ="  RouteDesk  /  Territory & Route Planner"
+                        Text: ="Territory & Route Planner"
                         Width: =Parent.Width
                   - btnPlannerRoutes:
                       Control: Classic/Button@2.2.0
@@ -255,16 +255,6 @@ Screens:
                         OnSelect: =Set(varPlannerTab,"Capacity")
                         Text: ="Capacity"
                         X: =528
-                        Y: =94
-                  - btnPlannerBack:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        Fill: =RGBA(65,83,102,1)
-                        Height: =43
-                        OnSelect: =Navigate(DispatchQueueScreen,ScreenTransition.Fade)
-                        Text: ="Dispatch Queue"
-                        Width: =155
-                        X: =Parent.Width-175
                         Y: =94
                   - lblPlannerLeftBackground:
                       Control: Label@2.5.1
