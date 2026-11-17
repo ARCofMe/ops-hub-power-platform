@@ -1,0 +1,750 @@
+Screens:
+  DispatchBoardScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =varTheme.Accent
+      OnVisible: |-
+        =UpdateContext({ctxRDBoardNavOpen: App.Width >= 1000}); If(IsBlank(varRDBoardDate), Set(varRDBoardDate, Today()));
+        Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+        IfError(
+            Refresh(Users);
+            ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+            Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Clear(colRDCurrentUserRoles);
+            Notify("Workspace access could not be loaded. Return to Dashboard and retry.", NotificationType.Error);
+            false
+        );
+        Set(varRDBoardLoading, true);
+        Set(varRDBoardLoadFailed, false);
+        Clear(colRDBoardAssignments);
+        Clear(colRDBoardAppointments);
+        If(varRDCanDispatch,
+            IfError(
+                Refresh(Assignments); Refresh(Technicians); Refresh(Visits);
+                ClearCollect(colRDBoardAssignments,
+                    Sort(Filter(Assignments, 'Appointment Start' >= varRDBoardDate && 'Appointment Start' < DateAdd(varRDBoardDate, 1, TimeUnit.Days)), 'Appointment Start', SortOrder.Ascending)
+                );
+                ClearCollect(colRDBoardAppointments,
+                    ForAll(colRDBoardAssignments As appointment,
+                        With({tech: appointment.Technician, visit: LookUp(Visits, Assignment.Assignment = appointment.Assignment)},
+                            With({visitText: If(!IsBlank(visit.'Visit Status'), Text(visit.'Visit Status'), appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.Completed, "Completed", appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts', "Completed", "No visit recorded")},
+                                {
+                                    AssignmentRecord: appointment,
+                                    TechnicianKey: If(IsBlank(tech.arcom_technicianid), "__UNASSIGNED__", Text(tech.arcom_technicianid)),
+                                    TechnicianName: If(IsBlank(tech.arcom_technicianid), "Unassigned", Coalesce(tech.'Technician Name', "Technician name not recorded")),
+                                    TechnicianMissing: IsBlank(tech.arcom_technicianid),
+                                    StartAt: appointment.'Appointment Start', EndAt: appointment.'Appointment End',
+                                    WindowText: Text(appointment.'Appointment Window'),
+                                    RequestNumber: appointment.'Service Request'.'Service Request Number',
+                                    CustomerName: appointment.'Service Request'.'Customer Name',
+                                    AddressText: appointment.'Service Request'.'Service Address',
+                                    StatusText: If(visitText = "Completed" && appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts', "Finished • awaiting parts", visitText),
+                                    StateKey: Switch(visitText, "In Progress", "Progress", "Completed", "Finished", "Unable to Complete", "Attention", "Voided", "Voided", "Waiting"),
+                                    PastWindow: !IsBlank(appointment.'Appointment End') && appointment.'Appointment End' < Now() && (visitText = "Not Started" || visitText = "No visit recorded")
+                                }
+                            )
+                        )
+                    )
+                );
+                true,
+                Set(varRDBoardLoadFailed, true); Clear(colRDBoardAssignments); Clear(colRDBoardAppointments);
+                Notify("Appointments could not be loaded. " & FirstError.Message, NotificationType.Error);
+                false
+            )
+        );
+        Set(varRDBoardLoading, false)
+    Children:
+      - recRDBoardHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =64
+            Fill: =varTheme.Surface
+            BorderThickness: =0
+      - icoRDBoardMenu:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Icon: =Icon.Hamburger
+            X: =22
+            Y: =20
+            Width: =24
+            Height: =24
+            Color: =varTheme.TextMuted
+            OnSelect: |-
+              =UpdateContext({ctxRDBoardNavOpen: !ctxRDBoardNavOpen})
+            Tooltip: ="Expand or collapse navigation"
+            AccessibleLabel: ="Expand or collapse navigation"
+            TabIndex: =0
+      - lblRDBoardBrand:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="RouteDesk / Ops Hub"
+            X: =68
+            Y: =12
+            Width: =Parent.Width - 92
+            Height: =40
+            Size: =18
+            Color: =varTheme.Text
+            Font: =Font.'Open Sans'
+      - conRDBoardWorkspace:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =If(Parent.Width >= 1000, If(ctxRDBoardNavOpen, 256, 96), 20)
+            Y: =88
+            Width: =Max(0, Parent.Width - Self.X - 24)
+            Height: =Max(0, Parent.Height - Self.Y - 24)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            LayoutOverflowX: =LayoutOverflow.Scroll
+          Children:
+            - conRDBoardContent:
+                Control: GroupContainer@1.5.0
+                Properties:
+                  Width: =Max(380, Parent.Width)
+                  Height: =Max(760, Parent.Height)
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Start
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblRDBoardTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Dispatch Board"
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width - 120
+                        Height: =44
+                        Size: =26
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                  - btnRDBoardRefresh:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =If(varRDBoardLoading, "Loading…", "Refresh")
+                        X: =Parent.Width - 108
+                        Y: =0
+                        Width: =108
+                        Height: =40
+                        Size: =12
+                        Font: =Font.'Open Sans'
+                        Color: =varTheme.OnAccent
+                        Fill: =varTheme.Accent
+                        BorderColor: =varTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: |-
+                          =Set(varRDBoardLoading, true);
+                          Set(varRDBoardLoadFailed, false);
+                          Clear(colRDBoardAssignments);
+                          Clear(colRDBoardAppointments);
+                          If(varRDCanDispatch,
+                              IfError(
+                                  Refresh(Assignments); Refresh(Technicians); Refresh(Visits);
+                                  ClearCollect(colRDBoardAssignments,
+                                      Sort(Filter(Assignments, 'Appointment Start' >= varRDBoardDate && 'Appointment Start' < DateAdd(varRDBoardDate, 1, TimeUnit.Days)), 'Appointment Start', SortOrder.Ascending)
+                                  );
+                                  ClearCollect(colRDBoardAppointments,
+                                      ForAll(colRDBoardAssignments As appointment,
+                                          With({tech: appointment.Technician, visit: LookUp(Visits, Assignment.Assignment = appointment.Assignment)},
+                                              With({visitText: If(!IsBlank(visit.'Visit Status'), Text(visit.'Visit Status'), appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.Completed, "Completed", appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts', "Completed", "No visit recorded")},
+                                                  {
+                                                      AssignmentRecord: appointment,
+                                                      TechnicianKey: If(IsBlank(tech.arcom_technicianid), "__UNASSIGNED__", Text(tech.arcom_technicianid)),
+                                                      TechnicianName: If(IsBlank(tech.arcom_technicianid), "Unassigned", Coalesce(tech.'Technician Name', "Technician name not recorded")),
+                                                      TechnicianMissing: IsBlank(tech.arcom_technicianid),
+                                                      StartAt: appointment.'Appointment Start', EndAt: appointment.'Appointment End',
+                                                      WindowText: Text(appointment.'Appointment Window'),
+                                                      RequestNumber: appointment.'Service Request'.'Service Request Number',
+                                                      CustomerName: appointment.'Service Request'.'Customer Name',
+                                                      AddressText: appointment.'Service Request'.'Service Address',
+                                                      StatusText: If(visitText = "Completed" && appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts', "Finished • awaiting parts", visitText),
+                                                      StateKey: Switch(visitText, "In Progress", "Progress", "Completed", "Finished", "Unable to Complete", "Attention", "Voided", "Voided", "Waiting"),
+                                                      PastWindow: !IsBlank(appointment.'Appointment End') && appointment.'Appointment End' < Now() && (visitText = "Not Started" || visitText = "No visit recorded")
+                                                  }
+                                              )
+                                          )
+                                      )
+                                  );
+                                  true,
+                                  Set(varRDBoardLoadFailed, true); Clear(colRDBoardAssignments); Clear(colRDBoardAppointments);
+                                  Notify("Appointments could not be loaded. " & FirstError.Message, NotificationType.Error);
+                                  false
+                              )
+                          );
+                          Set(varRDBoardLoading, false)
+                        DisplayMode: =If(varRDBoardLoading || !varRDCanDispatch, DisplayMode.Disabled, DisplayMode.Edit)
+                  - lblRDBoardSubtitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Saved appointments grouped by technician • Visit activity from FieldDesk"
+                        X: =0
+                        Y: =48
+                        Width: =Parent.Width
+                        Height: =48
+                        Size: =12
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                  - btnRDBoardPrevious:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="<"
+                        X: =0
+                        Y: =108
+                        Width: =40
+                        Height: =40
+                        Size: =12
+                        Font: =Font.'Open Sans'
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        BorderColor: =varTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: =Set(varRDBoardDate, DateAdd(varRDBoardDate, -1, TimeUnit.Days)); Reset(dpRDBoardDate); Select(btnRDBoardRefresh)
+                  - dpRDBoardDate:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        DefaultDate: =varRDBoardDate
+                        X: =48
+                        Y: =108
+                        Width: =184
+                        Height: =40
+                        Size: =12
+                        Color: =varTheme.Text
+                        Fill: =varTheme.Surface
+                        BorderColor: =varTheme.Border
+                        IconBackground: =varTheme.Accent
+                        IconFill: =varTheme.OnAccent
+                        OnChange: =If(IsBlank(Self.SelectedDate), Notify("Choose a dispatch date.", NotificationType.Warning); Reset(dpRDBoardDate), Set(varRDBoardDate, Self.SelectedDate); Select(btnRDBoardRefresh))
+                  - btnRDBoardNext:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =">"
+                        X: =240
+                        Y: =108
+                        Width: =40
+                        Height: =40
+                        Size: =12
+                        Font: =Font.'Open Sans'
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        BorderColor: =varTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: =Set(varRDBoardDate, DateAdd(varRDBoardDate, 1, TimeUnit.Days)); Reset(dpRDBoardDate); Select(btnRDBoardRefresh)
+                  - btnRDBoardToday:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: ="Today"
+                        X: =288
+                        Y: =108
+                        Width: =76
+                        Height: =40
+                        Size: =12
+                        Font: =Font.'Open Sans'
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        BorderColor: =varTheme.Border
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        OnSelect: =Set(varRDBoardDate, Today()); Reset(dpRDBoardDate); Select(btnRDBoardRefresh)
+                  - drpRDBoardFilter:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: =["All appointments", "In progress", "Not started / no visit", "Finished", "Needs attention", "Unassigned"]
+                        Default: ="All appointments"
+                        X: =0
+                        Y: =164
+                        Width: =Min(300, Parent.Width)
+                        Height: =40
+                        Size: =12
+                        Color: =varTheme.Text
+                        Fill: =varTheme.Surface
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                  - lblRDBoardSummary:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =If(varRDBoardLoading, "Loading appointments…", !varRDCanDispatch, "RouteDesk Dispatcher or Ops Hub Admin access is required.", varRDBoardLoadFailed, "Appointments could not be loaded. Choose Refresh to retry.", Text(CountRows(colRDBoardAppointments)) & " loaded appointments • " & Text(CountIf(colRDBoardAppointments, StateKey = "Progress")) & " in progress • " & Text(CountIf(colRDBoardAppointments, StateKey = "Finished")) & " finished • " & Text(CountIf(colRDBoardAppointments, TechnicianMissing)) & " unassigned")
+                        X: =0
+                        Y: =216
+                        Width: =Parent.Width
+                        Height: =64
+                        Size: =12
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                  - galRDBoardLanes:
+                      Control: Gallery@2.15.0
+                      Properties:
+                        Items: =Sort(GroupBy(Filter(colRDBoardAppointments, Switch(drpRDBoardFilter.Selected.Value, "In progress", StateKey = "Progress", "Not started / no visit", StateKey = "Waiting", "Finished", StateKey = "Finished", "Needs attention", StateKey = "Attention" || PastWindow || TechnicianMissing, "Unassigned", TechnicianMissing, true)), TechnicianKey, TechnicianName, LaneRecords), TechnicianName, SortOrder.Ascending)
+                        X: =0
+                        Y: =296
+                        Width: =Parent.Width
+                        Height: =Max(0, Parent.Height - Self.Y - 56)
+                        TemplateSize: =Min(360, Max(300, Self.Width - 16))
+                        TemplatePadding: =12
+                        TemplateFill: =varTheme.Surface
+                        Visible: =varRDCanDispatch && !varRDBoardLoading && !varRDBoardLoadFailed
+                      Children:
+                        - lblRDBoardLaneTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =ThisItem.TechnicianName
+                              X: =12
+                              Y: =12
+                              Width: =Parent.TemplateWidth - 24
+                              Height: =56
+                              Size: =15
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                        - lblRDBoardLaneCount:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: =Text(CountRows(ThisItem.LaneRecords)) & " loaded appointments"
+                              X: =12
+                              Y: =72
+                              Width: =Parent.TemplateWidth - 24
+                              Height: =28
+                              Size: =11
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                        - galRDBoardStops:
+                            Control: Gallery@2.15.0
+                            Properties:
+                              Items: =Sort(ThisItem.LaneRecords, StartAt, SortOrder.Ascending)
+                              X: =8
+                              Y: =108
+                              Width: =Parent.TemplateWidth - 16
+                              Height: =Max(0, Parent.TemplateHeight - Self.Y - 8)
+                              TemplateSize: =304
+                              TemplatePadding: =8
+                              TemplateFill: =varTheme.Background
+                            Children:
+                              - lblRDBoardStopTime:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =Text(ThisItem.StartAt, "h:mm AM/PM") & If(IsBlank(ThisItem.EndAt), "", " – " & Text(ThisItem.EndAt, "h:mm AM/PM"))
+                                    X: =12
+                                    Y: =8
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =32
+                                    Size: =13
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                              - lblRDBoardStopWindow:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =Coalesce(ThisItem.WindowText, "Window not recorded")
+                                    X: =12
+                                    Y: =44
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =28
+                                    Size: =11
+                                    Color: =varTheme.TextMuted
+                                    Font: =Font.'Open Sans'
+                              - lblRDBoardStopCustomer:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: '="SR #" & ThisItem.RequestNumber & " • " & Coalesce(ThisItem.CustomerName, "Customer not recorded")'
+                                    X: =12
+                                    Y: =80
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =52
+                                    Size: =13
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                              - lblRDBoardStopAddress:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =ThisItem.AddressText
+                                    X: =12
+                                    Y: =140
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =52
+                                    Size: =11
+                                    Color: =varTheme.TextMuted
+                                    Font: =Font.'Open Sans'
+                              - lblRDBoardStopStatus:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Text: =If(ThisItem.TechnicianMissing, "Unassigned", ThisItem.PastWindow, "Past appointment window", ThisItem.StatusText)
+                                    X: =12
+                                    Y: =200
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =40
+                                    Size: =11
+                                    Color: =If(ThisItem.TechnicianMissing || ThisItem.PastWindow || ThisItem.StateKey = "Attention", If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), ThisItem.StateKey = "Finished", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), varTheme.Text)
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Fill: =If(ThisItem.TechnicianMissing || ThisItem.PastWindow || ThisItem.StateKey = "Attention", If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), ThisItem.StateKey = "Finished", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), varTheme.SurfaceAlt)
+                              - btnRDBoardOpenRequest:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Text: ="Open request"
+                                    X: =12
+                                    Y: =252
+                                    Width: =Parent.TemplateWidth - 24
+                                    Height: =36
+                                    Size: =12
+                                    Font: =Font.'Open Sans'
+                                    Color: =varTheme.Text
+                                    Fill: =varTheme.SurfaceAlt
+                                    BorderColor: =varTheme.Border
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    HoverColor: =Self.Color
+                                    OnSelect: =If(IsBlank(ThisItem.RequestNumber), Notify("This appointment has no linked service request.", NotificationType.Warning), Set(varRDNavRequestNumber, ThisItem.RequestNumber); Set(varRDNavQueueKind, "Request"); Navigate(DispatchQueueScreen, ScreenTransition.None))
+                                    BorderThickness: =0
+                            Variant: Vertical
+                      Variant: Horizontal
+                  - lblRDBoardEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =If(IsEmpty(colRDBoardAppointments), "No saved appointments start on this date.", "No appointments match this filter.")
+                        X: =20
+                        Y: =320
+                        Width: =Parent.Width - 40
+                        Height: =72
+                        Size: =14
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Visible: =varRDCanDispatch && !varRDBoardLoading && !varRDBoardLoadFailed && IsEmpty(galRDBoardLanes.AllItems)
+                  - lblRDBoardLimit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: ="Counts cover loaded records and are subject to the app data-row limit. Planner drafts are not published appointments."
+                        X: =0
+                        Y: =Parent.Height - 48
+                        Width: =Parent.Width
+                        Height: =48
+                        Size: =10
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                Variant: ManualLayout
+          Variant: AutoLayout
+      - rdBoardNavPanel:
+          Control: GroupContainer@1.5.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =If(ctxRDBoardNavOpen, Min(232, Parent.Width - 16), 72)
+            Height: =Max(0, Parent.Height - Self.Y)
+            Fill: =varTheme.Surface
+            Visible: =Parent.Width >= 1000 || ctxRDBoardNavOpen
+          Children:
+            - rdBoardNavSection:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="WORKSPACES"
+                  X: =20
+                  Y: =16
+                  Width: =Parent.Width - 40
+                  Height: =28
+                  Size: =10
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDBoardNavOpen
+            - rdBoardNavDashboardButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =64
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =Navigate(DashboardScreen, ScreenTransition.None)
+                  Visible: =true
+                  BorderThickness: =0
+                  Tooltip: ="Dashboard"
+            - rdBoardNavDashboardIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Home
+                  X: =22
+                  Y: =(64) + 13
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdBoardNavDashboardButton)
+                  Tooltip: ="Dashboard"
+                  AccessibleLabel: ="Dashboard"
+                  TabIndex: =0
+                  Visible: =true
+            - rdBoardNavDashboardLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Dashboard"
+                  X: =58
+                  Y: =(64) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDBoardNavOpen && true
+                  OnSelect: =Select(rdBoardNavDashboardButton)
+                  FontWeight: =FontWeight.Normal
+            - rdBoardNavActiveMark:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =8
+                  Y: =132
+                  Width: =3
+                  Height: =24
+                  Fill: =varTheme.Accent
+                  BorderThickness: =0
+                  Visible: =varRDCanDispatch
+            - rdBoardNavQueueButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =(120) + 56
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =Navigate(DispatchQueueScreen, ScreenTransition.None)
+                  Visible: =varRDCanDispatch
+                  BorderThickness: =0
+                  Tooltip: ="Dispatch Queue"
+            - rdBoardNavQueueIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.History
+                  X: =22
+                  Y: =((120) + 13) + 56
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdBoardNavQueueButton)
+                  Tooltip: ="Dispatch Queue"
+                  AccessibleLabel: ="Dispatch Queue"
+                  TabIndex: =0
+                  Visible: =varRDCanDispatch
+            - rdBoardNavQueueLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Dispatch Queue"
+                  X: =58
+                  Y: =((120) + 8) + 56
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDBoardNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdBoardNavQueueButton)
+                  FontWeight: =FontWeight.Normal
+            - rdBoardNavRoutesButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =(176) + 56
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =Navigate(RoutePlanningScreen, ScreenTransition.None)
+                  Visible: =varRDCanDispatch
+                  BorderThickness: =0
+                  Tooltip: ="Route Planning"
+            - rdBoardNavRoutesIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.CalendarBlank
+                  X: =22
+                  Y: =((176) + 13) + 56
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdBoardNavRoutesButton)
+                  Tooltip: ="Route Planning"
+                  AccessibleLabel: ="Route Planning"
+                  TabIndex: =0
+                  Visible: =varRDCanDispatch
+            - rdBoardNavRoutesLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Route Planning"
+                  X: =58
+                  Y: =((176) + 8) + 56
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDBoardNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdBoardNavRoutesButton)
+                  FontWeight: =FontWeight.Normal
+            - rdBoardNavFleetButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =(232) + 56
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =Navigate(FleetScreen, ScreenTransition.None)
+                  Visible: =varRDOpsAdmin
+                  BorderThickness: =0
+                  Tooltip: ="Fleet"
+            - rdBoardNavFleetIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Shop
+                  X: =22
+                  Y: =((232) + 13) + 56
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdBoardNavFleetButton)
+                  Tooltip: ="Fleet"
+                  AccessibleLabel: ="Fleet"
+                  TabIndex: =0
+                  Visible: =varRDOpsAdmin
+            - rdBoardNavFleetLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Fleet"
+                  X: =58
+                  Y: =((232) + 8) + 56
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDBoardNavOpen && varRDOpsAdmin
+                  OnSelect: =Select(rdBoardNavFleetButton)
+                  FontWeight: =FontWeight.Normal
+            - rdBoardNavSettingsButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =Max(360, Parent.Height - 72)
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =RGBA(0,0,0,0)
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =Navigate(OpsSettingsScreen, ScreenTransition.None)
+                  Visible: =varRDCanDispatch
+                  BorderThickness: =0
+                  Tooltip: ="Settings"
+            - rdBoardNavSettingsIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.Settings
+                  X: =22
+                  Y: =(Max(360, Parent.Height - 72)) + 13
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.TextMuted
+                  OnSelect: =Select(rdBoardNavSettingsButton)
+                  Tooltip: ="Settings"
+                  AccessibleLabel: ="Settings"
+                  TabIndex: =0
+                  Visible: =varRDCanDispatch
+            - rdBoardNavSettingsLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Settings"
+                  X: =58
+                  Y: =(Max(360, Parent.Height - 72)) + 8
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDBoardNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdBoardNavSettingsButton)
+                  FontWeight: =FontWeight.Normal
+            - rdBoardNavBoardButton:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =8
+                  Y: =120
+                  Width: =Parent.Width - 16
+                  Height: =48
+                  Size: =12
+                  Font: =Font.'Open Sans'
+                  Color: =varTheme.Text
+                  Fill: =varTheme.SurfaceAlt
+                  BorderColor: =varTheme.Border
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  HoverColor: =Self.Color
+                  OnSelect: =false
+                  Visible: =varRDCanDispatch
+                  BorderThickness: =0
+                  Tooltip: ="Dispatch Board"
+            - rdBoardNavBoardIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Icon: =Icon.CalendarBlank
+                  X: =22
+                  Y: =133
+                  Width: =24
+                  Height: =24
+                  Color: =varTheme.Accent
+                  OnSelect: =Select(rdBoardNavBoardButton)
+                  Tooltip: ="Dispatch Board"
+                  AccessibleLabel: ="Dispatch Board"
+                  TabIndex: =0
+                  Visible: =varRDCanDispatch
+            - rdBoardNavBoardLabel:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="Dispatch Board"
+                  X: =58
+                  Y: =128
+                  Width: =Max(0, Parent.Width - 72)
+                  Height: =32
+                  Size: =12
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Visible: =ctxRDBoardNavOpen && varRDCanDispatch
+                  OnSelect: =Select(rdBoardNavBoardButton)
+                  FontWeight: =FontWeight.Semibold
+          Variant: ManualLayout
