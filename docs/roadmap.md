@@ -287,6 +287,18 @@ Add a first-class Today-screen parts readiness view across **all calls for the d
 - Preserve transaction history and correction capability.
 - Future lookup should help answer whether on-hand stock fits the appliance/model, not merely show counts.
 
+
+### Barcode-enabled inventory handling — Future
+
+Add barcode scanning only after receiving, returns, and available-quantity accounting are stable and verified.
+
+- Give each physical inventory unit or traceable lot/allocation a permanent internal identifier.
+- Encode the internal inventory identity on an ARCoM label; do not rely on a manufacturer part-number barcode as the unique physical identity.
+- Preserve human-readable part number, Service Request/job context, and other useful label details alongside the barcode.
+- Use scanning as a faster way to select the existing internal record for receiving, staging, issuing, tote verification, return check-in, later inspection/disposition, transfers, truck-stock use, and cycle counts.
+- A returned item remains unavailable while Checked In and awaiting inspection; only a verified Restocked outcome restores availability.
+- Keep barcode work behind the dependencies above so it extends the inventory model rather than becoming a separate inventory system.
+
 ---
 
 # PartsDesk
