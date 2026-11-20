@@ -397,6 +397,8 @@ Required capabilities eventually include:
 
 See [dispatch/admin reconciliation and first delivery slice](routedesk/dispatch-admin-reconciliation-2026-11-20.md) for the five new stakeholder categories (email/ticket intake and statuses; ZIP/territory/skills; synchronized map+board; parts/return visits; SMS/email/disclaimers), existing code and flow evidence, ownership boundaries, verified-versus-proposed status, and acceptance tests.
 
+**Tracking:** [draft PR #12](https://github.com/ARCofMe/ops-hub-power-platform/pull/12) covers the interim queue filter and requirement traceability; [issue #13](https://github.com/ARCofMe/ops-hub-power-platform/issues/13) tracks centralized readiness and publish safety.
+
 **Current source checkpoint:** `docs/routedesk/ui/navigation/DispatchQueueScreen.pa.yaml` supports a transitionally labeled BlueFolder waiting-parts filter; `docs/routedesk/ui/navigation/RoutePlanningScreen.pa.yaml` contains draft-and-publish assignment logic; `docs/routedesk/ui/dispatch-board/DispatchBoardScreen.pa.yaml` reads saved Assignments and FieldDesk Visits. These source files must not be assumed deployed/production-verified. Studio export, authoritative centralized readiness and publish overlap/concurrency safeguards remain immediate gates.
 
 **Development order:** preserve/export tenant baseline -> test queue/single-tech publish -> central readiness/parts custody contract -> verified transactional, idempotent booking -> technician/ZIP/program skills and 2-tech -> map/route optimization -> email intake/communications and same-SR return actions. Customer Portal selections remain tentative until confirmed by RouteDesk. BlueFolder sync is migration-only and must include unscheduled SRs rather than depending solely on assignment-day import.
