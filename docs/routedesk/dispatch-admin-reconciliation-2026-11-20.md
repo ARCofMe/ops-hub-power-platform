@@ -66,7 +66,7 @@ Do not connect the existing technician/day assignment import to the unscheduled 
 
 **Slice 0 — Preserve + inspect (no writes):** export current unmanaged solution/Canvas and flow definitions, capture actual Dataverse names/keys and status choices, test baseline queue filters, route draft, publish and board. Inventory flows and turn states; record which screen is authoritative in Studio versus repository artifact.
 
-**Slice 1 — Fix queue distinction now:** add a narrowly labeled `Waiting on Parts (BlueFolder)` queue filter using only known source status values. Test against Waiting Parts, ORDER PARTS(Scheduled), Ready, Scheduled and no unrelated matches. This is a transitional **source-status filter**, not inventory-backed ready proof.
+**Slice 1 — Fix queue distinction now:** add a narrowly labeled `Waiting Parts (BF)` queue filter using only known source status values. Test against Waiting Parts, ORDER PARTS(Scheduled), Ready, Scheduled and no unrelated matches. This is a transitional **source-status filter**, not inventory-backed ready proof.
 
 **Slice 2 — Authoritative dispatch readiness:** one shared assessment output used by queue, Add Draft and Publish; verify payment/warranty/parts/access blockers; demonstrate that no UI path bypasses it. Prefer server-side evaluator/command or Dataverse-backed assessment over multiple duplicated Canvas formulas. Reconcile existing blocker/part tables first.
 
