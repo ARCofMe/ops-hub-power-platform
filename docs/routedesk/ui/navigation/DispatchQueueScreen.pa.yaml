@@ -138,14 +138,25 @@ Screens:
                                   ) ||
 
                                   (
+                                      drpQueueView.Selected.Value = "Waiting Parts (BF)" &&
+                                      (
+                                          req.'BlueFolder Status' = "Waiting Parts" ||
+                                          req.'BlueFolder Status' = "ORDER PARTS(Scheduled)"
+                                      )
+                                  ) ||
+
+                                  (
                                       drpQueueView.Selected.Value = "Ready to Schedule" &&
                                       req.'Dispatch Stage' =
                                           'Dispatch Stage (Service Requests)'.'Ready to Schedule' &&
                                       req.'Triage Status' =
                                           'Triage Status (Service Requests)'.Complete &&
                                       req.'BlueFolder Status' <> "Waiting Parts" &&
+                                      req.'BlueFolder Status' <> "ORDER PARTS(Scheduled)" &&
                                       req.'BlueFolder Status' <> "Scheduled" &&
                                       req.'BlueFolder Status' <> "Closed" &&
+                                      req.'BlueFolder Status' <> "Completed" &&
+                                      req.'BlueFolder Status' <> "CANCELLED" &&
                                       With(
                                           {
                                               srNumber: req.'Service Request Number'
@@ -1030,6 +1041,7 @@ Screens:
                           =[
                               "Needs Action",
                               "Ready to Schedule",
+                              "Waiting Parts (BF)",
                               "Scheduled",
                               "All Requests"
                           ]
@@ -1058,6 +1070,7 @@ Screens:
 
                           IfError(
                               Refresh('Service Requests');
+                              Refresh('Readiness Blockers');
                               Notify(
                                   "Service requests refreshed.",
                                   NotificationType.Success
@@ -1480,7 +1493,7 @@ Screens:
                               DisabledBorderColor: =RGBA(166, 166, 166, 1)
                               DisplayMode: |-
                                 =If(
-                                    varTriageRequest.'BlueFolder Status' = "Waiting Parts" ||
+                                    varTriageRequest.'BlueFolder Status' in ["Waiting Parts", "ORDER PARTS(Scheduled)", "Scheduled", "Closed", "Completed", "CANCELLED"] ||
                                     varTriageRequest.'Triage Status' <>
                                         'Triage Status (Service Requests)'.Complete ||
                                     varTriageRequest.'Dispatch Stage' =
@@ -1533,15 +1546,15 @@ Screens:
                                             NotificationType.Warning
                                         ),
 
-                                        currentRequest.'BlueFolder Status' = "Waiting Parts",
+                                        currentRequest.'BlueFolder Status' in ["Waiting Parts", "ORDER PARTS(Scheduled)"],
                                         Notify(
-                                            "Cannot schedule: BlueFolder reports Waiting Parts.",
+                                            "Cannot mark Ready: BlueFolder reports parts are still pending.",
                                             NotificationType.Warning
                                         ),
 
-                                        currentRequest.'BlueFolder Status' = "Scheduled",
+                                        currentRequest.'BlueFolder Status' in ["Scheduled", "Closed", "Completed", "CANCELLED"],
                                         Notify(
-                                            "Cannot mark Ready to Schedule: this request is already scheduled in BlueFolder.",
+                                            "Cannot mark Ready: the BlueFolder source status is already scheduled or inactive.",
                                             NotificationType.Warning
                                         ),
 
