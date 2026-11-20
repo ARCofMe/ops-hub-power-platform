@@ -89,7 +89,9 @@ See `docs/development-setup.md` for the starting workflow.
 
 ## Latest RouteDesk implementation checkpoint
 
-The [November 7 Route Planner Studio checkpoint](docs/routedesk/route-planner-checkpoint-2026-11-07.md) records a working four-tab canvas prototype and a live Dataverse backlog gallery. Territory/zone/technician coverage, draft routes, readiness filters, capacity, and customer tentative scheduling remain planned. The Studio screen has **not** yet been exported into the repository; documentation is not a deployable app snapshot.
+The [November 7 Route Planner Studio checkpoint](docs/routedesk/route-planner-checkpoint-2026-11-07.md) records the original working four-tab Canvas prototype and Dataverse backlog. Newer **checked-in screen-source artifacts** include [Dispatch Queue](docs/routedesk/ui/navigation/DispatchQueueScreen.pa.yaml), [Route Planning](docs/routedesk/ui/navigation/RoutePlanningScreen.pa.yaml), [Dispatch Board](docs/routedesk/ui/dispatch-board/DispatchBoardScreen.pa.yaml), territory/zone editing and a shared navigation component. Planner source now contains single-technician draft/publish Assignment logic; the board reads saved Assignments and Visits. A source artifact is **not proof of current Studio deployment, complete tenant export, or production-safe publish**.
+
+The [November 20 dispatch/admin reconciliation](docs/routedesk/dispatch-admin-reconciliation-2026-11-20.md) cross-references stakeholder needs to actual files, records gaps and tests, and introduces a **transitional, BlueFolder-only waiting-parts queue filter**. Shared readiness, concurrent booking safety, skill/ZIP locks, multi-tech scheduling, map optimization, native/email intake, and communications remain unfinished. See the [central roadmap](docs/roadmap.md) for development order.
 
 
 ## November 9 RouteDesk planning packet
