@@ -82,3 +82,30 @@ The different line counts show source differences but **do not by themselves est
 4. Only after validating the UI, continue **Issue #13** (centralized readiness + repeat-safe single-tech publish) against the existing Dataverse schema. Keep connector authentication/omitted location-resolver recovery as a separately tracked integration issue.
 
 **Verification performed:** Offline inspection of uploaded `ARCOMOPSHUB_1_0_0_9.zip` and GitHub main source. No Power Apps Studio changes, import, execution, database writes, production promotion, or full-file equality proof.
+
+
+---
+
+## Latest baseline: 1.0.0.10 (user export, 2026-11-20)
+
+**Supersedes 1.0.0.9 for package inventory and packaging/dependency findings.** The prior two export sections remain as historical checkpoints, not statements about the latest package.
+
+### Exact offline comparison, 1.0.0.9 -> 1.0.0.10
+
+- **32 Dataverse tables, 4 apps (RouteDesk and FieldDesk Canvas; RouteDesk and PartsDesk model-driven), 1 custom BlueFolder connector, unchanged.**
+- **9 -> 10 flows:** added `Workflows/RouteDeskResolveServiceLocation-1E818406-E8DE-F111-84E7-7CED8D717FA5.json`. This is the same resolver previously omitted from v1.0.0.9; no other flow JSON or connector files changed.
+- **3 -> 4 connection references:** new BlueFolder reference `new_sharedarcom5farcom20bluefolder5f2d81993debef5bfd_27ac4`. Existing `..._59082` and `..._b71e5` references and Dataverse reference remain; the older troublesome `...e233c` reference is not exported.
+- `solution.xml` no longer lists the **two missing resolver-flow dependencies** previously attached to `RouteDesk - Sync BlueFolder Service Requests` and `RouteDesk – Test Location Resolver`. Seven other missing-dependency entries remain, pointing to managed/system components (model-driven app resources/settings and Account/Contact/SystemUser) rather than that custom resolver. Do not claim clean-environment importability without a restore test.
+- **Both Canvas `.msapp` ZIP entries are byte-for-byte identical** to 1.0.0.9. The entire RouteDesk app, including its `DispatchQueueScreen` and dropdown formulas, was not updated by this export. In particular `Waiting Parts (BF)` from merged PR #12 is **still absent in the exported app**.
+- Only `solution.xml`, `customizations.xml` and the newly added resolver flow definition differ between the two top-level ZIP packages.
+- Resolver's `GET_Customer_Location` action is packaged against a BlueFolder custom-connector connection reference; **this does not establish live authorization**. The earlier user-reported Unauthorized run remains a separate, unverified runtime issue.
+
+### Next checkpoint
+
+1. **Preserve 1.0.0.10 as the better development baseline** (still not a full environment/Dataverse-data backup and not import-tested).
+2. In the existing RouteDesk Canvas app in the dev tenant, apply **only PR #12's targeted queue filter / Ready safeguards**, with pre-change app backup or solution export; preserve all other screen formulas.
+3. Test dropdown views `Waiting Parts (BF)`, `Ready to Schedule`, existing triage, queue refresh, and navigation, using known SRs and statuses; distinguish source-status filter from inventory/van readiness.
+4. Continue Issue #13 with the existing Dataverse schema once the UI delta is verified; don't let BlueFolder flow authentication block the native RouteDesk milestone.
+5. Track live resolver authentication/import validation independently as a known outstanding integration gate.
+
+**Verification boundary:** Direct offline ZIP/XML/JSON inspection, with byte equality of the Canvas app packages; no Power Apps Studio changes, runtime auth tests, Dataverse mutations, clean-target import, or published app validation.
