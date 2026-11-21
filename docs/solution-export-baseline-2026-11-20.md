@@ -46,3 +46,39 @@ Field presence is **not** evidence of live records, completed PartsDesk custody 
 4. Track the BlueFolder resolver export/authentication issue separately. A successful export is not evidence that the omitted flow is fixed.
 
 **Verification boundary:** Offline ZIP/XML/JSON and repository source inspection only; no tenant import, flow execution, Dataverse writes or Power Fx compilation performed.
+
+---
+
+## Updated baseline: 1.0.0.9 (subsequent user export)
+
+**Supersedes the 1.0.0.8 package as the newest inspected solution snapshot.** The previous section's missing-RouteDesk-Canvas observation applies **only to 1.0.0.8**; the user added the existing RouteDesk Canvas app to ARCOM OPS HUB and exported again.
+
+### Verified package structure
+
+- 32 Dataverse entity definitions, 9 cloud-flow JSON definitions.
+- **4 apps**: **2 Canvas** (`FieldDesk`, `RouteDesk`) and **2 model-driven** (`RouteDesk`, `PartsDesk`).
+- 1 custom BlueFolder connector; **3** connection references (two BlueFolder, one Dataverse; the problematic `...e233c` reference is not in the exported set).
+- RouteDesk Canvas `.msapp` contains **13 screens** plus app source and navigation components. Screen list: `DispatchQueueScreen`, `RoutePlanningScreen`, `ContactEditScreen`, `RequestContactEditScreen`, `LocationContactsScreen`, `LocationContactEditScreen`, `ZoneEditScreen`, `TerritoryEditScreen`, `TechnicianZoneAssignmentEditScreen`, `FleetScreen`, `OpsSettingsScreen`, `DashboardScreen`, `DispatchBoardScreen`.
+- RouteDesk source `Header.json` reports last saved **2026-11-18 21:56:08 UTC** (as represented in the file); `Properties.json` reports `ParserErrorCount: 0`, `BindingErrorCount: 0`. These are package metadata, **not evidence of runtime success**.
+- **Incomplete integration restore:** `solution.xml` still lists omitted `RouteDesk – Resolve Service Location` as a dependency of both `RouteDesk - Sync BlueFolder Service Requests` and `RouteDesk – Test Location Resolver`. This solution export is a useful snapshot but **not yet certified self-contained or import-tested**. Other listed Microsoft/package dependencies may be provided by a target environment.
+
+### Confirmed exported Canvas-vs-repository drift
+
+| RouteDesk source | Exported source | GitHub main after merged PR #12 | Decision |
+|---|---|---|---|
+| `DispatchQueueScreen` | 2,628 lines; no `Waiting Parts (BF)` option and no `ORDER PARTS(Scheduled)` filter branch | 2,638 lines; includes transitional `Waiting Parts (BF)` branch and extra Ready exclusions | **Apply only the reviewed queue delta in Studio**, then test; do not wholesale replace screen |
+| `RoutePlanningScreen` | 2,040 lines; `btnRDPublishAppointments` / `Patch(Assignments, Defaults(Assignments), ...)` present | 2,037 lines; same key publisher controls | Preserve published logic; inspect deviations before code replacement |
+| `DispatchBoardScreen` | 447 lines | 461 lines | Preserve live version; compare before replacing |
+| `DashboardScreen` | 1,009 lines | 1,029 lines | Preserve live version; compare before replacing |
+| `cmpOpsNavigation` | 476 lines | 489 lines | Preserve live version; compare before replacing |
+
+The different line counts show source differences but **do not by themselves establish a behavioral regression**. One material missing feature is directly verified: the queue Waiting Parts (BF) option merged on November 20 was not yet in the November 18 saved Canvas app. Repository source remains a development artifact; live tenant Studio must be changed deliberately and validated.
+
+### Safe next RouteDesk milestone
+
+1. Keep the original `1.0.0.9` ZIP out of Git; it is the pre-change source/schema snapshot. No secrets should be committed.
+2. In a development copy of RouteDesk Canvas or after preserving an `.msapp` backup, apply the small **merged PR #12 queue filter** change through Power Apps Studio, not a full YAML screen overwrite.
+3. In Studio, verify the `Waiting Parts (BF)` filter includes both BF statuses, the Ready view excludes disallowed states, and existing contact/triage/route/board behavior still works.
+4. Only after validating the UI, continue **Issue #13** (centralized readiness + repeat-safe single-tech publish) against the existing Dataverse schema. Keep connector authentication/omitted location-resolver recovery as a separately tracked integration issue.
+
+**Verification performed:** Offline inspection of uploaded `ARCOMOPSHUB_1_0_0_9.zip` and GitHub main source. No Power Apps Studio changes, import, execution, database writes, production promotion, or full-file equality proof.
