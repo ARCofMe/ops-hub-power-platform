@@ -16,6 +16,14 @@ These are **user-provided Power Automate run results / designer screenshots**, n
 
 ---
 
+## New evidence: solution export 1.0.0.11 (2026-11-25)
+
+[Direct ZIP-to-ZIP comparison](../solution-export-baseline-2026-11-25.md) proves that the previously proposed Waiting Parts (BF) Canvas queue filter is now present in RouteDesk exported source, along with improved BF exclusions and a draft-only work-duration selector. The new `Route Place` and `Technician Route Day` tables and per-tech default place lookups also exist in exported Dataverse schema; **these new tables are not present in RouteDesk Canvas data-source references**, so daily-anchor UI wiring is not established. The exported publisher still uses a non-atomic Canvas `Patch` and lacks technician-overlap enforcement. PM start remains noon in source, despite discussion of 1 PM policy.
+
+The tested assignment child and regression-test caller are **now included** among 12 exported flows. Actual child name: `INT-BF-Upsert Assignment`. The separately tested `RD-AUTO – Tomorrow's Dispatch Review` is **absent** from this export and requires solution-membership verification. These findings supersede any earlier “not yet exported” claims for the assignment child, not the caution about needing runtime validation and a complete backup.
+
+---
+
 ## Ownership and non-negotiable boundaries
 
 - **OpsHub** is the shared Dataverse/automation ecosystem, not a competing operator app. **RouteDesk** owns dispatch and office intake, **FieldDesk** technician visits, **PartsDesk** parts workflow, and shared inventory owns inventory availability/locations.
