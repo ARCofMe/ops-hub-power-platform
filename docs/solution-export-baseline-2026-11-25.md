@@ -1,5 +1,7 @@
 # ARCOM OPS HUB solution 1.0.0.11 — export review (2026-11-25)
 
+**Historical snapshot:** [Solution 1.0.0.12](solution-export-baseline-2026-11-25-v1.0.0.12.md) adds the previously missing `RD-AUTO-Tomorrow's Dispatch Review` flow. The statement below that this flow was absent is **specific to 1.0.0.11**. RouteDesk and FieldDesk Canvas files remain unchanged in 1.0.0.12.
+
 **Evidence:** Direct offline comparison of user-provided `ARCOMOPSHUB_1_0_0_11.zip` and `ARCOMOPSHUB_1_0_0_10.zip`, including `customizations.xml`, `solution.xml`, cloud-flow definitions, and nested RouteDesk/FieldDesk Canvas `.msapp` source. **No live tenant inspection, flow execution, clean import, deployment, or Dataverse data inspection was performed in this export audit.** Session-run tests are separately documented in [BlueFolder assignment checkpoint](bluefolder-assignment-upsert-checkpoint-2026-11-24.md).
 
 ## Exact package delta

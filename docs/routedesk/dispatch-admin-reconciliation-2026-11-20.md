@@ -24,6 +24,12 @@ The tested assignment child and regression-test caller are **now included** amon
 
 ---
 
+## Latest checkpoint: solution export 1.0.0.12 (2026-11-25)
+
+[Offline audit](../solution-export-baseline-2026-11-25-v1.0.0.12.md) confirms the dispatch-review flow is now in the exported solution (13 flows total), closing the **missing flow export** gap. It still uses a **manual trigger**, writes no notification to Teams/email, and calculates "tomorrow" from UTC rather than the Eastern local calendar—likely wrong after 7 PM EST / 8 PM EDT. Correct the target-date expression before scheduling/daily reliance. This is an exception reporter, **not** authoritative dispatch readiness validation, nor a scheduling blocker. No RouteDesk Canvas, FieldDesk Canvas, existing flows, Dataverse tables, or connector files changed from 1.0.0.11.
+
+---
+
 ## Ownership and non-negotiable boundaries
 
 - **OpsHub** is the shared Dataverse/automation ecosystem, not a competing operator app. **RouteDesk** owns dispatch and office intake, **FieldDesk** technician visits, **PartsDesk** parts workflow, and shared inventory owns inventory availability/locations.
