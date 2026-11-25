@@ -1,4 +1,6 @@
-# ARCOM OPS HUB 1.0.0.8 — exported solution checkpoint (2026-11-20)
+# ARCOM OPS HUB — November 20 export history (v1.0.0.8 through v1.0.0.10)
+
+**Latest inspected package is now [version 1.0.0.11 (Nov 25)](solution-export-baseline-2026-11-25.md).** Preserve the earlier checkpoints below as historical evidence; their “latest” wording was true at the time, not current.
 
 **Evidence:** Manually inspected user-provided unmanaged Power Platform solution ZIP, version `1.0.0.8`. This is a **package contents inventory**, not a verified live Power Apps/Dataverse state or clean-environment restore test. Do not store raw solution exports, connector credentials, or sensitive flow configuration in source control.
 
