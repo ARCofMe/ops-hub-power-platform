@@ -2,6 +2,20 @@
 
 > **Status:** Stakeholder requirements and repository/source inspection; **not a claim of deployed functionality**. Repository inspected at main commit `026f32ccb4a4e930d493d197643e9b713ccddbea`. Current live Power Apps Studio, Dataverse schema, flow run history and exported solution must be verified before deployment. This record extends—not replaces—the existing roadmap and RouteDesk implementation checkpoints.
 
+## Follow-up: Nov 24–25, 2026 tenant observations (export reconciliation pending)
+
+These are **user-provided Power Automate run results / designer screenshots**, not evidence of a fresh source export or end-to-end dispatch acceptance. They supplement the Nov 20 repository analysis above:
+
+- **BlueFolder assignment sync child:** `INT-BF-CHILD - Upsert Assignment` passed controlled synthetic create, sequential repeat-update with stable GUID, Eastern time conversion, AM→PM window change, technician reassignment, rejection of unknown technician and mismatched SR, and recovery with correct input. The separate `INT-BF-TEST - Call Upsert Assignment` parent successfully called it and received `Succeeded`. **This is integration plumbing, not proof that dispatcher publishing is safe or that all source data has been refreshed.** See [the dedicated upsert checkpoint](../bluefolder-assignment-upsert-checkpoint-2026-11-24.md).
+- **Tomorrow dispatch review:** `RD-AUTO – Tomorrow's Dispatch Review` was tested against Dataverse assignments with readiness/route-anchor warnings. Run snapshots included 16–20 assignments and varying exception counts as test inputs/logic changed; missing start/end anchors and deliberate missing-tech/blocker scenarios were exercised. **Current scheduling/notification cadence, exact status, and live definition require export inspection.** An alert is not yet a shared authoritative readiness gate.
+- **Schedule/route UI:** User reported continuing work on route-day save/publish and per-technician start/end selectors; avoid upgrading the older source-only publish logic to “fully tested safe scheduler” until a fresh export and controlled conflict/overlap regression test.
+- **Historical data issue:** Imported BlueFolder appointments were previously interpreted as UTC instead of Eastern-local. A corrected sample and child conversion were verified; **historical records have not all been refreshed**. Dispatch screens/reviews may still reflect incorrect local times until a verified targeted resync.
+- **No verified delivery change** for email-to-ticket, customer date-selection portal, skill/brand hard gates, ZIP hard locks, route optimization, two-technician atomic booking, notification delivery, or centralized authoritative readiness.
+
+**Next baseline needed:** Export the current **unmanaged ARCOM OPS HUB solution** (keep raw ZIP outside Git). Inspect Canvas screen definitions, Dataverse keys/choices and flow definitions/connection references; reconcile against version 1.0.0.10 from Nov 20 before implementing the next dispatcher slice. A solution export does **not** contain Dataverse table data, so verify stale timestamps and record-level behavior separately.
+
+---
+
 ## Ownership and non-negotiable boundaries
 
 - **OpsHub** is the shared Dataverse/automation ecosystem, not a competing operator app. **RouteDesk** owns dispatch and office intake, **FieldDesk** technician visits, **PartsDesk** parts workflow, and shared inventory owns inventory availability/locations.
