@@ -5,6 +5,22 @@
 
 **Decision:** Do **not** replace working Canvas controls or implement multiple independent copies of readiness. Build one read-only, source-of-truth service-request assessment first; keep appointment feasibility and atomic publish as separate later steps. Do not promote a Canvas-only formula check into a concurrency claim.
 
+## November 26 implementation checkpoint
+
+`RD-CHILD - Assess SR Readiness` was built in the solution and manually run against the synthetic Service Request `TEST-INTBF-SR-001`. The run used a text Dataverse GUID input, a Service Request row lookup, a filtered Readiness Blocker lookup limited to one row, a Compose step for reason codes, and a response action.
+
+| Output key | Reported value |
+|---|---|
+| `canmarkready` | `"False"` |
+| `isreadytoschedule` | `"False"` |
+| `blockercodes` | `TRIAGE_INCOMPLETE` |
+| `warning` | `PAYMENT_WARRANTY_NOT_YET_ASSESSED` |
+| `ruleversion` | `sr-readiness-v0` |
+
+This confirms the incomplete-triage case from the acceptance matrix based on the reported manual run. The response payload represented both readiness flags as strings. Verify their types in a calling flow before using them in conditions. The stage check is applied to `isReadyToSchedule` and currently has no separate reason code.
+
+Next test a controlled Service Request with Complete triage, Ready to Schedule stage, a permitted BlueFolder status, and no active blockers. Expect both flags true and no blocker codes. Then test Open and In Progress blockers and both BlueFolder waiting-parts statuses. The remaining acceptance cases, parent-flow invocation, and live Canvas integration are pending. This checkpoint records the manual result. Capture the flow definition in the next solution export.
+
 ## Current gate locations — exact evidence in 1.0.0.12
 
 | Surface | Exported control/property | Checked prerequisites / outcomes |
