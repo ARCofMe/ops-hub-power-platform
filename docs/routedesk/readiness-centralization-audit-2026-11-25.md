@@ -19,7 +19,15 @@
 
 This confirms the incomplete-triage case from the acceptance matrix based on the reported manual run. The response payload represented both readiness flags as strings. Verify their types in a calling flow before using them in conditions. The stage check is applied to `isReadyToSchedule` and currently has no separate reason code.
 
-Next test a controlled Service Request with Complete triage, Ready to Schedule stage, a permitted BlueFolder status, and no active blockers. Expect both flags true and no blocker codes. Then test Open and In Progress blockers and both BlueFolder waiting-parts statuses. The remaining acceptance cases, parent-flow invocation, and live Canvas integration are pending. This checkpoint records the manual result. Capture the flow definition in the next solution export.
+The user confirmed the following follow-up manual tests.
+
+| Test state | `canMarkReady` | `isReadyToSchedule` | Blocker codes |
+|---|---|---|---|
+| Complete triage, Ready to Schedule stage, permitted BlueFolder status, no active blockers | True | True | None |
+| Same request with an Open readiness blocker | False | False | `OPEN_READINESS_BLOCKER` |
+| Same blocker moved to Resolved | True | True | None |
+
+Next test an In Progress blocker, both BlueFolder waiting-parts statuses, and the stage-only gate. Parent-flow invocation and live Canvas integration are pending. Capture the flow definition in the next solution export.
 
 ## Current gate locations — exact evidence in 1.0.0.12
 
