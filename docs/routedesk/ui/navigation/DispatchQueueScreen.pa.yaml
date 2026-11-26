@@ -1217,7 +1217,31 @@ Screens:
                               Height: =110
                               Size: =12
                               Text: |-
-                                ="READINESS" & Char(10) & "Triage: " & Coalesce(Text(galServiceRequests.Selected.'Triage Status'), "Not set") & Char(10) & "Dispatch: " & Coalesce(Text(galServiceRequests.Selected.'Dispatch Stage'), "Not set") & Char(10) & "BlueFolder: " & Coalesce(galServiceRequests.Selected.'BlueFolder Status', "Unknown")
+                                =With(
+                                    {req: galServiceRequests.Selected},
+                                    If(
+                                        IsBlank(req.'Service Request Number'),
+                                        "",
+                                        With(
+                                            {
+                                                hasActiveBlocker: !IsBlank(
+                                                    LookUp(
+                                                        'Readiness Blockers',
+                                                        'Service Request'.'Service Request Number' = req.'Service Request Number' &&
+                                                        (
+                                                            'Blocker Status' = 'Blocker Status (Readiness Blockers)'.Open ||
+                                                            'Blocker Status' = 'Blocker Status (Readiness Blockers)'.'In Progress'
+                                                        )
+                                                    )
+                                                )
+                                            },
+                                            "READINESS" & Char(10) &
+                                            "Triage: " & Coalesce(Text(req.'Triage Status'), "Not set") & Char(10) &
+                                            "Dispatch: " & Coalesce(Text(req.'Dispatch Stage'), "Not set") & Char(10) &
+                                            "Active blockers: " & If(hasActiveBlocker, "Review needed", "None")
+                                        )
+                                    )
+                                )
                               VerticalAlign: =VerticalAlign.Top
                               Width: =Parent.Width - 32
                               X: =16
