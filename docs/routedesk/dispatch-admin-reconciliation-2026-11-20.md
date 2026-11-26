@@ -30,6 +30,14 @@ The tested assignment child and regression-test caller are **now included** amon
 
 ---
 
+## Readiness gate source audit (2026-11-25)
+
+The **1.0.0.12 RouteDesk Canvas source** has now been inspected specifically for every queue/Mark Ready/planner/draft/publish readiness check. See [source audit, exact choice values, and first shared-decision contract](readiness-centralization-audit-2026-11-25.md).
+
+Key verified drift: there is a hidden older planner refresh path that omits the `ORDER PARTS(Scheduled)` BF exclusion present in the active list/draft/publish checks. All major surfaces duplicate some triage/dispatch-stage/BF status/blocker rules; none is complete eligibility. Current Publish still performs a direct Canvas assignment Patch without a verified overlap/concurrency guard. Build a **read-only single-SR evaluator** first, keep separate appointment feasibility/commit gates, and avoid per-gallery-row cloud calls.
+
+---
+
 ## Ownership and non-negotiable boundaries
 
 - **OpsHub** is the shared Dataverse/automation ecosystem, not a competing operator app. **RouteDesk** owns dispatch and office intake, **FieldDesk** technician visits, **PartsDesk** parts workflow, and shared inventory owns inventory availability/locations.
