@@ -121,3 +121,9 @@ Controlled testing used a dedicated synthetic Service Request `TEST-INTBF-SR-001
 - Future BlueFolder retirement requires explicit source-ownership/cutover rules; sync must never reset RouteDesk route-order/publish state, native completion, or manual override fields.
 - Decide how to surface Created vs Updated (and the Dataverse row GUID) in a stronger response contract; current response returns only status and BF assignment ID.
 - Sequence tests demonstrated stable identity; every update still changes Modified On/version even when values are unchanged. True no-op detection and concurrency protection remain backlog.
+
+## November 27 follow-up
+
+The user provided the Dataverse response for existing BlueFolder assignment `60664298`, linked to SR `104004`. The stored start and end were `2026-11-19T12:00:00Z` and `2026-11-19T17:00:00Z`, equivalent to the intended Nov 19 7:00 AM–noon Eastern window. The response showed the expected technician and AM window. Dispatch Board rendering and the second-trip designation still need verification. The date-range backfill remains pending.
+
+SR `104493` was skipped because its BlueFolder appointment had been removed after cancellation and the SR was closed. Its Dataverse assignment still appeared on the board when observed. Track that as cancellation reconciliation.
