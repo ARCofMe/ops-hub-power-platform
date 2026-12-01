@@ -94,6 +94,9 @@ The [November 7 Route Planner Studio checkpoint](docs/routedesk/route-planner-ch
 The [November 20 dispatch/admin reconciliation](docs/routedesk/dispatch-admin-reconciliation-2026-11-20.md) cross-references stakeholder needs to actual files, records gaps and tests, and introduces a **transitional, BlueFolder-only waiting-parts queue filter**. Shared readiness, concurrent booking safety, skill/ZIP locks, multi-tech scheduling, map optimization, native/email intake, and communications remain unfinished. See the [central roadmap](docs/roadmap.md) for development order.
 
 
+
+The [November 30 RouteDesk Canvas dashboard checkpoint](docs/routedesk/dashboard-canvas-checkpoint-2026-11-30.md) documents the Power Apps Studio-built dashboard components, visually confirmed layout, placeholder data, known KPI click-overlay issue, and next live-data integration steps. It is a conversation/screenshot checkpoint, **not** a fresh exported source snapshot or a verified Dataverse integration.
+
 ## November 9 RouteDesk planning packet
 
 The [November 9 territory/routing/retailer discovery checkpoint](docs/routedesk/discovery-checkpoint-2026-11-09.md) records field-validated operational requirements and unresolved questions. A separate [Canvas build starter](docs/routedesk/canvas-build-starter-2026-11-09.md) provides **synthetic demo Power Fx**, a minimal **unverified** clipboard YAML example, and links to three dark-mode SVG layout concepts (dispatch board, territory coverage, retailer deadline risk).
