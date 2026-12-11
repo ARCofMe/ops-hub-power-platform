@@ -1,0 +1,178 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  OpsSettingsScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =varTheme.Accent
+      OnVisible: |-
+        =UpdateContext({ctxOpsSettingsNavOpen: App.Width >= 1000});
+        Set(varRDOpsAdmin, false);
+        Set(varRDDispatcher, false);
+        Set(varRDCanDispatch, false);
+        Set(varRDRoleLoadFailed, false);
+        Clear(colRDCurrentUserRoles);
+        IfError(
+            Refresh(Users);
+            ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+            Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Set(varRDRoleLoadFailed, true);
+            Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+            Clear(colRDCurrentUserRoles);
+            Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
+            false
+        )
+    Children:
+      - rdSettingsHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =varTheme.Surface
+            Height: =64
+            Width: =Parent.Width
+      - rdSettingsMenu:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Expand or collapse navigation"
+            Color: =varTheme.TextMuted
+            Height: =24
+            Icon: =Icon.Hamburger
+            OnSelect: |-
+              =UpdateContext({ctxOpsSettingsNavOpen: !ctxOpsSettingsNavOpen})
+            TabIndex: =0
+            Tooltip: ="Expand or collapse navigation"
+            Width: =24
+            X: =22
+            Y: =20
+      - rdSettingsBrand:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varTheme.Text
+            Font: =Font.'Open Sans'
+            Size: =18
+            Text: ="RouteDesk / Ops Hub"
+            Width: =Parent.Width - 92
+            X: =68
+            Y: =12
+      - conOpsSettingsBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =Max(0, Parent.Height - Self.Y - 24)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Max(0, Parent.Width - Self.X - 24)
+            X: =If(Parent.Width >= 1000, If(ctxOpsSettingsNavOpen, 256, 96), 20)
+            Y: =88
+          Children:
+            - conOpsSettingsContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  FillPortions: =0
+                  Height: =376
+                  LayoutMinHeight: =0
+                  Width: =Parent.Width
+                Children:
+                  - lblOpsSettingsTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        Size: =26
+                        Text: ="Settings"
+                        Width: =Parent.Width
+                  - lblOpsSettingsIntro:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Size: =12
+                        Text: ="Personalize your RouteDesk workspace."
+                        Width: =Parent.Width
+                        Y: =48
+                  - conOpsAppearanceCard:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        Fill: =varTheme.Surface
+                        Height: =244
+                        Width: =Min(680, Parent.Width)
+                        Y: =108
+                      Children:
+                        - lblOpsAppearanceTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =36
+                              Size: =18
+                              Text: ="Appearance"
+                              Width: =Parent.Width - 48
+                              X: =24
+                              Y: =16
+                        - lblOpsAppearanceCurrent:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =32
+                              Size: =12
+                              Text: =If(varDarkMode, "Dark mode is active", "Light mode is active")
+                              Width: =Parent.Width - 48
+                              X: =24
+                              Y: =60
+                        - btnOpsAppearanceLight:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              Color: =If(!varDarkMode, varTheme.OnAccent, varTheme.Text)
+                              Fill: =If(!varDarkMode, varTheme.Accent, varTheme.SurfaceAlt)
+                              Font: =Font.'Open Sans'
+                              Height: =44
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              OnSelect: =Set(varDarkMode, false); Set(varTheme, If(varDarkMode, varThemeDark, varThemeLight))
+                              Size: =12
+                              Text: ="Light"
+                              Width: =132
+                              X: =24
+                              Y: =108
+                        - btnOpsAppearanceDark:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              Color: =If(varDarkMode, varTheme.OnAccent, varTheme.Text)
+                              Fill: =If(varDarkMode, varTheme.Accent, varTheme.SurfaceAlt)
+                              Font: =Font.'Open Sans'
+                              Height: =44
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              OnSelect: =Set(varDarkMode, true); Set(varTheme, If(varDarkMode, varThemeDark, varThemeLight))
+                              Size: =12
+                              Text: ="Dark"
+                              Width: =132
+                              X: =168
+                              Y: =108
+                        - lblOpsAppearanceSession:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =60
+                              Size: =11
+                              Text: ="Your selection applies across this app for the current session."
+                              Width: =Parent.Width - 48
+                              X: =24
+                              Y: =168

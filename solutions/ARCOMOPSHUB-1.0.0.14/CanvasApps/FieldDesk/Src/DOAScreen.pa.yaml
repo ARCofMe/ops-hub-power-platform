@@ -1,0 +1,428 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DOAScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+    Children:
+      - lblCapturePhotoHeading_1:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(226, 232, 240, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Mark Part DOA"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =12 * Max(1, App.Width / 430)
+      - btnDOABack_1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Height: =44 * Max(1, App.Width / 430)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: =Back()
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Back to Parts"
+            Width: =150 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+      - conDOAScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =Max(0, navDOA.Y - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Parent.Width
+            Y: =126 * Max(1, App.Width / 430)
+          Children:
+            - conDOAContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =594 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =0
+                  Width: =Parent.Width
+                Children:
+                  - conDOAHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =varFDTheme.Surface
+                        Height: =128 * Max(1, App.Width / 430)
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4 * Max(1, App.Width / 430)
+                        PaddingBottom: =8 * Max(1, App.Width / 430)
+                        PaddingLeft: =12 * Max(1, App.Width / 430)
+                        PaddingRight: =12 * Max(1, App.Width / 430)
+                        PaddingTop: =8 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =8 * Max(1, App.Width / 430)
+                      Children:
+                        - lblDOAPart:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =32 * Max(1, App.Width / 430)
+                              Size: =13 * Max(1, App.Width / 430)
+                              Text: =varDOAMaterial.'Part Number'
+                              Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        - lblDOADescription:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =42 * Max(1, App.Width / 430)
+                              Size: =13 * Max(1, App.Width / 430)
+                              Text: =varDOAMaterial.Description
+                              Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        - lblDOAJob:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =26 * Max(1, App.Width / 430)
+                              Size: =13 * Max(1, App.Width / 430)
+                              Text: =varSelectedServiceRequest.'Service Request Number'
+                              Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  - lblDOAReasonHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="WHY IS THIS PART DOA?"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =154 * Max(1, App.Width / 430)
+                  - txtDOAReason:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =""
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =48 * Max(1, App.Width / 430)
+                        HintText: ="Failure or defect reason"
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        Size: =14 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =190 * Max(1, App.Width / 430)
+                  - lblDOANotesHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="NOTES"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =254 * Max(1, App.Width / 430)
+                  - txtDOANotes:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =""
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =108 * Max(1, App.Width / 430)
+                        HintText: ="Describe what happened..."
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        Mode: =TextMode.MultiLine
+                        Size: =14 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =290 * Max(1, App.Width / 430)
+                  - lblDOAReplacement:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="REPLACEMENT REQUIRED?"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =418 * Max(1, App.Width / 430)
+                  - togDOAReplacement:
+                      Control: Classic/Toggle@2.1.0
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FalseFill: =varFDTheme.SurfaceAlt
+                        FalseText: ="No"
+                        Font: =Font.'Open Sans'
+                        HandleFill: =varFDTheme.Text
+                        Height: =44 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        TrueFill: =varFDTheme.Accent
+                        TrueText: ="Yes"
+                        Width: =180 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =454 * Max(1, App.Width / 430)
+                  - btnDOACancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: =Back()
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="CANCEL"
+                        Width: =(Parent.Width - 60 * Max(1, App.Width / 430)) / 2
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =522 * Max(1, App.Width / 430)
+                  - btnDOASave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.OnAccent
+                        Fill: =varFDTheme.Accent
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |
+                          =
+                          If(
+                              IsBlank(varDOAMaterial) ||
+                              IsBlank(varSelectedAssignment) ||
+                              IsBlank(varCurrentTechnician),
+                              Notify(
+                                  "Missing part, assignment, or technician.",
+                                  NotificationType.Error
+                              ),
+
+                              IsBlank(Trim(txtDOAReason.Text)),
+                              Notify(
+                                  "Enter the reason the part is DOA.",
+                                  NotificationType.Warning
+                              ),
+
+                              togDOAReplacement.Value &&
+                              (
+                                  IsBlank(varDOAMaterial.Quantity) ||
+                                  varDOAMaterial.Quantity <= 0 ||
+                                  varDOAMaterial.Quantity <> RoundDown(varDOAMaterial.Quantity, 0)
+                              ),
+                              Notify(
+                                  "Replacement quantity must be a positive whole number.",
+                                  NotificationType.Warning
+                              ),
+
+                              IfError(
+                                  With(
+                                      {
+                                          existingDisposition: LookUp(
+                                              'Part Dispositions',
+                                              'Service Material'.'Service Material' =
+                                                  varDOAMaterial.'Service Material' &&
+                                              Assignment.Assignment =
+                                                  varSelectedAssignment.Assignment &&
+                                              Disposition =
+                                                  'Disposition (Part Dispositions)'.'DOA / Damaged'
+                                          )
+                                      },
+                                      Set(
+                                          varNewDOADisposition,
+                                          Patch(
+                                              'Part Dispositions',
+                                              If(
+                                                  IsBlank(existingDisposition),
+                                                  Defaults('Part Dispositions'),
+                                                  existingDisposition
+                                              ),
+                                              {
+                                                  'Disposition Name':
+                                                      varDOAMaterial.'Part Number' & " - DOA",
+                                                  'Service Material': varDOAMaterial,
+                                                  'Service Request':
+                                                      varSelectedAssignment.'Service Request',
+                                                  Assignment: varSelectedAssignment,
+                                                  Technician: varCurrentTechnician,
+                                                  Disposition:
+                                                      'Disposition (Part Dispositions)'.'DOA / Damaged',
+                                                  Reason:
+                                                      'Reason (Part Dispositions)'.DOA,
+                                                  'Failure Description': txtDOAReason.Text,
+                                                  'Notes (arcom_partdispositionnotes)':
+                                                      txtDOANotes.Text,
+                                                  'Disposition Date':
+                                                      If(
+                                                          IsBlank(existingDisposition),
+                                                          Now(),
+                                                          existingDisposition.'Disposition Date'
+                                                      ),
+                                                  'Replacement Required':
+                                                      togDOAReplacement.Value
+                                              }
+                                          )
+                                      )
+                                  );
+
+                                  If(
+                                      togDOAReplacement.Value,
+                                      With(
+                                          {
+                                              existingRequest: LookUp(
+                                                  'Part Requests',
+                                                  'Source Material'.'Service Material' =
+                                                      varDOAMaterial.'Service Material' &&
+                                                  Assignment.Assignment =
+                                                      varSelectedAssignment.Assignment &&
+                                                  'Request Reason' =
+                                                      'Request Reason (Part Requests)'.'DOA Replacement'
+                                              )
+                                          },
+                                          Set(
+                                              varSavedDOARequest,
+                                              Patch(
+                                                  'Part Requests',
+                                                  If(
+                                                      IsBlank(existingRequest),
+                                                      Defaults('Part Requests'),
+                                                      existingRequest
+                                                  ),
+                                                  {
+                                                      'Request Name':
+                                                          varSelectedAssignment.'Service Request'.'Service Request Number' &
+                                                          " - " &
+                                                          varDOAMaterial.'Part Number' &
+                                                          " - DOA Replacement",
+                                                      'Service Request':
+                                                          varSelectedAssignment.'Service Request',
+                                                      Assignment: varSelectedAssignment,
+                                                      'Requested By': varCurrentTechnician,
+                                                      'Part Number': varDOAMaterial.'Part Number',
+                                                      Description: varDOAMaterial.Description,
+                                                      Quantity: varDOAMaterial.Quantity,
+                                                      'Request Status':
+                                                          If(
+                                                              IsBlank(existingRequest) ||
+                                                              existingRequest.'Request Status' =
+                                                                  'Request Status (Part Requests)'.Cancelled,
+                                                              'Request Status (Part Requests)'.Requested,
+                                                              existingRequest.'Request Status'
+                                                          ),
+                                                      'Request Reason':
+                                                          'Request Reason (Part Requests)'.'DOA Replacement',
+                                                      'Source Material': varDOAMaterial,
+                                                      'Source Disposition': varNewDOADisposition,
+                                                      'Requested Date':
+                                                          If(
+                                                              IsBlank(existingRequest) ||
+                                                              existingRequest.'Request Status' =
+                                                                  'Request Status (Part Requests)'.Cancelled,
+                                                              Now(),
+                                                              existingRequest.'Requested Date'
+                                                          ),
+                                                      'Parts Notes':
+                                                          "Replacement requested for DOA part. " &
+                                                          txtDOAReason.Text
+                                                  }
+                                              )
+                                          )
+                                      );
+
+                                      With(
+                                          {
+                                              existingLine: LookUp(
+                                                  'Part Request Lines',
+                                                  'Part Request'.'Part Request' =
+                                                      varSavedDOARequest.'Part Request' &&
+                                                  'Part Number' = varDOAMaterial.'Part Number'
+                                              )
+                                          },
+                                          If(
+                                              IsBlank(existingLine),
+                                              Patch(
+                                                  'Part Request Lines',
+                                                  Defaults('Part Request Lines'),
+                                                  {
+                                                      'Part Request': varSavedDOARequest,
+                                                      'Part Request Lines Name':
+                                                          varDOAMaterial.'Part Number',
+                                                      'Part Number':
+                                                          varDOAMaterial.'Part Number',
+                                                      Description: varDOAMaterial.Description,
+                                                      Quantity: Value(varDOAMaterial.Quantity),
+                                                      Notes:
+                                                          "DOA replacement: " &
+                                                          txtDOAReason.Text
+                                                  }
+                                              )
+                                          )
+                                      )
+                                  ),
+
+                                  Notify(
+                                      "Unable to save DOA: " & FirstError.Message,
+                                      NotificationType.Error
+                                  ),
+
+                                  Refresh('Part Dispositions');
+                                  Refresh('Part Requests');
+                                  Refresh('Part Request Lines');
+
+                                  Notify(
+                                      "DOA disposition saved successfully.",
+                                      NotificationType.Success
+                                  );
+                                  Back()
+                              )
+                          )
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="MARK DOA"
+                        Width: =btnDOACancel.Width
+                        X: =btnDOACancel.X + btnDOACancel.Width + 12 * Max(1, App.Width / 430)
+                        Y: =522 * Max(1, App.Width / 430)
+      - navDOA:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="Today"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height

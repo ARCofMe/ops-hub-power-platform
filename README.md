@@ -89,6 +89,8 @@ See `docs/development-setup.md` for the starting workflow.
 
 **Dispatch Board Canvas (December 4, 2026):** [Studio checkpoint and Dispatch Queue handoff](docs/routedesk/dispatch-board-canvas-checkpoint-2026-12-04.md) documents the currently working UI, reusable TopBar/menu/sidebar changes, tested interactions, and unexported-source caveat.
 
+**Current export (December 10, 2026):** [ARCOM Ops Hub 1.0.0.14 source snapshot](solutions/ARCOMOPSHUB-1.0.0.14/README.md) contains the exported FieldDesk and RouteDesk Canvas source, packaged flow definitions, and PartsDesk metadata inventory.
+
 ## Latest RouteDesk implementation checkpoint
 
 The [November 7 Route Planner Studio checkpoint](docs/routedesk/route-planner-checkpoint-2026-11-07.md) records the original working four-tab Canvas prototype and Dataverse backlog. Newer **checked-in screen-source artifacts** include [Dispatch Queue](docs/routedesk/ui/navigation/DispatchQueueScreen.pa.yaml), [Route Planning](docs/routedesk/ui/navigation/RoutePlanningScreen.pa.yaml), [Dispatch Board](docs/routedesk/ui/dispatch-board/DispatchBoardScreen.pa.yaml), territory/zone editing and a shared navigation component. Planner source now contains single-technician draft/publish Assignment logic; the board reads saved Assignments and Visits. A source artifact is **not proof of current Studio deployment, complete tenant export, or production-safe publish**.

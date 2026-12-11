@@ -1,0 +1,312 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+ComponentDefinitions:
+  cmpRDTopBar:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      AccentColor:
+        PropertyKind: Input
+        DisplayName: AccentColor
+        Description: AccentColor
+        DataType: Color
+        Default: =ColorValue("#175E72")
+      BorderColor:
+        PropertyKind: Input
+        DisplayName: BorderColor
+        Description: BorderColor
+        DataType: Color
+        Default: =ColorValue("#DCE4EB")
+      HeaderColor:
+        PropertyKind: Input
+        DisplayName: HeaderColor
+        Description: Header Color
+        DataType: Color
+        Default: =ColorValue("#172F47")
+      HeaderTextColor:
+        PropertyKind: Input
+        DisplayName: HeaderTextColor
+        Description: HeaderTextColor
+        DataType: Color
+        Default: =ColorValue("#FFFFFF")
+      MutedTextColor:
+        PropertyKind: Input
+        DisplayName: MutedTextColor
+        Description: MutedTextColor
+        DataType: Color
+        Default: =ColorValue("#94ADC4")
+      OnLogoSelect:
+        PropertyKind: Event
+        DisplayName: OnLogoSelect
+        Description: OnLogoSelect
+        ReturnType: None
+        Default: =
+      OnProfileSelect:
+        PropertyKind: Event
+        DisplayName: OnProfileSelect
+        Description: OnProfileSelect
+        ReturnType: None
+        Default: =
+      OnSettingsSelect:
+        PropertyKind: Event
+        DisplayName: OnSettingsSelect
+        Description: A custom property
+        ReturnType: None
+        Default: =
+      OnSignOutSelect:
+        PropertyKind: Event
+        DisplayName: OnSignOutSelect
+        Description: A custom property
+        ReturnType: None
+        Default: =
+      OnUserMenuToggle:
+        PropertyKind: Event
+        DisplayName: Custom property 1
+        Description: OnUserMenuToggle
+        ReturnType: None
+        Default: =Set(varRDUserMenuOpen, !varRDUserMenuOpen)
+      PageSubtitle:
+        PropertyKind: Input
+        DisplayName: PageSubtitle
+        Description: Page Subtitle
+        DataType: Text
+        Default: ="Dispatch Operations"
+      PageTitle:
+        PropertyKind: Input
+        DisplayName: PageTitle
+        Description: Page Title
+        DataType: Text
+        Default: ="Dashboard"
+      SearchPlaceholder:
+        PropertyKind: Input
+        DisplayName: SearchPlaceholder
+        Description: Search Placeholder
+        DataType: Text
+        Default: ="Search service requests, customers..."
+      SidebarExpanded:
+        PropertyKind: Input
+        DisplayName: SidebarExpanded
+        Description: SidebarExpanded
+        DataType: Boolean
+        Default: =true
+      SurfaceColor:
+        PropertyKind: Input
+        DisplayName: SurfaceColor
+        Description: SurfaceColor
+        DataType: Color
+        Default: =ColorValue("#FFFFFF")
+    Properties:
+      Height: =300
+      Width: =1100
+    Children:
+      - conRDTopBarLayout:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =cmpRDTopBar.HeaderColor
+            Height: =72
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =16
+            LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+            PaddingBottom: =8
+            PaddingTop: =8
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width
+          Children:
+            - conRDTopBarLogo:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =ColorFade(cmpRDTopBar.HeaderColor, -20%)
+                  Height: =72
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMaxHeight: =72
+                  LayoutMaxWidth: =232
+                  LayoutMinHeight: =72
+                  LayoutMinWidth: =232
+                Children:
+                  - imgRDTopBarLogo:
+                      Control: Image@2.2.3
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Height: =60
+                        Image: ='download (4)'
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: =cmpRDTopBar.OnLogoSelect()
+                        Width: =60
+                        X: =40
+                        Y: =40
+                  - btnRDTopBarLogo:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Left
+                        AlignInContainer: =AlignInContainer.Center
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(0, 0, 0, 0)
+                        Font: =Font.'Open Sans'
+                        Height: =Parent.Height
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Size: =20
+                        Text: ="RouteDesk"
+                        Visible: =cmpRDTopBar.SidebarExpanded
+                        Width: =172
+                        X: =40
+                        Y: =40
+            - conRDTopBarHeading:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Height: =56
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Width: =220
+                Children:
+                  - lblRDTopBarTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDTopBar.HeaderTextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =20
+                        Text: =cmpRDTopBar.PageTitle
+                        Width: =220
+                  - lblRDTopBarSubtitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDTopBar.MutedTextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =11
+                        Text: =cmpRDTopBar.PageSubtitle
+                        Width: =220
+            - txtRDTopBarSearch:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  AlignInContainer: =AlignInContainer.Center
+                  BorderColor: =ColorValue("#46617C")
+                  BorderThickness: =1
+                  Color: =Color.White
+                  Default: |-
+                    =Coalesce("🔍", cmpRDTopBar.SearchPlaceholder)
+                  Fill: =ColorValue("#293F56")
+                  Font: =Font.'Open Sans'
+                  HintText: |-
+                    ="🔍"
+                  HoverBorderColor: =RGBA(0, 18, 107, 1)
+                  HoverColor: =ColorValue("#AFC3D7")
+                  HoverFill: =RGBA(186, 202, 226, 1)
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Tooltip: =cmpRDTopBar.SearchPlaceholder
+                  Width: =420
+                  X: =40
+                  Y: =40
+            - conRDTopBarActions:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =RGBA(0,0,0,0)
+                  Height: =48
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =14
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =210
+                Children:
+                  - icoRDNotifications:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDTopBar.MutedTextColor
+                        Height: =24
+                        Icon: =Icon.Bell
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Width: =24
+                  - btnRDTopBarAvatar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =cmpRDTopBar.HeaderTextColor
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =cmpRDTopBar.AccentColor
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: =cmpRDTopBar.OnUserMenuToggle()
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        RadiusBottomLeft: =18
+                        RadiusBottomRight: =18
+                        RadiusTopLeft: =18
+                        RadiusTopRight: =18
+                        Size: =13
+                        Text: |-
+                          =With(
+                              {names: Split(Trim(User().FullName), " ")},
+                              Upper(
+                                  Left(First(names).Value, 1) &
+                                  If(
+                                      CountRows(names) > 1,
+                                      Left(Last(names).Value, 1),
+                                      ""
+                                  )
+                              )
+                          )
+                        Width: =36

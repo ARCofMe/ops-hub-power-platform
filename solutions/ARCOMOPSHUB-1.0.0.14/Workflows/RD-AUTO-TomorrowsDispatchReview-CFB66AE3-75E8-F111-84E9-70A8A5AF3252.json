@@ -1,0 +1,563 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_1a557"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "46137898-bb7e-4996-8439-8052b01cea44"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Review Date Override",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "SET_-_Target_Date": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "91c30804-57d8-4793-8700-c860ee7861cb"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varTargetDate",
+                "type": "string",
+                "value": "@{\r\nif(\r\n    empty(trim(coalesce(triggerBody()?['text'], ''))),\r\n    addDays(\r\n        convertTimeZone(\r\n            utcNow(),\r\n            'UTC',\r\n            'Eastern Standard Time'\r\n        ),\r\n        1,\r\n        'yyyy-MM-dd'\r\n    ),\r\n    trim(triggerBody()?['text'])\r\n)\r\n}"
+              }
+            ]
+          }
+        },
+        "DV_-_List_Assignments": {
+          "runAfter": {
+            "INIT_-_Dispatch_Exceptions": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "1e3402a3-593c-4a60-8279-36847bc1fcd1"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "arcom_assignments",
+              "$filter": "@\r\nconcat(\r\n    'arcom_appointmentstart ge ',\r\n    convertToUtc(\r\n        concat(variables('varTargetDate'), 'T00:00:00'),\r\n        'Eastern Standard Time',\r\n        'yyyy-MM-ddTHH:mm:ssZ'\r\n    ),\r\n    ' and arcom_appointmentstart lt ',\r\n    convertToUtc(\r\n        concat(\r\n            addDays(variables('varTargetDate'), 1, 'yyyy-MM-dd'),\r\n            'T00:00:00'\r\n        ),\r\n        'Eastern Standard Time',\r\n        'yyyy-MM-ddTHH:mm:ssZ'\r\n    )\r\n)\r\n",
+              "$orderby": "arcom_appointmentstart asc"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "COUNT_-_Assignments_Retrieved": {
+          "runAfter": {
+            "DV_-_List_Assignments": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d12f1e9d-eb1b-4867-a232-caf49dbbd022"
+          },
+          "type": "Compose",
+          "inputs": "@\r\nlength(body('DV_-_List_Assignments')?['value'])\r\n"
+        },
+        "LOOP_-_Each_Assignment": {
+          "foreach": "@body('DV_-_List_Assignments')?['value']",
+          "actions": {
+            "DV_-_Get_Service_Request": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "08b4102b-ea76-4301-8444-8ff9dd7ff045"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "arcom_servicerequests",
+                  "recordId": "@\r\nitems('LOOP_-_Each_Assignment')?['_arcom_servicerequest_value']\r\n"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "CHECK_-_Service_Address_Missing": {
+              "actions": {
+                "APPEND_-_Missing_Address_Exception": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "8dfa3d8e-b32e-4a57-9e06-e7f896a82469"
+                  },
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "varDispatchExceptions",
+                    "value": "@\r\nconcat(\r\n    'Missing address | Assignment: ',\r\n    items('LOOP_-_Each_Assignment')?['arcom_assignmentname'],\r\n    ' | Technician: ',\r\n    items('LOOP_-_Each_Assignment')?['_arcom_technician_value@OData.Community.Display.V1.FormattedValue']\r\n)\r\n"
+                  }
+                }
+              },
+              "runAfter": {
+                "DV_-_Get_Service_Request": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@\r\nempty(\r\n    trim(\r\n        coalesce(\r\n            body('DV_-_Get_Service_Request')?['arcom_serviceaddress'],\r\n            ''\r\n        )\r\n    )\r\n)\r\n",
+                  "@true"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "4214c722-e507-4565-9dc7-b76975828ba9"
+              },
+              "type": "If"
+            },
+            "DV_-_List_Readiness_Blockers": {
+              "runAfter": {
+                "CHECK_-_Service_Address_Missing": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "e0a2963d-09fa-468a-bc47-f417d314d3b5"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "cr746_readinessblockers",
+                  "$filter": "@\r\nconcat(\r\n    '_cr746_servicerequest_value eq ',\r\n    items('LOOP_-_Each_Assignment')?['_arcom_servicerequest_value'],\r\n    ' and (cr746_blockerstatus eq 151650000 or cr746_blockerstatus eq 151650001)'\r\n)\r\n"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "CHECK_-_Blockers_Found": {
+              "actions": {
+                "TEXT_-_Unresolved_Blocker_Exception": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "ed114a87-7d5a-46d9-8084-c2f4c923fb52"
+                  },
+                  "type": "Compose",
+                  "inputs": "@\r\nconcat(\r\n    'Unresolved readiness blocker | SR: ',\r\n    coalesce(\r\n        body('DV_-_Get_Service_Request')?['arcom_servicerequestnumber'],\r\n        items('LOOP_-_Each_Assignment')?['_arcom_servicerequest_value']\r\n    )\r\n)\r\n"
+                },
+                "CHECK_-_Blocker_Exception_Not_Logged": {
+                  "actions": {
+                    "APPEND_-_Unresolved_Blocker_Exception": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "07860a63-c685-43b4-8514-f2e442982770"
+                      },
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "varDispatchExceptions",
+                        "value": "@outputs('TEXT_-_Unresolved_Blocker_Exception')"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "TEXT_-_Unresolved_Blocker_Exception": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@\r\nnot(\r\n    contains(\r\n        variables('varDispatchExceptions'),\r\n        outputs('TEXT_-_Unresolved_Blocker_Exception')\r\n    )\r\n)\r\n",
+                      "@true"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "c86897a8-1e1b-40b9-9241-f3c98c268a2d"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "DV_-_List_Readiness_Blockers": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@\r\ngreater(\r\n    length(body('DV_-_List_Readiness_Blockers')?['value']),\r\n    0\r\n)\r\n",
+                  "@true"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "724868f1-4f0d-4327-85d3-720895f0aed6"
+              },
+              "type": "If"
+            },
+            "FILTER_-_Match_Assignment_Technician": {
+              "runAfter": {
+                "CHECK_-_Blockers_Found": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d2bea3fd-fb45-4272-b3b2-9d9c705fb71a"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('DV_-_List_Technicians')?['value']",
+                "where": "@equals(\n    item()?['arcom_technicianid'],\n    items('LOOP_-_Each_Assignment')?['_arcom_technician_value']\n)"
+              }
+            },
+            "CHECK_-_Effective_Route_Locations_Missing": {
+              "actions": {
+                "TEXT_-_Route_Location_Exception": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "d4903e96-9d76-4e21-8faa-307df4ae0047"
+                  },
+                  "type": "Compose",
+                  "inputs": "@\r\nconcat(\r\n    'Missing route start/end | Technician: ',\r\n    first(body('FILTER_-_Match_Assignment_Technician'))?['arcom_technicianname']\r\n)\r\n"
+                },
+                "CHECK_-_Route_Exception_Not_Logged": {
+                  "actions": {
+                    "APPEND_-_Missing_Route_Location": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "17b6234d-854f-4fe4-92ba-9fefb47f92f3"
+                      },
+                      "type": "AppendToArrayVariable",
+                      "inputs": {
+                        "name": "varDispatchExceptions",
+                        "value": "@\r\noutputs('TEXT_-_Route_Location_Exception')\r\n"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "TEXT_-_Route_Location_Exception": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@\r\nnot(\r\n    contains(\r\n        variables('varDispatchExceptions'),\r\n        outputs('TEXT_-_Route_Location_Exception')\r\n    )\r\n)\r\n",
+                      "@true"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "a2b13eb0-78c4-4630-99f2-b5ce2a356af2"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "FILTER_-_Match_Saved_Route_Day": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@\r\nif(\r\n    empty(body('FILTER_-_Match_Assignment_Technician')),\r\n    false,\r\n    if(\r\n        empty(body('FILTER_-_Match_Saved_Route_Day')),\r\n        or(\r\n            empty(\r\n                first(body('FILTER_-_Match_Assignment_Technician'))?['_cr746_defaultstartplace_value']\r\n            ),\r\n            empty(\r\n                first(body('FILTER_-_Match_Assignment_Technician'))?['_cr746_defaultendplace_value']\r\n            )\r\n        ),\r\n        or(\r\n            empty(\r\n                first(body('FILTER_-_Match_Saved_Route_Day'))?['_cr746_startplace_value']\r\n            ),\r\n            empty(\r\n                first(body('FILTER_-_Match_Saved_Route_Day'))?['_cr746_endplace_value']\r\n            )\r\n        )\r\n    )\r\n)\r\n",
+                  "@true"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "f8a3c987-9f25-49b9-8ec8-a888357bc7ae"
+              },
+              "type": "If"
+            },
+            "FILTER_-_Match_Saved_Route_Day": {
+              "runAfter": {
+                "CHECK_-_Technician_Record_Missing": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "73560210-ec38-4144-822e-45fc1b3b8ecb"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@\r\nbody('DV_-_List_Technician_Route_Days')?['value']\r\n",
+                "where": "@equals(item()?['_cr746_technician_value'], items('LOOP_-_Each_Assignment')?['_arcom_technician_value'])"
+              }
+            },
+            "CHECK_-_Technician_Record_Missing": {
+              "actions": {
+                "APPEND_-_Missing_Technician_Record": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "aa9fc112-1b63-40c6-9634-6f873963561d"
+                  },
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "varDispatchExceptions",
+                    "value": "@\r\nconcat(\r\n    'Technician record missing | Assignment: ',\r\n    coalesce(\r\n        items('LOOP_-_Each_Assignment')?['arcom_assignmentname'],\r\n        '(unnamed)'\r\n    ),\r\n    ' | Technician ID: ',\r\n    coalesce(\r\n        items('LOOP_-_Each_Assignment')?['_arcom_technician_value'],\r\n        '(blank)'\r\n    )\r\n)\r\n"
+                  }
+                }
+              },
+              "runAfter": {
+                "FILTER_-_Match_Assignment_Technician": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@\r\nequals(\r\n    length(body('FILTER_-_Match_Assignment_Technician')),\r\n    0\r\n)\r\n",
+                  "@true"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "ebe992d6-bfaf-4a48-9b39-79640d52896f"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "COUNT_-_Saved_Route_Days": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c0ef30f4-72fa-4edd-91e5-d420436a4a39"
+          },
+          "type": "Foreach"
+        },
+        "INIT_-_Dispatch_Exceptions": {
+          "runAfter": {
+            "SET_-_Target_Date": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e88b57f9-1d17-4a2f-9f9a-a54ddd61c380"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varDispatchExceptions",
+                "type": "array",
+                "value": "@json('[]')"
+              }
+            ]
+          }
+        },
+        "REPORT_-_Dispatch_Exceptions": {
+          "runAfter": {
+            "CHECK_-_No_Assignments_Retrieved": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b5221e00-fa51-4ca8-9918-c6e3b66ca790"
+          },
+          "type": "Compose",
+          "inputs": "@\r\nvariables('varDispatchExceptions')\r\n"
+        },
+        "DV_-_List_Technician_Route_Days": {
+          "runAfter": {
+            "DV_-_List_Technicians": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "9c417f1e-b591-4ba9-97f5-247eb6a81802"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "cr746_technicianroutedaies",
+              "$filter": "@\r\nconcat(\r\n    'cr746_routedate ge ',\r\n    variables('varTargetDate'),\r\n    ' and cr746_routedate lt ',\r\n    addDays(variables('varTargetDate'), 1, 'yyyy-MM-dd')\r\n)\r\n"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "COUNT_-_Saved_Route_Days": {
+          "runAfter": {
+            "DV_-_List_Technician_Route_Days": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "30d2a127-e366-400d-9d22-e7066684e0e8"
+          },
+          "type": "Compose",
+          "inputs": "@\r\nlength(\r\n    body('DV_-_List_Technician_Route_Days')?['value']\r\n)\r\n"
+        },
+        "DV_-_List_Technicians": {
+          "runAfter": {
+            "COUNT_-_Assignments_Retrieved": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "72f61bd4-0fe5-4173-b542-cceb85381197"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "arcom_technicians",
+              "$top": 100
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "CHECK_-_Dispatch_Exceptions_Exist": {
+          "actions": {
+            "REPORT_-_Dispatch_Summary": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "4b61acfa-308b-4808-bbd2-67fcbb9b7124"
+              },
+              "type": "Compose",
+              "inputs": "@\r\nconcat(\r\n    'ROUTEDESK - TOMORROW''S DISPATCH REVIEW',\r\n    decodeUriComponent('%0A'),\r\n    'Date: ', variables('varTargetDate'),\r\n    decodeUriComponent('%0A'),\r\n    'Assignments reviewed: ',\r\n    string(outputs('COUNT_-_Assignments_Retrieved')),\r\n    decodeUriComponent('%0A'),\r\n    'Exceptions found: ',\r\n    string(length(variables('varDispatchExceptions'))),\r\n    decodeUriComponent('%0A'),\r\n    decodeUriComponent('%0A'),\r\n    'ISSUES NEEDING REVIEW:',\r\n    decodeUriComponent('%0A'),\r\n    join(\r\n        variables('varDispatchExceptions'),\r\n        decodeUriComponent('%0A')\r\n    ),\r\n    decodeUriComponent('%0A'),\r\n    decodeUriComponent('%0A'),\r\n    'DATA WARNING: Existing appointment timestamps have not been refreshed since the import correction.'\r\n)\r\n"
+            }
+          },
+          "runAfter": {
+            "REPORT_-_Dispatch_Exceptions": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "REPORT_-_Dispatch_All_Clear": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "6fe491b4-2c99-4900-98e9-34f672b6a081"
+                },
+                "type": "Compose",
+                "inputs": " @{\r\nconcat(\r\n    'ROUTEDESK - TOMORROW''S DISPATCH REVIEW',\r\n    decodeUriComponent('%0A'),\r\n    'Date: ', variables('varTargetDate'),\r\n    decodeUriComponent('%0A'),\r\n    'Assignments reviewed: ',\r\n    string(outputs('COUNT_-_Assignments_Retrieved')),\r\n    decodeUriComponent('%0A'),\r\n    'Exceptions found: 0',\r\n    decodeUriComponent('%0A'),\r\n    decodeUriComponent('%0A'),\r\n    'ALL CLEAR - No dispatch exceptions detected.',\r\n    decodeUriComponent('%0A'),\r\n    decodeUriComponent('%0A'),\r\n    'DATA WARNING: Existing appointment timestamps have not been refreshed since the import correction.'\r\n)\r\n}"
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@\r\ngreater(\r\n    length(variables('varDispatchExceptions')),\r\n    0\r\n)\r\n",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d41366bf-6045-4fbf-99a8-0a0792211585"
+          },
+          "type": "If"
+        },
+        "CHECK_-_No_Assignments_Retrieved": {
+          "actions": {
+            "APPEND_-_Empty_Schedule_Warning": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "75650e06-637d-413f-a7db-4cc7fd463064"
+              },
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "varDispatchExceptions",
+                "value": "@\r\nconcat(\r\n    'No assignments found for ',\r\n    variables('varTargetDate'),\r\n    ' | Verify schedule, data synchronization, and appointment timestamps.'\r\n)\r\n"
+              }
+            }
+          },
+          "runAfter": {
+            "LOOP_-_Each_Assignment": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@\r\nequals(\r\n    outputs('COUNT_-_Assignments_Retrieved'),\r\n    0\r\n)\r\n",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e6afed1c-1698-4891-88cd-5d154b6a89b2"
+          },
+          "type": "If"
+        },
+        "FAIL_-_Dispatch_Review_Incomplete": {
+          "runAfter": {
+            "CHECK_-_Dispatch_Exceptions_Exist": [
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "2f813c41-5aae-4a5c-91b0-2237fd6fd7ac"
+          },
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "code": "DISPATCH_REVIEW_INCOMPLETE",
+              "message": "Dispatch review did not finish successfully. Check run history. Do not use this run as dispatch clearance."
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

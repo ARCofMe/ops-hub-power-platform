@@ -1,0 +1,168 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 30,
+            "timeZone": "Eastern Standard Time",
+            "startTime": "2026-11-05T15:00:00Z"
+          },
+          "evaluatedRecurrence": {
+            "frequency": "Minute",
+            "interval": 30,
+            "timeZone": "Eastern Standard Time",
+            "startTime": "2026-11-05T15:00:00Z"
+          },
+          "metadata": {
+            "operationMetadataId": "ea656784-2b61-468c-9cf4-42e07ebc5217"
+          },
+          "type": "Recurrence",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "DATE_-_Current_Sync_Time": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "70985e27-13c4-4c32-8d37-9c543a5f42b2"
+          },
+          "type": "Compose",
+          "inputs": "@utcNow()"
+        },
+        "DATE_-_Recent_Start": {
+          "runAfter": {
+            "DATE_-_Current_Sync_Time": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4639b68a-b5db-4027-973c-b579620af38a"
+          },
+          "type": "Compose",
+          "inputs": "@formatDateTime(\r\n  addDays(outputs('DATE_-_Current_Sync_Time'), -2),\r\n  'yyyy-MM-dd'\r\n)"
+        },
+        "DATE_-_Recent_End": {
+          "runAfter": {
+            "DATE_-_Recent_Start": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7847fb58-c98f-4ad0-a1af-672739840081"
+          },
+          "type": "Compose",
+          "inputs": "@formatDateTime(\r\n  outputs('DATE_-_Current_Sync_Time'),\r\n  'yyyy-MM-dd'\r\n)"
+        },
+        "SYNC_-_Recently_Closed_Requests": {
+          "runAfter": {
+            "LOOP_-_Open_Request_Windows": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "f042d838-bcd9-4f5a-8074-52b7ebba383b"
+          },
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "a1376436-24d9-f111-a05b-7ced8d717fa5"
+            },
+            "body": {
+              "date": "@outputs('DATE_-_Recent_Start')",
+              "date_1": "@outputs('DATE_-_Recent_End')",
+              "text": "dateTimeClosed"
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "DATE_-_Open_Request_Windows": {
+          "runAfter": {
+            "DATE_-_Recent_End": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "5ce9958f-2efd-4377-8d98-93c61a4f5619"
+          },
+          "type": "Compose",
+          "inputs": "@range(0, 6)"
+        },
+        "LOOP_-_Open_Request_Windows": {
+          "foreach": "@outputs('DATE_-_Open_Request_Windows')",
+          "actions": {
+            "DATE_-_Open_Window_Start": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "67c601c4-6dc1-4b77-8f76-ea9c14837b13"
+              },
+              "type": "Compose",
+              "inputs": "@formatDateTime(\r\n    addDays(\r\n        outputs('DATE_-_Current_Sync_Time'),\r\n        sub(1, mul(add(item(), 1), 30))\r\n    ),\r\n    'yyyy-MM-dd'\r\n)"
+            },
+            "DATE_-_Open_Window_End": {
+              "runAfter": {
+                "DATE_-_Open_Window_Start": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "b0ea5195-5050-4044-94dc-3683b499c7ae"
+              },
+              "type": "Compose",
+              "inputs": "@formatDateTime(\r\n    addDays(\r\n        outputs('DATE_-_Current_Sync_Time'),\r\n        sub(0, mul(item(), 30))\r\n    ),\r\n    'yyyy-MM-dd'\r\n)"
+            },
+            "SYNC_-_Open_Requests": {
+              "runAfter": {
+                "DATE_-_Open_Window_End": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "01d6a0e3-42c4-4dfa-a305-f18a559e1b20"
+              },
+              "type": "Workflow",
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "a1376436-24d9-f111-a05b-7ced8d717fa5"
+                },
+                "body": {
+                  "date": "@outputs('DATE_-_Open_Window_Start')",
+                  "date_1": "@outputs('DATE_-_Open_Window_End')",
+                  "text": "dateTimeCreated",
+                  "text_1": "open"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "DATE_-_Open_Request_Windows": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ae817acd-dffd-4a37-b3cf-5bcdf8ad941a"
+          },
+          "type": "Foreach"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

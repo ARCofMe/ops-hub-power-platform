@@ -1,0 +1,55 @@
+{
+  "properties": {
+    "connectionReferences": {},
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "09bef7dc-f10b-414e-aef6-56052f8d3761"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Run_a_Child_Flow": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "d3ce25ff-98ae-49de-af79-6535d2b054c4"
+          },
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "6b4ec8b0-73e8-f111-84e9-70a8a5af3252"
+            },
+            "body": {
+              "text": "TEST-INTBF-ASG-001",
+              "text_1": "2030-01-15T13:00:00",
+              "text_2": "2030-01-15T17:00:00",
+              "text_3": "SET_BLUEFOLDER_TECHNICIAN_ID",
+              "text_4": "TEST-INTBF-SR-001",
+              "text_5": "PM"
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

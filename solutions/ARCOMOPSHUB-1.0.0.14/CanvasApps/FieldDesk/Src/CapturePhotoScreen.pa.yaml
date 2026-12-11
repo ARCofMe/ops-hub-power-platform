@@ -1,0 +1,436 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  CapturePhotoScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White})); NewForm(Form1)
+    Children:
+      - lblCapturePhotoHeading:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            FontWeight: =FontWeight.Bold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Capture Photo"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =12 * Max(1, App.Width / 430)
+      - btnCPBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Height: =44 * Max(1, App.Width / 430)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: =Navigate(JobPhotosScreen, ScreenTransition.None)
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Back to Photos"
+            Width: =156 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+      - conCaptureScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =Max(0, navCapture.Y - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Parent.Width
+            Y: =126 * Max(1, App.Width / 430)
+          Children:
+            - conCaptureContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =638 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =0
+                  Width: =Parent.Width
+                Children:
+                  - lblCaptureCustomer:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.Surface
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36 * Max(1, App.Width / 430)
+                        PaddingLeft: =10 * Max(1, App.Width / 430)
+                        Size: =16 * Max(1, App.Width / 430)
+                        Text: =varSelectedServiceRequest.'Customer Name'
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =8 * Max(1, App.Width / 430)
+                  - lblCaptureSR:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.Surface
+                        Height: =30 * Max(1, App.Width / 430)
+                        PaddingLeft: =10 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: |-
+                          =If(
+                              IsBlank(varSelectedServiceRequest),
+                              "",
+                              "SR #" & Text(varSelectedServiceRequest.'Service Request Number')
+                          )
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =44 * Max(1, App.Width / 430)
+                  - lblCaptureType:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: =Upper(Text(varPhotoType))
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =84 * Max(1, App.Width / 430)
+                  - lblCaptureInstruction:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Height: =48 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Tap below to take a photo or select one from your device."
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =122 * Max(1, App.Width / 430)
+                  - Form1:
+                      Control: Form@2.4.4
+                      Variant: Classic
+                      Layout: Vertical
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataSource: ='Job Photos'
+                        DefaultMode: =FormMode.New
+                        Height: =260 * Max(1, App.Width / 430)
+                        Item: =Defaults('Job Photos')
+                        NumberOfColumns: =1
+                        OnFailure: |-
+                          =Notify(
+                              "Unable to save photo: " & Form1.Error,
+                              NotificationType.Error
+                          )
+                        OnSuccess: |-
+                          =IfError(
+                              Patch(
+                                  'Job Photos',
+                                  Form1.LastSubmit,
+                                  {
+                                      'Service Request': varSelectedServiceRequest,
+                                      Assignment: varSelectedAssignment,
+                                      Technician: varCurrentTechnician,
+                                      'Photo Type': varPhotoType,
+                                      Caption: txtPhotoCaption.Text
+                                  }
+                              ),
+                              Notify(
+                                  "Photo uploaded, but job details could not be saved: " & FirstError.Message,
+                                  NotificationType.Error
+                              ),
+                              Refresh('Job Photos');
+                              Notify("Photo saved successfully.", NotificationType.Success);
+                              ResetForm(Form1);
+                              Reset(txtPhotoCaption);
+                              Back()
+                          )
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =180 * Max(1, App.Width / 430)
+                      Children:
+                        - Photo_DataCard1:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicLargePicture
+                            IsLocked: true
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              DataField: ="arcom_photo"
+                              Default: =ThisItem.Photo
+                              DisplayName: =DataSourceInfo([@'Job Photos'],DataSourceInfo.DisplayName,arcom_photo)
+                              Height: =250 * Max(1, App.Width / 430)
+                              Required: =false
+                              Update: =Image1.Image
+                              Width: =Parent.Width
+                              X: =(0 * Max(1, App.Width / 430))
+                              Y: =(0 * Max(1, App.Width / 430))
+                            Children:
+                              - DataCardKey1:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =varFDTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =28 * Max(1, App.Width / 430)
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Text: =Parent.DisplayName
+                                    Width: =Parent.Width - 24 * Max(1, App.Width / 430)
+                                    Wrap: =false
+                                    X: =12 * Max(1, App.Width / 430)
+                                    Y: =6 * Max(1, App.Width / 430)
+                              - Image1:
+                                  Control: Image@2.2.3
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                                    DisplayMode: =Parent.DisplayMode
+                                    Height: =AddPicture1.Height
+                                    Image: =If(IsBlank(AddPicture1.Media), Parent.Default, AddPicture1.Media)
+                                    Tooltip: =Parent.DisplayName
+                                    Width: =AddPicture1.Width
+                                    X: =AddPicture1.X
+                                    Y: =AddPicture1.Y
+                              - AddPicture1:
+                                  Control: AddMedia@2.2.1
+                                  MetadataKey: AddPicture
+                                  Properties:
+                                    BorderColor: =varFDTheme.Border
+                                    Color: =varFDTheme.Text
+                                    Fill: =varFDTheme.Surface
+                                    Height: =180 * Max(1, App.Width / 430)
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Width: =Parent.Width - 24 * Max(1, App.Width / 430)
+                                    X: =12 * Max(1, App.Width / 430)
+                                    Y: =44 * Max(1, App.Width / 430)
+                              - ErrorMessage1:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =If(varFDDark, RGBA(252,165,165,1), RGBA(153,27,27,1))
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =(10 * Max(1, App.Width / 430))
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =(0 * Max(1, App.Width / 430))
+                                    PaddingLeft: =(0 * Max(1, App.Width / 430))
+                                    PaddingRight: =(0 * Max(1, App.Width / 430))
+                                    PaddingTop: =(0 * Max(1, App.Width / 430))
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - 24 * Max(1, App.Width / 430)
+                                    X: =12 * Max(1, App.Width / 430)
+                                    Y: =Image1.Y + Image1.Height
+                              - StarVisible1:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =varFDTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =DataCardKey1.Height
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =(30 * Max(1, App.Width / 430))
+                                    Wrap: =false
+                                    Y: =DataCardKey1.Y
+                        - Photo Name_DataCard1:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicTextualEdit
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              DataField: ="arcom_photoname"
+                              Default: =ThisItem.'Photo Name'
+                              DisplayName: =DataSourceInfo([@'Job Photos'],DataSourceInfo.DisplayName,arcom_photoname)
+                              MaxLength: =DataSourceInfo([@'Job Photos'], DataSourceInfo.MaxLength, arcom_photoname)
+                              Required: =true
+                              Update: =DataCardValue2.Text
+                              Visible: =false
+                              Width: =Parent.Width
+                              X: =(0 * Max(1, App.Width / 430))
+                              Y: =(1 * Max(1, App.Width / 430))
+                            Children:
+                              - DataCardKey3:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =varFDTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =28 * Max(1, App.Width / 430)
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Text: =Parent.DisplayName
+                                    Width: =Parent.Width - 24 * Max(1, App.Width / 430)
+                                    Wrap: =false
+                                    X: =12 * Max(1, App.Width / 430)
+                                    Y: =6 * Max(1, App.Width / 430)
+                              - DataCardValue2:
+                                  Control: Classic/TextInput@2.3.2
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    BorderColor: =varFDTheme.Border
+                                    Color: =varFDTheme.Text
+                                    Default: |-
+                                      =If(
+                                          IsBlank(varSelectedServiceRequest),
+                                          "",
+                                          Text(varSelectedServiceRequest.'Service Request Number') &
+                                          " - " &
+                                          Text(varPhotoType) &
+                                          " - " &
+                                          Text(Now(), "mm/dd/yyyy h:mm AM/PM")
+                                      )
+                                    DelayOutput: =true
+                                    DisplayMode: =Parent.DisplayMode
+                                    Fill: =varFDTheme.Surface
+                                    Font: =Font.'Open Sans'
+                                    HoverBorderColor: =RGBA(0, 18, 107, 1)
+                                    HoverFill: =RGBA(186, 202, 226, 1)
+                                    MaxLength: =Parent.MaxLength
+                                    PaddingLeft: =(5 * Max(1, App.Width / 430))
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Tooltip: =Parent.DisplayName
+                                    Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                                    X: =(30 * Max(1, App.Width / 430))
+                                    Y: =DataCardKey3.Y + DataCardKey3.Height + (5 * Max(1, App.Width / 430))
+                              - ErrorMessage3:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =varFDTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =(10 * Max(1, App.Width / 430))
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =(0 * Max(1, App.Width / 430))
+                                    PaddingLeft: =(0 * Max(1, App.Width / 430))
+                                    PaddingRight: =(0 * Max(1, App.Width / 430))
+                                    PaddingTop: =(0 * Max(1, App.Width / 430))
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                                    X: =(30 * Max(1, App.Width / 430))
+                                    Y: =DataCardValue2.Y + DataCardValue2.Height
+                              - StarVisible3:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =varFDTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =DataCardKey3.Height
+                                    Size: =13 * Max(1, App.Width / 430)
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =(30 * Max(1, App.Width / 430))
+                                    Wrap: =false
+                                    Y: =DataCardKey3.Y
+                  - lblCaption:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="CAPTION (OPTIONAL)"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =452 * Max(1, App.Width / 430)
+                  - txtPhotoCaption:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =""
+                        Fill: =varFDTheme.Surface
+                        Height: =60 * Max(1, App.Width / 430)
+                        HintText: ="Add a short description..."
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        MaxLength: =250
+                        Mode: =TextMode.MultiLine
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =488 * Max(1, App.Width / 430)
+                  - btnCancelPhoto:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: =Back()
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Cancel"
+                        Width: =(Parent.Width - 60 * Max(1, App.Width / 430)) / 2
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =566 * Max(1, App.Width / 430)
+                  - btnSavePhoto:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.OnAccent
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisplayMode: |-
+                          =If(
+                              Form1.Valid &&
+                              !IsBlank(varSelectedServiceRequest) &&
+                              !IsBlank(varSelectedAssignment) &&
+                              !IsBlank(varCurrentTechnician) &&
+                              !IsBlank(varPhotoType),
+                              DisplayMode.Edit,
+                              DisplayMode.Disabled
+                          )
+                        Fill: =varFDTheme.Accent
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: =SubmitForm(Form1)
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Attach"
+                        Width: =btnCancelPhoto.Width
+                        X: =btnCancelPhoto.X + btnCancelPhoto.Width + 12 * Max(1, App.Width / 430)
+                        Y: =btnCancelPhoto.Y
+      - navCapture:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="Today"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height

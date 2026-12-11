@@ -1,0 +1,915 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DispatchBoardScreen:
+    Properties:
+      Fill: =ColorValue("#EDF2F7")
+      LoadingSpinnerColor: =ColorValue("#087E8B")
+      OnVisible: |-
+        =
+        If(IsBlank(varRDBoardDate), Set(varRDBoardDate, Today()));
+        Set(varRDOpsAdmin, false);
+        Set(varRDDispatcher, false);
+        Set(varRDCanDispatch, false);
+        Set(varRDBoardRoleFailed, false);
+        IfError(
+            Refresh(Users);
+            ClearCollect(
+                colRDCurrentUserRoles,
+                LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)'
+            );
+            Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Set(varRDBoardRoleFailed, true);
+            Clear(colRDCurrentUserRoles);
+            Notify("Could not load workspace roles. Try Refresh.", NotificationType.Error);
+            false
+        );
+        Set(varRDBoardLoading, true);
+        Set(varRDBoardLoadFailed, false);
+        Clear(colRDBoardAssignments);
+        Clear(colRDBoardAppointments);
+        If(
+            varRDCanDispatch,
+            IfError(
+                Refresh(Assignments);
+                Refresh(Technicians);
+                Refresh(Visits);
+                ClearCollect(
+                    colRDBoardAssignments,
+                    Sort(
+                        Filter(
+                            Assignments,
+                            'Appointment Start' >= varRDBoardDate &&
+                            'Appointment Start' < DateAdd(varRDBoardDate, 1, TimeUnit.Days)
+                        ),
+                        'Appointment Start',
+                        SortOrder.Ascending
+                    )
+                );
+                ClearCollect(
+                    colRDBoardAppointments,
+                    ForAll(
+                        colRDBoardAssignments As appointment,
+                        With(
+                            {
+                                tech: appointment.Technician,
+                                visit: LookUp(Visits, Assignment.Assignment = appointment.Assignment)
+                            },
+                            With(
+                                {
+                                    visitText: If(
+                                        !IsBlank(visit.'Visit Status'),
+                                        Text(visit.'Visit Status'),
+                                        appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.Completed,
+                                        "Completed",
+                                        appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts',
+                                        "Completed",
+                                        "No visit recorded"
+                                    )
+                                },
+                                {
+                                    AssignmentRecord: appointment,
+                                    TechnicianKey: If(IsBlank(tech.arcom_technicianid), "__UNASSIGNED__", Text(tech.arcom_technicianid)),
+                                    TechnicianName: If(IsBlank(tech.arcom_technicianid), "Unassigned", Coalesce(tech.'Technician Name', "Technician name not recorded")),
+                                    TechnicianMissing: IsBlank(tech.arcom_technicianid),
+                                    StartAt: appointment.'Appointment Start',
+                                    EndAt: appointment.'Appointment End',
+                                    WindowText: Text(appointment.'Appointment Window'),
+                                    RequestNumber: appointment.'Service Request'.'Service Request Number',
+                                    CustomerName: appointment.'Service Request'.'Customer Name',
+                                    AddressText: appointment.'Service Request'.'Service Address',
+                                    StatusText: If(visitText = "Completed" && appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts', "Finished - awaiting parts", visitText),
+                                    StateKey: Switch(visitText, "In Progress", "Progress", "Completed", "Finished", "Unable to Complete", "Attention", "Voided", "Voided", "Waiting"),
+                                    PastWindow: !IsBlank(appointment.'Appointment End') && appointment.'Appointment End' < Now() && (visitText = "Not Started" || visitText = "No visit recorded")
+                                }
+                            )
+                        )
+                    )
+                );
+                true,
+                Set(varRDBoardLoadFailed, true);
+                Clear(colRDBoardAssignments);
+                Clear(colRDBoardAppointments);
+                Notify("Dispatch board could not load: " & FirstError.Message, NotificationType.Error);
+                false
+            )
+        );
+        Set(varRDBoardLoading, false);
+        Set(varRDUserMenuOpen, false)
+    Children:
+      - conRDBoardScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#EDF2F7")
+            Height: =Parent.Height - Self.Y
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowX: =LayoutOverflow.Scroll
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Max(0, Parent.Width - Self.X)
+            X: =cmpRDNavLite_DispatchBoard.X + cmpRDNavLite_DispatchBoard.Width
+            Y: =cmpRDTopBar_DispatchBoard.Height
+          Children:
+            - conRDBoardContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Start
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#EDF2F7")
+                  FillPortions: =0
+                  Height: =Max(1050, Parent.Height - 12)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Width: =Max(1020, Parent.Width - 36)
+                Children:
+                  - lblRDBoardHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#102F4B")
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =46
+                        Size: =26
+                        Text: |-
+                          =If(
+                              DateValue(varRDBoardDate) = Today(),
+                              "Today's Dispatch",
+                              Text(varRDBoardDate, "dddd") & "'s Dispatch"
+                          )
+                        Width: =560
+                        X: =24
+                        Y: =16
+                  - lblRDBoardHeadingSub:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#516D83")
+                        Font: =Font.'Open Sans'
+                        Height: =26
+                        Size: =11
+                        Text: =Text(varRDBoardDate, "dddd, mmmm d, yyyy") & "  |  Saved assignments and FieldDesk visits"
+                        Width: =650
+                        X: =24
+                        Y: =60
+                  - btnRDBoardRefresh:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =Color.White
+                        DisplayMode: =If(varRDBoardLoading || !varRDCanDispatch, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =ColorValue("#087E8B")
+                        Font: =Font.'Open Sans'
+                        OnSelect: |-
+                          =Set(varRDBoardLoading, true);
+                          Set(varRDBoardLoadFailed, false);
+                          Clear(colRDBoardAssignments);
+                          Clear(colRDBoardAppointments);
+                          If(
+                              varRDCanDispatch,
+                              IfError(
+                                  Refresh(Assignments);
+                                  Refresh(Technicians);
+                                  Refresh(Visits);
+                                  ClearCollect(
+                                      colRDBoardAssignments,
+                                      Sort(
+                                          Filter(
+                                              Assignments,
+                                              'Appointment Start' >= varRDBoardDate &&
+                                              'Appointment Start' < DateAdd(varRDBoardDate, 1, TimeUnit.Days)
+                                          ),
+                                          'Appointment Start',
+                                          SortOrder.Ascending
+                                      )
+                                  );
+                                  ClearCollect(
+                                      colRDBoardAppointments,
+                                      ForAll(
+                                          colRDBoardAssignments As appointment,
+                                          With(
+                                              {
+                                                  tech: appointment.Technician,
+                                                  visit: LookUp(Visits, Assignment.Assignment = appointment.Assignment)
+                                              },
+                                              With(
+                                                  {
+                                                      visitText: If(
+                                                          !IsBlank(visit.'Visit Status'),
+                                                          Text(visit.'Visit Status'),
+                                                          appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.Completed,
+                                                          "Completed",
+                                                          appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts',
+                                                          "Completed",
+                                                          "No visit recorded"
+                                                      )
+                                                  },
+                                                  {
+                                                      AssignmentRecord: appointment,
+                                                      TechnicianKey: If(IsBlank(tech.arcom_technicianid), "__UNASSIGNED__", Text(tech.arcom_technicianid)),
+                                                      TechnicianName: If(IsBlank(tech.arcom_technicianid), "Unassigned", Coalesce(tech.'Technician Name', "Technician name not recorded")),
+                                                      TechnicianMissing: IsBlank(tech.arcom_technicianid),
+                                                      StartAt: appointment.'Appointment Start',
+                                                      EndAt: appointment.'Appointment End',
+                                                      WindowText: Text(appointment.'Appointment Window'),
+                                                      RequestNumber: appointment.'Service Request'.'Service Request Number',
+                                                      CustomerName: appointment.'Service Request'.'Customer Name',
+                                                      AddressText: appointment.'Service Request'.'Service Address',
+                                                      StatusText: If(visitText = "Completed" && appointment.'Visit Outcome' = 'Visit Outcome (Assignments)'.'Need Parts', "Finished - awaiting parts", visitText),
+                                                      StateKey: Switch(visitText, "In Progress", "Progress", "Completed", "Finished", "Unable to Complete", "Attention", "Voided", "Voided", "Waiting"),
+                                                      PastWindow: !IsBlank(appointment.'Appointment End') && appointment.'Appointment End' < Now() && (visitText = "Not Started" || visitText = "No visit recorded")
+                                                  }
+                                              )
+                                          )
+                                      )
+                                  );
+                                  true,
+                                  Set(varRDBoardLoadFailed, true);
+                                  Clear(colRDBoardAssignments);
+                                  Clear(colRDBoardAppointments);
+                                  Notify("Dispatch board could not load: " & FirstError.Message, NotificationType.Error);
+                                  false
+                              )
+                          );
+                          Set(varRDBoardLoading, false);
+                          Reset(drpRDBoardTechnician)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Size: =12
+                        Text: =If(varRDBoardLoading, "Loading...", "Refresh")
+                        Width: =116
+                        X: =Parent.Width - 150
+                        Y: =24
+                  - conRDBoardKPIBackground:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =128
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =102
+                      Children:
+                        - cmpRDBoardTechKPI:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#087E8B")
+                              CardIcon: ="Tools"
+                              CardTitle: ="TECHNICIANS"
+                              CardValue: =Text(CountRows(Distinct(Filter(colRDBoardAppointments, !TechnicianMissing), TechnicianKey)))
+                              Height: =124
+                              OnCardSelect: =
+                              ShowTrend: =false
+                              Subtitle: ="Loaded on date"
+                              TrendText: =
+                              Width: =(Parent.Width - 36) / 4
+                        - cmpRDBoardAppointmentsKPI:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#246DAD")
+                              CardIcon: ="Calendar"
+                              CardTitle: ="APPOINTMENTS"
+                              CardValue: =Text(CountRows(colRDBoardAppointments))
+                              Height: =124
+                              OnCardSelect: =
+                              ShowTrend: =false
+                              Subtitle: ="Loaded on date"
+                              TrendText: =
+                              Width: =cmpRDBoardTechKPI.Width
+                              X: =cmpRDBoardTechKPI.Width + 12
+                        - cmpRDBoardInProgressKPI:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#24865A")
+                              CardIcon: ="Tools"
+                              CardTitle: ="IN PROGRESS"
+                              CardValue: =Text(CountIf(colRDBoardAppointments, StateKey = "Progress"))
+                              Height: =124
+                              OnCardSelect: =
+                              ShowTrend: =false
+                              Subtitle: ="Loaded on date"
+                              TrendText: =
+                              Width: =cmpRDBoardTechKPI.Width
+                              X: =cmpRDBoardAppointmentsKPI.X + cmpRDBoardAppointmentsKPI.Width + 12
+                        - cmpRDBoardExceptionsKPI:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#B87921")
+                              CardIcon: ="Document"
+                              CardTitle: ="ATTENTION"
+                              CardValue: =Text(CountIf(colRDBoardAppointments, TechnicianMissing || PastWindow || StateKey = "Attention"))
+                              Height: =124
+                              OnCardSelect: =
+                              ShowTrend: =false
+                              Subtitle: ="Loaded on date"
+                              TrendText: =
+                              Width: =cmpRDBoardTechKPI.Width
+                              X: =cmpRDBoardInProgressKPI.X + cmpRDBoardInProgressKPI.Width + 12
+                  - conRDBoardToolbar:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#1B2C42")
+                        Height: =112
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =246
+                      Children:
+                        - btnRDBoardPrevious:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =Color.White
+                              Fill: =ColorValue("#293F56")
+                              OnSelect: =Set(varRDBoardDate, DateAdd(varRDBoardDate, -1, TimeUnit.Days)); Reset(dpRDBoardDate); Select(btnRDBoardRefresh)
+                              Text: ="<"
+                              Width: =38
+                              X: =12
+                              Y: =14
+                        - dpRDBoardDate:
+                            Control: Classic/DatePicker@2.6.0
+                            Properties:
+                              BorderColor: =ColorValue("#36536D")
+                              Color: =ColorValue("#102F4B")
+                              DefaultDate: =varRDBoardDate
+                              Fill: =Color.White
+                              IconBackground: =ColorValue("#087E8B")
+                              IconFill: =Color.White
+                              OnChange: =If(IsBlank(Self.SelectedDate), Notify("Choose a dispatch date.", NotificationType.Warning); Reset(dpRDBoardDate), Set(varRDBoardDate, Self.SelectedDate); Select(btnRDBoardRefresh))
+                              Width: =176
+                              X: =58
+                              Y: =14
+                        - btnRDBoardNext:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =Color.White
+                              Fill: =ColorValue("#293F56")
+                              OnSelect: =Set(varRDBoardDate, DateAdd(varRDBoardDate, 1, TimeUnit.Days)); Reset(dpRDBoardDate); Select(btnRDBoardRefresh)
+                              Text: =">"
+                              Width: =38
+                              X: =242
+                              Y: =14
+                        - btnRDBoardToday:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =Color.White
+                              Fill: =ColorValue("#087E8B")
+                              OnSelect: =Set(varRDBoardDate, Today()); Reset(dpRDBoardDate); Select(btnRDBoardRefresh)
+                              Text: ="Today"
+                              Width: =74
+                              X: =288
+                              Y: =14
+                        - drpRDBoardTechnician:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              ChevronBackground: =RGBA(56, 96, 178, 1)
+                              ChevronFill: =RGBA(255, 255, 255, 1)
+                              ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                              ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                              Default: ="All Technicians"
+                              Font: =Font.'Open Sans'
+                              HoverFill: =RGBA(186, 202, 226, 1)
+                              Items: |-
+                                =Ungroup(
+                                    Table(
+                                        {
+                                            Options: Table(
+                                                {Value: "All Technicians"}
+                                            )
+                                        },
+                                        {
+                                            Options: Sort(
+                                                Distinct(
+                                                    colRDBoardAppointments,
+                                                    TechnicianName
+                                                ),
+                                                Value,
+                                                SortOrder.Ascending
+                                            )
+                                        }
+                                    ),
+                                    Options
+                                )
+                              Items.Value: =Value
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(0, 18, 107, 1)
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(56, 96, 178, 1)
+                              Width: =260
+                              X: =drpRDBoardFilter.X + drpRDBoardFilter.Width + 12
+                              Y: =66
+                        - drpRDBoardFilter:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              BorderColor: =ColorValue("#36536D")
+                              ChevronBackground: =ColorValue("#087E8B")
+                              ChevronFill: =Color.White
+                              Color: =ColorValue("#102F4B")
+                              Default: ="All appointments"
+                              Fill: =Color.White
+                              Items: =["All appointments", "In progress", "Not started / no visit", "Finished", "Needs attention", "Unassigned"]
+                              Items.Value: =Value
+                              Width: =276
+                              X: =12
+                              Y: =66
+                        - lblRDBoardToolbarInfo:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#B8CEE0")
+                              Height: =44
+                              Size: =10
+                              Text: =Text(CountRows(colRDBoardAppointments)) & " loaded records • " & Text(varRDBoardDate, "mmm d, yyyy")
+                              Width: =Max(180, Parent.Width - 402)
+                              X: =Parent.Width - Self.Width - 16
+                              Y: =14
+                  - lblRDBoardStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(varRDBoardLoadFailed || !varRDCanDispatch, ColorValue("#B42318"), ColorValue("#516D83"))
+                        Font: =Font.'Open Sans'
+                        Height: =38
+                        Size: =11
+                        Text: =If(varRDBoardLoading, "Loading assignments...", !varRDCanDispatch, "RouteDesk Dispatcher or Ops Hub Admin role required", varRDBoardLoadFailed, "Loading failed. Select Refresh to retry.", "Read-only view of saved appointments and recorded visits. Counts reflect loaded records only.")
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =conRDBoardToolbar.Y + conRDBoardToolbar.Height + 10
+                  - galRDBoardLanes:
+                      Control: Gallery@2.15.0
+                      Variant: Horizontal
+                      Properties:
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =540
+                        Items: |-
+                          =Sort(
+                              GroupBy(
+                                  Filter(
+                                      colRDBoardAppointments,
+
+                                      Switch(
+                                          drpRDBoardFilter.Selected.Value,
+
+                                          "In progress",
+                                              StateKey = "Progress",
+
+                                          "Not started / no visit",
+                                              StateKey = "Waiting",
+
+                                          "Finished",
+                                              StateKey = "Finished",
+
+                                          "Needs attention",
+                                              StateKey = "Attention" ||
+                                              PastWindow ||
+                                              TechnicianMissing,
+
+                                          "Unassigned",
+                                              TechnicianMissing,
+
+                                          true
+                                      )
+                                      &&
+                                      (
+                                          drpRDBoardTechnician.Selected.Value =
+                                              "All Technicians"
+                                          ||
+                                          TechnicianName =
+                                              drpRDBoardTechnician.Selected.Value
+                                      )
+                                  ),
+                                  TechnicianKey,
+                                  TechnicianName,
+                                  LaneRecords
+                              ),
+                              TechnicianName,
+                              SortOrder.Ascending
+                          )
+                        TemplatePadding: =10
+                        TemplateSize: =315
+                        Visible: |-
+                          =varRDCanDispatch &&
+                          !varRDBoardLoading &&
+                          !varRDBoardLoadFailed &&
+                          !IsEmpty(colRDBoardAppointments)
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =lblRDBoardStatus.Y + lblRDBoardStatus.Height + 8
+                      Children:
+                        - conRDBoardLaneCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#1B2C42")
+                              Height: =Parent.TemplateHeight - 8
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Width: =Parent.TemplateWidth - 6
+                              X: =2
+                              Y: =2
+                            Children:
+                              - lblRDBoardLaneTech:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =Color.White
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =34
+                                    Size: =16
+                                    Text: =ThisItem.TechnicianName
+                                    Width: =Parent.Width - 24
+                                    X: =12
+                                    Y: =12
+                              - lblRDBoardLaneCount:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue("#94ADC4")
+                                    Height: =42
+                                    LineHeight: =1.5
+                                    Size: =10
+                                    Text: |-
+                                      =With(
+                                          {stops: ThisItem.LaneRecords},
+                                          CountRows(stops) & " Stops" &
+                                          "  |  AM: " & CountIf(stops, WindowText = "AM") &
+                                          "  |  PM: " & CountIf(stops, WindowText = "PM") &
+                                          Char(10) &
+                                          "Done: " & CountIf(stops, StateKey = "Finished") &
+                                          "  |  Attention: " &
+                                          CountIf(
+                                              stops,
+                                              StateKey = "Attention" ||
+                                              PastWindow ||
+                                              TechnicianMissing
+                                          )
+                                      )
+                                    Width: =Parent.Width - 24
+                                    X: =12
+                                    Y: =52
+                              - recRDBoardLaneRule:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =ColorValue("#36536D")
+                                    Height: =1
+                                    Width: =Parent.Width - 24
+                                    X: =12
+                                    Y: =111
+                              - galRDBoardStops:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    Height: |-
+                                      =Max(
+                                          0,
+                                          galRDBoardLanes.Height - Self.Y - 8
+                                      )
+                                    Items: =Sort(ThisItem.LaneRecords, StartAt, SortOrder.Ascending)
+                                    TemplatePadding: =6
+                                    TemplateSize: =232
+                                    Width: =Parent.Width - 20
+                                    X: =10
+                                    Y: =120
+                                  Children:
+                                    - recRDBoardStopBg:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: =ColorValue("#293F56")
+                                          Height: =Parent.TemplateHeight
+                                          Width: =Parent.TemplateWidth
+                                    - recRDBoardStopStripe:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: |-
+                                            =If(
+                                                ThisItem.TechnicianMissing,
+                                                ColorValue("#E46B63"),
+                                                ThisItem.StateKey = "Attention",
+                                                ColorValue("#E46B63"),
+                                                ThisItem.PastWindow,
+                                                ColorValue("#D59628"),
+                                                ThisItem.StateKey = "Progress",
+                                                ColorValue("#3A9AD9"),
+                                                ThisItem.StateKey = "Finished",
+                                                ColorValue("#20A883"),
+                                                ColorValue("#64748B")
+                                            )
+                                          Height: =Parent.TemplateHeight
+                                          Width: =5
+                                    - lblRDBoardStopTime:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =Color.White
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =26
+                                          Size: =11
+                                          Text: =Text(ThisItem.StartAt, "h:mm AM/PM") & If(IsBlank(ThisItem.EndAt), "", " - " & Text(ThisItem.EndAt, "h:mm AM/PM"))
+                                          Width: =Parent.TemplateWidth - 22
+                                          X: =13
+                                          Y: =8
+                                    - lblRDBoardStopCustomer:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =Color.White
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =30
+                                          Size: =11
+                                          Text: |-
+                                            ="SR #" & ThisItem.RequestNumber & " | " & Coalesce(ThisItem.CustomerName, "Customer not recorded")
+                                          Width: =Parent.TemplateWidth - 22
+                                          X: =13
+                                          Y: =38
+                                    - lblRDBoardStopAddress:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =ColorValue("#B8CEE0")
+                                          Height: =72
+                                          Size: =10
+                                          Text: |-
+                                            =Trim(
+                                                Substitute(
+                                                    Substitute(
+                                                        Coalesce(ThisItem.AddressText, ""),
+                                                        "(Google Maps Verified), ",
+                                                        ""
+                                                    ),
+                                                    "(Google Maps Verified)",
+                                                    ""
+                                                )
+                                            )
+                                          VerticalAlign: =VerticalAlign.Top
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =72
+                                    - lblRDBoardStopState:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =If(ThisItem.TechnicianMissing || ThisItem.PastWindow || ThisItem.StateKey = "Attention", ColorValue("#FFD893"), ThisItem.StateKey = "Finished", ColorValue("#A6F0C2"), ColorValue("#C7E7FF"))
+                                          Height: =24
+                                          Size: =10
+                                          Text: |-
+                                            =Coalesce(ThisItem.WindowText, "No window") &
+                                            " | " &
+                                            If(
+                                                ThisItem.TechnicianMissing,
+                                                "Unassigned",
+                                                ThisItem.StateKey = "Attention",
+                                                "Needs Attention",
+                                                ThisItem.PastWindow,
+                                                "Past Due",
+                                                ThisItem.StateKey = "Progress",
+                                                "In Progress",
+                                                ThisItem.StateKey = "Finished",
+                                                ThisItem.StatusText,
+                                                ThisItem.StatusText
+                                            )
+                                          Width: =Parent.TemplateWidth - 22
+                                          X: =13
+                                          Y: =150
+                                    - btnRDBoardOpenMaps:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorFade(Self.Fill, -15%)
+                                          BorderThickness: =0
+                                          Color: =Color.White
+                                          DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                                          Fill: =ColorValue("#087E8B")
+                                          Font: =Font.'Open Sans'
+                                          Height: =btnRDBoardStopOpen.Height
+                                          HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                                          HoverColor: =RGBA(255, 255, 255, 1)
+                                          HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                                          OnSelect: |-
+                                            =With(
+                                                {
+                                                    address: Trim(
+                                                        Substitute(
+                                                            Substitute(
+                                                                Coalesce(ThisItem.AddressText, ""),
+                                                                "(Google Maps Verified), ",
+                                                                ""
+                                                            ),
+                                                            "(Google Maps Verified)",
+                                                            ""
+                                                        )
+                                                    )
+                                                },
+                                                If(
+                                                    IsBlank(address),
+                                                    Notify(
+                                                        "No service address is available.",
+                                                        NotificationType.Warning
+                                                    ),
+                                                    Launch(
+                                                        "https://www.google.com/maps/search/?api=1&query=" &
+                                                        EncodeUrl(address)
+                                                    )
+                                                )
+                                            )
+                                          PressedBorderColor: =Self.Fill
+                                          PressedColor: =Self.Fill
+                                          PressedFill: =Self.Color
+                                          Size: =10
+                                          Text: ="Map"
+                                          Width: =Max(64, Parent.TemplateWidth - Self.X - 12)
+                                          X: =btnRDBoardStopOpen.X + btnRDBoardStopOpen.Width + 8
+                                          Y: =btnRDBoardStopOpen.Y
+                                    - btnRDBoardStopOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Color: =Color.White
+                                          Fill: =ColorValue("#36536D")
+                                          Height: =34
+                                          OnSelect: =If(IsBlank(ThisItem.RequestNumber), Notify("No service request is linked to this appointment.", NotificationType.Warning), Set(varRDNavRequestNumber, ThisItem.RequestNumber); Set(varRDNavQueueKind, "Request"); Navigate(DispatchQueueScreen, ScreenTransition.None))
+                                          Size: =10
+                                          Text: ="Open service request"
+                                          Width: =Max((Parent.TemplateWidth - 36) / 2, 140)
+                                          X: =13
+                                          Y: =180
+                        - recRDLaneProgressTrack:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Fill: =ColorValue("#41556D")
+                              Height: =6
+                              Width: =Parent.TemplateWidth - 32
+                              X: =16
+                              Y: =98
+                        - recRDLaneProgressFill:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Fill: =ColorValue("#20A883")
+                              Height: =recRDLaneProgressTrack.Height
+                              OnSelect: =Select(Parent)
+                              Width: |-
+                                =With(
+                                    {
+                                        total: CountRows(ThisItem.LaneRecords),
+                                        done: CountIf(
+                                            ThisItem.LaneRecords,
+                                            StateKey = "Finished"
+                                        )
+                                    },
+                                    If(
+                                        total > 0,
+                                        (Parent.TemplateWidth - 84) *
+                                            (done / Max(1, total)),
+                                        0
+                                    )
+                                )
+                              X: =recRDLaneProgressTrack.X
+                              Y: =recRDLaneProgressTrack.Y
+                        - lblRDLaneProgressPct:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =ColorValue("#9FC1DD")
+                              Font: =Font.'Open Sans'
+                              Height: =24
+                              Size: =10
+                              Text: |-
+                                =With(
+                                    {
+                                        total: CountRows(ThisItem.LaneRecords),
+                                        done: CountIf(
+                                            ThisItem.LaneRecords,
+                                            StateKey = "Finished"
+                                        )
+                                    },
+                                    Text(
+                                        done / Max(1, total),
+                                        "0%"
+                                    )
+                                )
+                              Width: =48
+                              X: '=Parent.TemplateWidth - 58 '
+                              Y: =88
+                  - lblRDBoardEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#516D83")
+                        Height: =60
+                        Size: =14
+                        Text: =If(IsEmpty(colRDBoardAppointments), "No saved appointments on this date.", "No appointments match the selected filter.")
+                        Visible: |-
+                          =varRDCanDispatch &&
+                          !varRDBoardLoading &&
+                          !varRDBoardLoadFailed &&
+                          (
+                              IsEmpty(colRDBoardAppointments) ||
+                              IsEmpty(galRDBoardLanes.AllItems)
+                          )
+                        Width: =Parent.Width - 56
+                        X: =28
+                        Y: =galRDBoardLanes.Y + 16
+                  - lblRDBoardFootnote:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#516D83")
+                        Height: =44
+                        Size: =10
+                        Text: ="Loaded assignment/visit snapshot only. Large dates may exceed the Canvas record limit. This screen does not create or publish assignments."
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =galRDBoardLanes.Y + galRDBoardLanes.Height + 16
+      - cmpRDUserMenu_DispatchBoard:
+          Control: CanvasComponent
+          ComponentName: cmpRDUserMenu
+          Properties:
+            Fill: =ColorValue("#FFFFFF")
+            Height: =208
+            OnProfileSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> ProfileScreen, Navigate(ProfileScreen, ScreenTransition.None))
+            OnSettingsSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> SettingsScreen, Navigate(SettingsScreen, ScreenTransition.None))
+            OnSignOutSelect: =false
+            Visible: =varRDUserMenuOpen
+            Width: =240
+            X: =Parent.Width - Self.Width - 16
+            Y: =cmpRDTopBar_DispatchBoard.Height
+      - cmpRDTopBar_DispatchBoard:
+          Control: CanvasComponent
+          ComponentName: cmpRDTopBar
+          Properties:
+            AccentColor: =ColorValue("#175E72")
+            BorderColor: =ColorValue("#DCE4EB")
+            HeaderColor: =varTheme.Header
+            HeaderTextColor: =ColorValue("#FFFFFF")
+            Height: =80
+            MutedTextColor: =ColorValue("#94ADC4")
+            OnLogoSelect: |-
+              =Set(
+                  varRDNavExpanded,
+                  !Coalesce(varRDNavExpanded, true)
+              )
+            OnProfileSelect: =
+            OnSettingsSelect: =
+            OnSignOutSelect: =
+            OnUserMenuToggle: =Set(varRDUserMenuOpen, !varRDUserMenuOpen)
+            PageSubtitle: ="Daily technician operations"
+            PageTitle: ="Dispatch Board"
+            SearchPlaceholder: ="Search service requests, customers..."
+            SidebarExpanded: =Coalesce(varRDNavExpanded, true)
+            SurfaceColor: =ColorValue("#FFFFFF")
+            Width: =Parent.Width
+      - cmpRDNavLite_DispatchBoard:
+          Control: CanvasComponent
+          ComponentName: cmpRDNavLite
+          Properties:
+            ActivePage: ="Dispatch Board"
+            Expanded: =Coalesce(varRDNavExpanded, true)
+            Fill: =ColorValue("#142232")
+            Height: =Max(0, Parent.Height - Self.Y)
+            OnNavigate: |-
+              =Switch(
+                  Self.SelectedPage,
+                  "Dashboard",
+                      Navigate(DashboardScreen, ScreenTransition.None),
+                  "Dispatch Board",
+                      Navigate(DispatchBoardScreen, ScreenTransition.None),
+                  "Dispatch Queue",
+                      Navigate(DispatchQueueScreen, ScreenTransition.None),
+                  "Route Planning",
+                      Navigate(RoutePlanningScreen, ScreenTransition.None),
+                  "Fleet",
+                      Navigate(FleetScreen, ScreenTransition.None)
+              )
+            Width: =If(Coalesce(varRDNavExpanded, true), 232, 72)
+            Y: =72

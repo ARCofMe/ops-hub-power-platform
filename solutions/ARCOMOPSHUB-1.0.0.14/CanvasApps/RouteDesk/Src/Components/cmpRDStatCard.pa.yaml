@@ -1,0 +1,258 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+ComponentDefinitions:
+  cmpRDStatCard:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      AccentColor:
+        PropertyKind: Input
+        DisplayName: Accent Color
+        Description: Accent Color
+        DataType: Color
+        Default: =ColorValue("#087E8B")
+      CardIcon:
+        PropertyKind: Input
+        DisplayName: Card Icon
+        Description: Card Icon
+        DataType: Text
+        Default: ="Parts"
+      CardTitle:
+        PropertyKind: Input
+        DisplayName: Card Title
+        Description: Card Title
+        DataType: Text
+        Default: ="SCHEDULED"
+      CardValue:
+        PropertyKind: Input
+        DisplayName: Card Value
+        Description: Card Value
+        DataType: Text
+        Default: ="16"
+      OnCardSelect:
+        PropertyKind: Event
+        DisplayName: OnCardSelect
+        Description: OnCardSelect
+        ReturnType: None
+        Default: |-
+          =Notify(
+              "Open service requests selected",
+              NotificationType.Information
+          )
+      ShowTrend:
+        PropertyKind: Input
+        DisplayName: Show Trend
+        Description: Show Trend
+        DataType: Boolean
+        Default: =true
+      Subtitle:
+        PropertyKind: Input
+        DisplayName: Subtitle
+        Description: Subtitle
+        DataType: Text
+        Default: ="Selected date"
+      TrendText:
+        PropertyKind: Input
+        DisplayName: Trend Text
+        Description: Trend Text
+        DataType: Text
+        Default: ="↓ 4"
+    Properties:
+      Fill: =RGBA(0,0,0,0)
+      Height: =140
+      Width: =190
+    Children:
+      - conRDStatBackground:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#36536D")
+            Fill: =cmpRDStatCard.AccentColor
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =4
+            PaddingBottom: =10
+            PaddingLeft: =14
+            PaddingRight: =14
+            PaddingTop: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =Parent.Width
+          Children:
+            - conRDStatHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Center
+                  DropShadow: =DropShadow.None
+                  Height: =32
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =24
+                  LayoutMinWidth: =24
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =Parent.Width - 28
+                Children:
+                  - icoRDStatCard:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =Color.White
+                        Height: =24
+                        Icon: |-
+                          =Switch(
+                              cmpRDStatCard.CardIcon,
+                              "Document", Icon.Document,
+                              "Tools", Icon.Tools,
+                              "Check", Icon.Check,
+                              "Parts", Icon.Tag,
+                              "Calendar", Icon.CalendarBlank,
+                              Icon.Document
+                          )
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Width: =24
+                        X: =40
+                        Y: =40
+                  - lblRDStatTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =Color.White
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingLeft: =0
+                        Size: =12
+                        Text: |+
+                          =
+                          cmpRDStatCard.CardTitle
+                        Width: =Parent.Width - icoRDStatCard.Width - 12
+                        Wrap: =false
+                        X: =40
+                        Y: =40
+            - conRDStatValueRow:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Height: =46
+                  LayoutAlignItems: =LayoutAlignItems.End
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =4
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Width: =Parent.Width - 28
+                Children:
+                  - lblRDStatValue:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Bold
+                        Height: =46
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =32
+                        Text: |+
+                          =
+                          cmpRDStatCard.CardValue
+                        Width: =100
+                        X: =40
+                        Y: =40
+                  - lblRDStatTrend:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =Color.White
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Size: =10
+                        Text: =cmpRDStatCard.TrendText
+                        Visible: =cmpRDStatCard.ShowTrend
+                        Width: =56
+                        X: =40
+                        Y: =40
+            - lblRDStatSubtitle:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =RGBA(255, 255, 255, 0.85)
+                  Font: =Font.'Open Sans'
+                  Height: =18
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingLeft: =8
+                  Size: =10
+                  Text: =cmpRDStatCard.Subtitle
+                  Visible: =!IsBlank(cmpRDStatCard.Subtitle)
+                  Width: =Parent.Width
+            - rectRDStatAccent:
+                Control: Rectangle@2.3.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Start
+                  BorderColor: =cmpRDStatCard.AccentColor
+                  BorderThickness: =1
+                  Fill: =cmpRDStatCard.AccentColor
+                  Height: =4
+                  LayoutMaxWidth: =Parent.Width - 8
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Visible: =false
+                  Width: =46
+      - btnRDStatClickOverlay:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            BorderThickness: =0
+            Color: =Color.Transparent
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =RGBA(0,0,0,0)
+            Font: =Font.'Open Sans'
+            Height: =cmpRDStatCard.Height
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(255,255,255,0.08)
+            OnSelect: =cmpRDStatCard.OnCardSelect()
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =RGBA(255,255,255,0.12)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Width: =cmpRDStatCard.Width
+            X: |+
+              =0

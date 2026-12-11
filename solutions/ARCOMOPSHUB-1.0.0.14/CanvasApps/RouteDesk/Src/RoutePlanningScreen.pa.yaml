@@ -1,0 +1,1870 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  RoutePlanningScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+      OnVisible: |-
+        =Set(varPlannerTab,"Routes");
+        Set(varPlannerLoading, true);
+        IfError(
+            ClearCollect(
+                colPlannerRequests,
+                ForAll(
+                    Filter(
+                        'Service Requests',
+                        'BlueFolder Status' <> "Scheduled" &&
+                        'BlueFolder Status' <> "Closed" &&
+                        'BlueFolder Status' <> "Completed"
+                        && 'BlueFolder Status' <> "CANCELLED"
+                    ) As req,
+                                With(
+                        {
+                            hasBlockers:
+                                CountRows(
+                                    Filter(
+                                        'Readiness Blockers',
+                                        'Service Request'.'Service Request Number' =
+                                            req.'Service Request Number' &&
+                                        (
+                                            'Blocker Status' =
+                                                'Blocker Status (Readiness Blockers)'.Open ||
+                                            'Blocker Status' =
+                                                'Blocker Status (Readiness Blockers)'.'In Progress'
+                                        )
+                                    )
+                                ) > 0
+                        },
+                        With(
+                            {
+                                readinessReason:
+                                    If(
+                                        hasBlockers,
+                                        "Needs attention: unresolved blockers",
+                                        req.'BlueFolder Status' = "Waiting Parts" ||
+                                        req.'BlueFolder Status' = "ORDER PARTS(Scheduled)",
+                                        "Needs attention: confirm parts and return-visit readiness",
+                                        IsBlank(req.'Triage Status') ||
+                                        req.'Triage Status' <>
+                                            'Triage Status (Service Requests)'.Complete,
+                                        "Needs attention: complete triage",
+                                        IsBlank(req.'Dispatch Stage') ||
+                                        req.'Dispatch Stage' <>
+                                            'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                                        "Needs attention: dispatch review",
+                                        "Ready to Schedule"
+                                    )
+                            },
+                            {
+                                Title: req.'Service Request Number',
+                                Detail:
+                                    readinessReason & Char(10) &
+                                    "BlueFolder: " &
+                                    Coalesce(req.'BlueFolder Status', "Unknown"),
+                                RequestRecord: req,
+                                IsPlannerReady:
+                                    readinessReason = "Ready to Schedule"
+                            }
+                        )
+                    )
+                )
+            );
+            true,
+            Notify(
+                "Planner requests could not be loaded.",
+                NotificationType.Error
+            );
+            false
+        );
+        Set(varPlannerLoading, false);
+        Set(varCoverageLoaded, false);
+        Set(varCoverageSearchActive, false);
+        Clear(colCoverageSearchResults);
+
+        Set(varRDOpsAdmin, false);
+        Set(varRDDispatcher, false);
+        Set(varRDCanDispatch, false);
+        Set(varRDRoleLoadFailed, false);
+        Clear(colRDCurrentUserRoles);
+        IfError(
+            Refresh(Users);
+            ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+            Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Set(varRDRoleLoadFailed, true);
+            Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+            Clear(colRDCurrentUserRoles);
+            Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
+            false
+        );
+        Set(varRDPublishing, false)
+    Children:
+      - rdPlannerNavWorkspace:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varTheme.Background
+            Height: =Max(0, Parent.Height - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Max(0, Parent.Width - Self.X)
+            X: =cmpRDNavLite_RoutePlanning.Width + cmpRDNavLite_RoutePlanning.X
+            Y: =cmpRDTopBar_RoutePlanning.Height
+          Children:
+            - rdPlannerNavContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Start
+                  Fill: =varTheme.Background
+                  FillPortions: =0
+                  Height: =Max(Parent.Height, If(Coalesce(varPlannerTab, "Routes") = "Routes", 1240, 840))
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Width: =Parent.Width
+                Children:
+                  - lblPlannerBackground:
+                      Control: Label@2.5.1
+                      Properties:
+                        Fill: =varTheme.Background
+                        Height: =Parent.Height
+                        Text: =""
+                        Width: =Parent.Width
+                  - btnPlannerRoutes:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(Coalesce(varPlannerTab,"Routes")="Routes",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        Text: ="Daily Routes"
+                        X: =18
+                        Y: =conRDStatsRow.Height + 4
+                  - btnPlannerTerritories:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(varPlannerTab="Territories",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        OnSelect: =Navigate(RouteTerritoriesScreen, ScreenTransition.None)
+                        Text: ="Territories"
+                        X: =188
+                        Y: =btnPlannerRoutes.Y
+                  - btnPlannerZones:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(varPlannerTab="Zones",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        OnSelect: =Navigate(RouteZonesScreen, ScreenTransition.None)
+                        Text: ="Zones & Techs"
+                        X: =358
+                        Y: =btnPlannerTerritories.Y
+                  - btnPlannerCapacity:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(varPlannerTab="Capacity",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        OnSelect: =Navigate(RouteCapacityScreen, ScreenTransition.None)
+                        Text: ="Capacity"
+                        X: =528
+                        Y: =btnPlannerZones.Y
+                  - lblPlannerLeftBackground:
+                      Control: Label@2.5.1
+                      Properties:
+                        Fill: =varTheme.Surface
+                        Height: =Parent.Height-170
+                        Text: =""
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =365
+                        X: =18
+                        Y: =btnPlannerRoutes.Y + btnPlannerRoutes.Height + 8
+                  - lblPlannerRightBackground:
+                      Control: Label@2.5.1
+                      Properties:
+                        Fill: =varTheme.Surface
+                        Height: =Parent.Height-170
+                        Text: =""
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =Parent.Width-413
+                        X: =395
+                        Y: =btnPlannerRoutes.Y + btnPlannerRoutes.Height + 8
+                  - lblRDRouteSetupSurface:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =191
+                        Text: =""
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =Max(0,Parent.Width - 423)
+                        X: =405
+                        Y: =244
+                  - lblRDRequestSurface:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =330
+                        Text: =""
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =Max(0,Parent.Width - 423)
+                        X: =405
+                        Y: =448
+                  - lblRDDraftSurface:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Height: =399
+                        Text: =""
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =Max(0,Parent.Width - 423)
+                        X: =405
+                        Y: =790
+                  - lblRDRouteSetupTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Fill: =RGBA(0,0,0,0)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        Size: =15
+                        Text: ="Route Configuration"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =300
+                        X: =415
+                        Y: =256
+                  - lblRDRouteDateCaption:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =20
+                        Size: =10
+                        Text: ="Route date"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =180
+                        X: =415
+                        Y: =294
+                  - lblRDTechnicianCaption:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =20
+                        Size: =10
+                        Text: ="Technician"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =220
+                        X: =dpPlannerRouteDate.X + dpPlannerRouteDate.Width + 12
+                        Y: =294
+                  - lblRDWindowCaption:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =20
+                        Size: =10
+                        Text: ="Appointment window"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =220
+                        X: =cmbPlannerTechnician.X + cmbPlannerTechnician.Width + 12
+                        Y: =294
+                  - lblRDDurationCaption:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =20
+                        Size: =10
+                        Text: ="Est. work"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =110
+                        X: =drpRDPublishWindow.X + drpRDPublishWindow.Width + 12
+                        Y: =294
+                  - lblRDVisitHistoryTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Fill: =RGBA(0,0,0,0)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        Size: =12
+                        Text: ="Visit History"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =300
+                        X: =415
+                        Y: |-
+                          =lblPlannerSelectedDetail.Y +
+                          lblPlannerSelectedDetail.Height + 16
+                  - icoPlannerRefresh:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =1
+                        Color: =varTheme.Accent
+                        Height: =20
+                        Icon: =Icon.Reload
+                        OnSelect: |-
+                          =Set(varPlannerLoading, true);
+                          Refresh('Service Requests');
+                          Refresh('Readiness Blockers');
+                          IfError(
+                              ClearCollect(
+                                  colPlannerRequests,
+                                  ForAll(
+                                      Filter(
+                                          'Service Requests',
+                                          'BlueFolder Status' <> "Scheduled" &&
+                                          'BlueFolder Status' <> "Closed" &&
+                                          'BlueFolder Status' <> "Completed"
+                                          && 'BlueFolder Status' <> "CANCELLED"
+                                      ) As req,
+                                      With(
+                                          {
+                                              hasBlockers:
+                                                  CountRows(
+                                                      Filter(
+                                                          'Readiness Blockers',
+                                                          'Service Request'.'Service Request Number' =
+                                                              req.'Service Request Number' &&
+                                                          (
+                                                              'Blocker Status' =
+                                                                  'Blocker Status (Readiness Blockers)'.Open ||
+                                                              'Blocker Status' =
+                                                                  'Blocker Status (Readiness Blockers)'.'In Progress'
+                                                          )
+                                                      )
+                                                  ) > 0
+                                          },
+                                          With(
+                                              {
+                                                  readinessReason:
+                                                      If(
+                                                          hasBlockers,
+                                                          "Needs attention: unresolved blockers",
+                                                          req.'BlueFolder Status' = "Waiting Parts" ||
+                                                          req.'BlueFolder Status' = "ORDER PARTS(Scheduled)",
+                                                          "Needs attention: confirm parts and return-visit readiness",
+                                                          IsBlank(req.'Triage Status') ||
+                                                          req.'Triage Status' <>
+                                                              'Triage Status (Service Requests)'.Complete,
+                                                          "Needs attention: complete triage",
+                                                          IsBlank(req.'Dispatch Stage') ||
+                                                          req.'Dispatch Stage' <>
+                                                              'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                                                          "Needs attention: dispatch review",
+                                                          "Ready to Schedule"
+                                                      )
+                                              },
+                                              {
+                                                  Title: req.'Service Request Number',
+                                                  Detail:
+                                                      readinessReason & Char(10) &
+                                                      "BlueFolder: " &
+                                                      Coalesce(req.'BlueFolder Status', "Unknown"),
+                                                  RequestRecord: req,
+                                                  IsPlannerReady:
+                                                      readinessReason = "Ready to Schedule"
+                                              }
+                                          )
+                                      )
+                                  )
+                              );
+                              true,
+                              Notify(
+                                  "Planner requests could not be loaded.",
+                                  NotificationType.Error
+                              );
+                              false
+                          );
+                          Set(varPlannerLoading, false)
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =20
+                        X: =lblPlannerListHeading.Width + lblPlannerListHeading.X + 50
+                        Y: =lblPlannerListHeading.Y + 10
+                  - btnPlannerRefresh:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        DisplayMode: |-
+                          =If(
+                              varPlannerLoading,
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Font: =Font.'Open Sans'
+                        Height: =32
+                        OnSelect: |-
+                          =Set(varPlannerLoading, true);
+                          Refresh('Service Requests');
+                          Refresh('Readiness Blockers');
+                          IfError(
+                              ClearCollect(
+                                  colPlannerRequests,
+                                  ForAll(
+                                      Filter(
+                                          'Service Requests',
+                                          'BlueFolder Status' <> "Scheduled" &&
+                                          'BlueFolder Status' <> "Closed"
+                                      ) As req,
+                                      With(
+                                          {
+                                              hasBlockers:
+                                                  CountRows(
+                                                      Filter(
+                                                          'Readiness Blockers',
+                                                          'Service Request'.'Service Request Number' =
+                                                              req.'Service Request Number' &&
+                                                          (
+                                                              'Blocker Status' =
+                                                                  'Blocker Status (Readiness Blockers)'.Open ||
+                                                              'Blocker Status' =
+                                                                  'Blocker Status (Readiness Blockers)'.'In Progress'
+                                                          )
+                                                      )
+                                                  ) > 0
+                                          },
+                                          With(
+                                              {
+                                                  readinessReason:
+                                                      If(
+                                                          hasBlockers,
+                                                          "Needs attention: unresolved blockers",
+                                                          req.'BlueFolder Status' = "Waiting Parts",
+                                                          "Needs attention: waiting parts",
+                                                          IsBlank(req.'Triage Status') ||
+                                                          req.'Triage Status' <>
+                                                              'Triage Status (Service Requests)'.Complete,
+                                                          "Needs attention: complete triage",
+                                                          IsBlank(req.'Dispatch Stage') ||
+                                                          req.'Dispatch Stage' <>
+                                                              'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                                                          "Needs attention: dispatch review",
+                                                          "Ready to Schedule"
+                                                      )
+                                              },
+                                              {
+                                                  Title: req.'Service Request Number',
+                                                  Detail:
+                                                      readinessReason & Char(10) &
+                                                      "BlueFolder: " &
+                                                      Coalesce(req.'BlueFolder Status', "Unknown"),
+                                                  RequestRecord: req,
+                                                  IsPlannerReady:
+                                                      readinessReason = "Ready to Schedule"
+                                              }
+                                          )
+                                      )
+                                  )
+                              );
+                              true,
+                              Notify(
+                                  "Planner requests could not be loaded.",
+                                  NotificationType.Error
+                              );
+                              false
+                          );
+                          Set(varPlannerLoading, false)
+                        Text: =If(varPlannerLoading, "Loading...", "Refresh Requests")
+                        Visible: =(false) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =170
+                        X: =lblPlannerListHeading.Width + lblPlannerListHeading.X
+                        Y: =lblPlannerListHeading.Y + 30
+                  - lblPlannerListHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        Size: =17
+                        Text: =Switch(Coalesce(varPlannerTab,"Routes"),"Territories","Service Territories","Zones","Technician Coverage","Capacity","Workload Categories","Unscheduled Requests")
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =242
+                        X: =34
+                        Y: =btnPlannerRoutes.Y + btnPlannerRoutes.Height + 4
+                  - galPlannerMainList:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+                      Properties:
+                        Height: =Parent.Height - Self.Y - 34
+                        Items: |-
+                          =If(
+                              Coalesce(varPlannerTab, "Routes") = "Routes",
+                              AddColumns(
+                                  Filter(
+                                      colPlannerRequests,
+                                      Switch(
+                                          drpPlannerReadiness.Selected.Value,
+                                          "Ready to Schedule", IsPlannerReady,
+                                          "Needs Attention", !IsPlannerReady,
+                                          true
+                                      )
+                                  ),
+                                  ZoneId,
+                                  ""
+                              ),
+                              Switch(
+                                  varPlannerTab,
+                                  "Territories",
+                                  Table(
+                                      {
+                                          ZoneId: "",
+                                          Title: "Midcoast Maine",
+                                          Detail: "Rockland and surrounding towns"
+                                      },
+                                      {
+                                          ZoneId: "",
+                                          Title: "Central Maine",
+                                          Detail: "Lewiston, Auburn, Augusta"
+                                      }
+                                  ),
+                                  "Zones",
+                                  ForAll(
+                                      Sort(
+                                          'Service Zones',
+                                          'Service Zone Name',
+                                          SortOrder.Ascending
+                                      ) As zone,
+                                      {
+                                          ZoneId: Text(zone.cr746_servicezoneid),
+                                          Title: zone.'Service Zone Name',
+                                          Detail:
+                                              If(
+                                                  IsBlank(zone.'Service Territory'),
+                                                  "Territory not assigned",
+                                                  zone.'Service Territory'.'Service Territory Name'
+                                              )
+                                      }
+                                  ),
+                                  "Capacity",
+                                  Table(
+                                      {
+                                          ZoneId: "",
+                                          Title: "First Diagnostic Visits",
+                                          Detail: "Prioritize undiagnosed requests"
+                                      },
+                                      {
+                                          ZoneId: "",
+                                          Title: "Return Visits",
+                                          Detail: "Check parts readiness"
+                                      }
+                                  ),
+                                  Table(
+                                      {
+                                          ZoneId: "",
+                                          Title: "No selection",
+                                          Detail: ""
+                                      }
+                                  )
+                              )
+                          )
+                        TemplateSize: =96
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =330
+                        X: =34
+                        Y: =If(Coalesce(varPlannerTab, "Routes") = "Routes", drpPlannerReadiness.Y + drpPlannerReadiness.Height + 12, 223)
+                      Children:
+                        - lblPlannerRowTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              FontWeight: =FontWeight.Semibold
+                              Height: =30
+                              Text: =ThisItem.Title
+                              Width: =290
+                              X: =18
+                              Y: =10
+                        - lblPlannerRowDetail:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Height: =50
+                              Size: =11
+                              Text: =ThisItem.Detail
+                              Width: =320
+                              X: =10
+                              Y: =40
+                  - lblPlannerWorkspaceTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        Size: =19
+                        Text: =Switch(Coalesce(varPlannerTab,"Routes"),"Territories","Territory Management","Zones","Zone & Technician Assignments","Capacity","Capacity & Backlog Planning","Daily Route Builder")
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =250
+                        X: =415
+                        Y: =btnPlannerRoutes.Y + btnPlannerRoutes.Height + 4
+                  - lblPlannerWorkspaceDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Height: =If(Coalesce(varPlannerTab,"Routes")="Routes", 60, 70)
+                        Size: =12
+                        Text: |
+                          =
+                          Switch(
+                              Coalesce(varPlannerTab, "Routes"),
+
+                              "Territories",
+                              "Organize company service territories. Each territory can contain multiple geographic zones.",
+
+                              "Zones",
+                              "Associate technicians with geographic zones. Support primary, backup, and temporary coverage.",
+
+                              "Capacity",
+                              "Prioritize diagnostic visits while balancing route capacity, technician availability, and travel.",
+
+                              "Build and preview technician routes." &
+                              Char(10) &
+                              If(
+                                  IsBlank(drpRDStartPlace.Selected.'Place Name') ||
+                                  IsBlank(drpRDEndPlace.Selected.'Place Name'),
+
+                                  "Select a start and end location.",
+
+                                  "Route: " &
+                                  drpRDStartPlace.Selected.'Place Name' &
+                                  If(
+                                      IsBlank(drpRDPickupPlace.Selected.'Place Name'),
+                                      " → Service calls",
+                                      " → " &
+                                      drpRDPickupPlace.Selected.'Place Name' &
+                                      " → Service calls"
+                                  ) &
+                                  " → " &
+                                  drpRDEndPlace.Selected.'Place Name'
+                              )
+                          )
+                        VerticalAlign: =VerticalAlign.Top
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =Max(0,Parent.Width - 680)
+                        X: =lblPlannerWorkspaceTitle.X
+                        Y: =If(Coalesce(varPlannerTab,"Routes")="Routes", 364, dpPlannerRouteDate.Y + dpPlannerRouteDate.Height)
+                  - lblPlannerSelectedHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        Size: =14
+                        Text: =If(Coalesce(varPlannerTab,"Routes")="Routes","Selected Service Request","Selected Item")
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =300
+                        X: =415
+                        Y: =If(Coalesce(varPlannerTab, "Routes") = "Routes", 465, lblPlannerWorkspaceDescription.Y + lblPlannerWorkspaceDescription.Height + 16)
+                  - lblPlannerSelectedValue:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(0,115,145,1)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        Size: =17
+                        Text: =galPlannerMainList.Selected.Title
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =If(Coalesce(varPlannerTab, "Routes") = "Routes", Max(0, Parent.Width - 755), Max(0, Parent.Width - 455))
+                        X: =If(Coalesce(varPlannerTab, "Routes") = "Routes", 731, lblPlannerWorkspaceTitle.X)
+                        Y: =If(Coalesce(varPlannerTab, "Routes") = "Routes", 465, lblPlannerWorkspaceDescription.Y + lblPlannerWorkspaceDescription.Height + 8)
+                  - lblPlannerSelectedDetail:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Height: =160
+                        Size: =12
+                        Text: |-
+                          =If(
+                              IsBlank(galPlannerMainList.Selected.Title),
+                              "No item selected.",
+                              Coalesce(varPlannerTab, "Routes") = "Routes",
+                              With(
+                                  {
+                                      req:
+                                          LookUp(
+                                              colPlannerRequests,
+                                              Title = galPlannerMainList.Selected.Title
+                                          ).RequestRecord
+                                  },
+                                  "Customer: " &
+                                  Coalesce(req.'Customer Name', "Not provided") &
+                                  Char(10) &
+                                  "Address: " &
+                                  Coalesce(req.'Service Address', "Not provided") &
+                                  Char(10) & Char(10) &
+                                  galPlannerMainList.Selected.Detail &
+                                  Char(10) &
+                                  "Triage: " &
+                                  If(
+                                      IsBlank(req.'Triage Status'),
+                                      "Not set",
+                                      Text(req.'Triage Status')
+                                  ) &
+                                  Char(10) &
+                                  "Dispatch: " &
+                                  If(
+                                      IsBlank(req.'Dispatch Stage'),
+                                      "Not set",
+                                      Text(req.'Dispatch Stage')
+                                  )
+                              ),
+                              galPlannerMainList.Selected.Detail
+                          )
+                        Visible: =(true) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =Max(0,Parent.Width - Self.X - 30)
+                        X: =415
+                        Y: =If(Coalesce(varPlannerTab, "Routes") = "Routes", 510, lblPlannerSelectedHeading.Y + lblPlannerSelectedHeading.Height + 12)
+                  - lblPlannerFooter:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Height: =35
+                        Size: =10
+                        Text: =If(varPlannerTab = "Territories", "Coverage browser • Branches subject to the app data-row limit", "Drafts stay local until published. Published appointments use native Dataverse technician and service-request lookups.")
+                        Width: =Parent.Width-455
+                        X: =415
+                        Y: =Parent.Height - 48
+                  - drpPlannerReadiness:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =RGBA(255, 255, 255, 1)
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        Default: ="All Unscheduled"
+                        DisplayMode: |-
+                          =If(
+                              varPlannerLoading,
+                              DisplayMode.Disabled,
+                              DisplayMode.Edit
+                          )
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        Items: =["Ready to Schedule", "Needs Attention", "All Unscheduled"]
+                        Items.Value: =Value
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =330
+                        X: =34
+                        Y: =lblPlannerListHeading.Y + lblPlannerListHeading.Height
+                  - galPlannerVisits:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Height: =72
+                        Items: |-
+                          =With(
+                              {
+                                  srNumber: galPlannerMainList.Selected.Title
+                              },
+                              Sort(
+                                  Filter(
+                                      Visits,
+                                      'Service Request'.'Service Request Number' = srNumber
+                                  ),
+                                  'Arrival Time',
+                                  SortOrder.Descending
+                              )
+                          )
+                        TemplateSize: =90
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =Max(0,Parent.Width - Self.X - 30)
+                        X: =415
+                        Y: |-
+                          =lblRDVisitHistoryTitle.Y +
+                          lblRDVisitHistoryTitle.Height + 8
+                      Children:
+                        - Label2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =80
+                              Text: |-
+                                ="Visit " &
+                                Text(ThisItem.'Visit Number') &
+                                " | " &
+                                If(
+                                    IsBlank(ThisItem.'Visit Status'),
+                                    "Status not recorded",
+                                    Text(ThisItem.'Visit Status')
+                                ) &
+                                Char(10) &
+                                "Arrival: " &
+                                If(
+                                    IsBlank(ThisItem.'Arrival Time'),
+                                    "Not recorded",
+                                    Text(ThisItem.'Arrival Time', "mmm d, yyyy h:mm AM/PM")
+                                ) &
+                                Char(10) &
+                                "Departure: " &
+                                If(
+                                    IsBlank(ThisItem.'Departure Time'),
+                                    "Not recorded",
+                                    Text(ThisItem.'Departure Time', "mmm d, yyyy h:mm AM/PM")
+                                )
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =4
+                  - lblPlannerNoVisits:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =44
+                        Text: ="No visit history recorded in Dataverse for this request. Visit type needs review."
+                        Visible: |-
+                          =(Coalesce(varPlannerTab, "Routes") = "Routes" &&
+                          !IsBlank(galPlannerMainList.Selected.Title) &&
+                          With(
+                              {
+                                  srNumber: galPlannerMainList.Selected.Title
+                              },
+                              IsEmpty(
+                                  Filter(
+                                      Visits,
+                                      'Service Request'.'Service Request Number' = srNumber
+                                  )
+                              )
+                          )) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: |-
+                          =Max(
+                              0,
+                              Parent.Width - Self.X - 24
+                          )
+                        X: =lblRDVisitHistoryTitle.X
+                        Y: |-
+                          =lblRDVisitHistoryTitle.Y +
+                          lblRDVisitHistoryTitle.Height + 8
+                  - dpPlannerRouteDate:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch || CountRows(colPlannerDraftStops) > 0, DisplayMode.Disabled, DisplayMode.Edit)
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        IconBackground: =varTheme.Accent
+                        IconFill: =varTheme.OnAccent
+                        OnChange: |-
+                          =
+                          Refresh('Technician Route Days');
+                          Reset(drpRDStartPlace);
+                          Reset(drpRDPickupPlace);
+                          Reset(drpRDEndPlace);
+                        Size: =12
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =180
+                        X: =lblPlannerWorkspaceTitle.X
+                        Y: =313
+                  - cmbPlannerTechnician:
+                      Control: Classic/ComboBox@2.4.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        Color: =Color.Black
+                        DisplayFields: =["arcom_technicianname"]
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch || CountRows(colPlannerDraftStops) > 0, DisplayMode.Disabled, DisplayMode.Edit)
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        Items: =Technicians
+                        OnChange: |-
+                          =Refresh('Technician Route Days');
+                          Refresh(Technicians);
+                          Reset(drpRDStartPlace);
+                          Reset(drpRDPickupPlace);
+                          Reset(drpRDEndPlace)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SearchFields: =["arcom_technicianname"]
+                        SelectMultiple: =false
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Size: =12
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =240
+                        X: =dpPlannerRouteDate.X + dpPlannerRouteDate.Width + 12
+                        Y: =dpPlannerRouteDate.Y
+                  - btnPlannerAddStop:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        OnSelect: |-
+                          =If(
+                              varRDPublishing || !varRDCanDispatch,
+                              Notify("Dispatch access is required and publishing must finish before editing the draft.", NotificationType.Warning),
+                              drpRDPublishWindow.Selected.Value = "Choose appointment window",
+                              Notify("Choose an appointment window before adding the stop.", NotificationType.Warning),
+                              dpPlannerRouteDate.SelectedDate < Today(),
+                              Notify("Choose today or a future route date.", NotificationType.Warning),
+                              IsBlank(cmbPlannerTechnician.Selected.'Technician Name') ||
+                              IsBlank(dpPlannerRouteDate.SelectedDate),
+                              Notify(
+                                  "Select a technician and route date first.",
+                                  NotificationType.Warning
+                              ),
+
+                              IsBlank(galPlannerMainList.Selected.Title),
+                              Notify(
+                                  "Select a service request first.",
+                                  NotificationType.Warning
+                              ),
+
+                              !IsBlank(
+                                  LookUp(
+                                      colPlannerDraftStops,
+                                      RequestNumber = galPlannerMainList.Selected.Title
+                                  )
+                              ),
+                              Notify(
+                                  "This request is already in the draft.",
+                                  NotificationType.Information
+                              ),
+
+                              IfError(
+                                  Refresh('Service Requests');
+                                  Refresh('Readiness Blockers');
+
+                                  With(
+                                      {
+                                          req:
+                                              LookUp(
+                                                  'Service Requests',
+                                                  'Service Request Number' =
+                                                      galPlannerMainList.Selected.Title
+                                              )
+                                      },
+                                      If(
+                                          IsBlank(req),
+                                          Notify(
+                                              "Service request could not be found.",
+                                              NotificationType.Error
+                                          ),
+
+                                          req.'Triage Status' <> 'Triage Status (Service Requests)'.Complete ||
+                                          req.'Dispatch Stage' <>
+                                              'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+
+                                          Notify(
+                                              "This request is not ready to schedule.",
+                                              NotificationType.Warning
+                                          ),
+
+                                          With(
+                                              {
+                                                  srNumber: req.'Service Request Number'
+                                              },
+                                              !IsEmpty(
+                                                  Filter(
+                                                      'Readiness Blockers',
+                                                      'Service Request'.'Service Request Number' =
+                                                          srNumber &&
+                                                      (
+                                                          'Blocker Status' =
+                                                              'Blocker Status (Readiness Blockers)'.Open ||
+                                                          'Blocker Status' =
+                                                              'Blocker Status (Readiness Blockers)'.'In Progress'
+                                                      )
+                                                  )
+                                              )
+                                          ),
+
+                                          Notify(
+                                              "Unresolved readiness blockers prevent adding this request.",
+                                              NotificationType.Warning
+                                          ),
+
+                                          Collect(
+                                              colPlannerDraftStops,
+                                              {
+                                                  StopOrder: CountRows(colPlannerDraftStops) + 1,
+                                                  RequestNumber: req.'Service Request Number',
+                                                  CustomerName: req.'Customer Name',
+                                                  ServiceAddress: req.'Service Address',
+                                                  RequestRecord: req,
+                                                  TechnicianRecord: cmbPlannerTechnician.Selected,
+                                                  RouteDate: dpPlannerRouteDate.SelectedDate,
+                                                  EstimatedServiceMinutes: Switch(
+                                                      drpPlannerWorkEstimate.Selected.Value,
+                                                      "30 min", 30,
+                                                      "60 min", 60,
+                                                      "90 min", 90,
+                                                      "180 min", 180,
+                                                      60
+                                                  ),
+                                                  PublishKey: "RD-" & Text(GUID()),
+                                                  WindowName: Switch(drpRDPublishWindow.Selected.Value, "AM (7 AM - noon)", "AM", "PM (noon - 5 PM)", "PM", "All-Day"),
+                                                  AppointmentStart: DateAdd(dpPlannerRouteDate.SelectedDate, Switch(drpRDPublishWindow.Selected.Value, "AM (7 AM - noon)", 7, "PM (noon - 5 PM)", 12, 8), TimeUnit.Hours),
+                                                  AppointmentEnd: DateAdd(dpPlannerRouteDate.SelectedDate, Switch(drpRDPublishWindow.Selected.Value, "AM (7 AM - noon)", 12, "PM (noon - 5 PM)", 17, 16), TimeUnit.Hours)
+                                              }
+                                          );
+                                          Notify(
+                                              "Added to your draft route. No appointment was changed.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                  ),
+                                  Notify(
+                                      "Could not verify readiness or add the request. Try again.",
+                                      NotificationType.Error
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Add to Draft Route"
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =200
+                        X: =Parent.Width - Self.Width - 28
+                        Y: =392
+                  - lblPlannerDraftCount:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Text: |
+                          =
+                          "Draft: " & CountRows(colPlannerDraftStops) &
+                          " | Work: " &
+                          Text(Coalesce(Sum(colPlannerDraftStops, EstimatedServiceMinutes), 0)) &
+                          " min"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =Max(0,btnPlannerClearDraft.X - Self.X - 16)
+                        X: =lblPlannerDraftHeading.X + lblPlannerDraftHeading.Width + 12
+                        Y: =lblPlannerDraftHeading.Y
+                  - btnPlannerClearDraft:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        OnSelect: =Clear(colPlannerDraftStops); Clear(colRDPublishResults)
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Size: =10
+                        Text: ="Clear Draft"
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =110
+                        X: =Parent.Width - Self.Width - 24
+                        Y: =lblPlannerDraftHeading.Y
+                  - lblPlannerDraftHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        Text: ="Draft Route"
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =300
+                        X: =415
+                        Y: =805
+                  - galPlannerDraftStops:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Height: =180
+                        Items: |-
+                          =Sort(
+                              colPlannerDraftStops,
+                              StopOrder,
+                              SortOrder.Ascending
+                          )
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =Max(0,Parent.Width - Self.X - 30)
+                        X: =lblPlannerDraftHeading.X
+                        Y: =lblPlannerDraftHeading.Y + lblPlannerDraftHeading.Height + 12
+                      Children:
+                        - Subtitle3:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =96
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |
+                                =
+                                Text(ThisItem.StopOrder) & ". SR " &
+                                ThisItem.RequestNumber & " • " &
+                                ThisItem.CustomerName & Char(10) &
+
+                                Text(ThisItem.RouteDate, "mmm d, yyyy") &
+                                " • " & ThisItem.WindowName &
+                                " • " &
+                                Text(ThisItem.AppointmentStart, "h:mm AM/PM") &
+                                "–" &
+                                Text(ThisItem.AppointmentEnd, "h:mm AM/PM") &
+                                Char(10) &
+
+                                ThisItem.ServiceAddress &
+                                " • Est. " &
+                                If(
+                                    IsBlank(ThisItem.EstimatedServiceMinutes),
+                                    "not set",
+                                    Text(ThisItem.EstimatedServiceMinutes) & " min"
+                                )
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =4
+                  - lblPlannerDraftEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =60
+                        Text: ="No draft stops yet. Select a ready request and choose Add to Draft Route."
+                        Visible: |-
+                          =(Coalesce(varPlannerTab, "Routes") = "Routes" &&
+                          IsEmpty(colPlannerDraftStops)) && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =galPlannerDraftStops.Width
+                        X: =galPlannerDraftStops.X
+                        Y: =galPlannerDraftStops.Y + 12
+                  - drpRDPublishWindow:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        Color: =varTheme.Text
+                        Default: ="Choose appointment window"
+                        DisplayMode: =If(varRDPublishing, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =varTheme.Surface
+                        Height: =36
+                        Items: =["Choose appointment window", "AM (7 AM - noon)", "PM (noon - 5 PM)", "All day (8 AM - 4 PM)"]
+                        Items.Value: =Value
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                        Size: =12
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =225
+                        X: =cmbPlannerTechnician.X + cmbPlannerTechnician.Width + 12
+                        Y: =dpPlannerRouteDate.Y
+                  - btnRDPublishAppointments:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.OnAccent
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch || IsEmpty(colPlannerDraftStops), DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =varTheme.Accent
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |
+                          =If(
+                              Coalesce(varRDPublishing, false),
+                              Notify("Publishing is already in progress.", NotificationType.Information),
+                              !varRDCanDispatch,
+                              Notify("RouteDesk Dispatcher or Ops Hub Admin access is required.", NotificationType.Error),
+                              IsEmpty(colPlannerDraftStops),
+                              Notify("Add at least one ready request to the draft.", NotificationType.Warning),
+                              CountIf(colPlannerDraftStops, IsBlank(PublishKey) || IsBlank(WindowName) || IsBlank(AppointmentStart) || IsBlank(AppointmentEnd)) > 0,
+                              Notify("Older draft stops need an appointment window. Clear the draft and add them again.", NotificationType.Warning),
+                              Set(varRDPublishing, true);
+                              Clear(colRDPublishResults);
+                              IfError(
+                                  Refresh(Users);
+                                  If(
+                                      CountIf(LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)', Name = "Ops Hub Admin" || Name = "RouteDesk Dispatcher") = 0,
+                                      Set(varRDCanDispatch, false);
+                                      Notify("Your dispatch access could not be verified. Nothing was published.", NotificationType.Error),
+                                      Refresh(Assignments); Refresh('Service Requests'); Refresh('Readiness Blockers'); Refresh(Technicians);
+                                      Set(varRDPublishOrderBase, Coalesce(Max(Filter(Assignments, Technician.Technician = cmbPlannerTechnician.Selected.Technician && 'Appointment Start' >= dpPlannerRouteDate.SelectedDate && 'Appointment Start' < DateAdd(dpPlannerRouteDate.SelectedDate, 1, TimeUnit.Days)), 'Route Order'), 0));
+                                      ClearCollect(colRDPublishResults,
+                                          ForAll(colPlannerDraftStops As stop,
+                                              IfError(
+                                                  With({already: LookUp(Assignments, 'Assignment Name' = stop.PublishKey), req: LookUp('Service Requests', 'Service Request' = stop.RequestRecord.'Service Request'), tech: LookUp(Technicians, Technician = stop.TechnicianRecord.Technician)},
+                                                      If(
+                                                          !IsBlank(already.Assignment),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: true, Message: "Already published", AssignmentId: Text(already.Assignment)},
+                                                          IsBlank(req.'Service Request') || IsBlank(tech.Technician),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Request or technician could not be found", AssignmentId: ""},
+                                                          stop.RouteDate < Today() || stop.AppointmentEnd <= stop.AppointmentStart,
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Choose a valid future appointment window", AssignmentId: ""},
+                                                          IsBlank(req.'Triage Status') || req.'Triage Status' <> 'Triage Status (Service Requests)'.Complete || IsBlank(req.'Dispatch Stage') || req.'Dispatch Stage' <> 'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Request is no longer ready to schedule", AssignmentId: ""},
+                                                          !IsEmpty(Filter('Readiness Blockers', 'Service Request'.'Service Request' = req.'Service Request' && ('Blocker Status' = 'Blocker Status (Readiness Blockers)'.Open || 'Blocker Status' = 'Blocker Status (Readiness Blockers)'.'In Progress'))),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "Unresolved readiness blockers", AssignmentId: ""},
+                                                          !IsBlank(LookUp(Assignments, 'Service Request'.'Service Request' = req.'Service Request' && 'Appointment Start' >= stop.RouteDate && 'Appointment Start' < DateAdd(stop.RouteDate, 1, TimeUnit.Days)).Assignment),
+                                                          {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: "An appointment already exists for this request on that date; review it before adding another", AssignmentId: ""},
+                                                          With({saved: Patch(Assignments, Defaults(Assignments), {'Assignment Name': stop.PublishKey, 'Service Request': req, Technician: tech, 'Appointment Start': stop.AppointmentStart, 'Appointment End': stop.AppointmentEnd, 'Appointment Window': stop.WindowName, 'Route Order': varRDPublishOrderBase + stop.StopOrder})},
+                                                              {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: true, Message: "Published", AssignmentId: Text(saved.Assignment)}
+                                                          )
+                                                      )
+                                                  ),
+                                                  {PublishKey: stop.PublishKey, RequestNumber: stop.RequestNumber, Succeeded: false, Message: FirstError.Message, AssignmentId: ""}
+                                              )
+                                          )
+                                      );
+                                      RemoveIf(colPlannerDraftStops, PublishKey in Filter(colRDPublishResults, Succeeded).PublishKey);
+                                      Refresh(Assignments);
+                                      Notify(Text(CountIf(colRDPublishResults, Succeeded)) & " published or confirmed • " & Text(CountIf(colRDPublishResults, !Succeeded)) & " need attention. See publish results below.", If(CountIf(colRDPublishResults, !Succeeded) > 0, NotificationType.Warning, NotificationType.Success))
+                                  );
+                                  true,
+                                  Notify("Publishing could not finish. Review the results before retrying. " & FirstError.Message, NotificationType.Error);
+                                  false
+                              );
+                              Set(varRDPublishing, false)
+                          )
+                        Size: =11
+                        Text: =If(varRDPublishing, "Publishing…", "Publish route")
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =180
+                        X: =415
+                        Y: =galPlannerDraftStops.Y + galPlannerDraftStops.Height + 16
+                  - lblRDPublishHelp:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Height: =52
+                        Size: =11
+                        Text: ="Publishing creates real appointments in FieldDesk. It does not send customer messages. Choose a window for every stop before publishing."
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =Max(0,Parent.Width - Self.X - 30)
+                        X: =610
+                        Y: =btnRDPublishAppointments.Y
+                  - galRDPublishResults:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Height: =115
+                        Items: =colRDPublishResults
+                        TemplateFill: =varTheme.Surface
+                        TemplatePadding: =4
+                        TemplateSize: =88
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes" && !IsEmpty(colRDPublishResults)
+                        Width: =Max(0,Parent.Width - Self.X - 30)
+                        X: =415
+                        Y: =btnRDPublishAppointments.Y + 66
+                      Children:
+                        - lblRDPublishResultTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =28
+                              Size: =12
+                              Text: |-
+                                ="SR #" & ThisItem.RequestNumber & " • " & If(ThisItem.Succeeded, "Saved", "Needs attention")
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =4
+                        - lblRDPublishResultMessage:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =44
+                              Size: =11
+                              Text: =ThisItem.Message
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =36
+                  - lblPlannerAssignmentCounts:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =24
+                        Size: =10
+                        Text: |
+                          =
+                          With(
+                              {
+                                  selectedTech: cmbPlannerTechnician.Selected.Technician,
+                                  dayStart: dpPlannerRouteDate.SelectedDate
+                              },
+                              If(
+                                  IsBlank(selectedTech) || IsBlank(dayStart),
+                                  "Select a technician and date:",
+                                  With(
+                                      {
+                                          jobs: Filter(
+                                              Assignments,
+                                              Technician.Technician = selectedTech &&
+                                              'Appointment Start' >= dayStart &&
+                                              'Appointment Start' <
+                                                  DateAdd(dayStart, 1, TimeUnit.Days)
+                                          )
+                                      },
+                                      "Total: " & CountRows(jobs) &
+                                      " | AM: " &
+                                          CountIf(jobs, 'Appointment Window' = "AM") &
+                                      " | PM: " &
+                                          CountIf(jobs, 'Appointment Window' = "PM") &
+                                      " | All-day: " &
+                                          CountIf(jobs, 'Appointment Window' = "All-Day")
+                                  )
+                              )
+                          )
+                        VerticalAlign: =VerticalAlign.Bottom
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =300
+                        X: =lblRDRouteSetupSurface.X + lblRDRouteSetupSurface.Width - Self.Width - 16
+                        Y: =lblRDRouteSetupTitle.Y + 2
+                  - drpPlannerWorkEstimate:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =RGBA(255, 255, 255, 1)
+                        ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                        Default: ="60 min"
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch || CountRows(colPlannerDraftStops) > 0, DisplayMode.Disabled, DisplayMode.Edit)
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverFill: =RGBA(186, 202, 226, 1)
+                        Items: |
+                          =
+                          ["30 min", "60 min", "90 min", "180 min"]
+                        Items.Value: =Value
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 18, 107, 1)
+                        SelectionColor: =RGBA(255, 255, 255, 1)
+                        SelectionFill: =RGBA(56, 96, 178, 1)
+                        Size: =12
+                        Visible: =(Coalesce(varPlannerTab, "Routes") = "Routes") && Coalesce(varPlannerTab, "Routes") <> "Territories"
+                        Width: =100
+                        X: =drpRDPublishWindow.X + drpRDPublishWindow.Width + 12
+                        Y: =dpPlannerRouteDate.Y
+                  - conRDRouteLocations:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        Width: =580
+                        X: =btnPlannerCapacity.X + btnPlannerCapacity.Width + 16
+                        Y: =btnPlannerCapacity.Y + 2
+                      Children:
+                        - drpRDStartPlace:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AllowEmptySelection: =true
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                              ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                              Default: |
+                                =
+                                With(
+                                    {
+                                        dayStart: dpPlannerRouteDate.SelectedDate,
+                                        techId: cmbPlannerTechnician.Selected.arcom_technicianid
+                                    },
+                                    If(
+                                        IsBlank(dayStart) || IsBlank(techId),
+                                        Blank(),
+                                        With(
+                                            {
+                                                savedDay: LookUp(
+                                                    'Technician Route Days' As rd,
+                                                    rd.Technician.arcom_technicianid = techId &&
+                                                    rd.'Route Date' >= dayStart &&
+                                                    rd.'Route Date' <
+                                                        DateAdd(dayStart, 1, TimeUnit.Days)
+                                                ),
+                                                tech: LookUp(
+                                                    Technicians,
+                                                    arcom_technicianid = techId
+                                                )
+                                            },
+                                            If(
+                                                IsBlank(savedDay),
+                                                tech.'Default Start Place'.'Place Name',
+                                                savedDay.'Start Place'.'Place Name'
+                                            )
+                                        )
+                                    )
+                                )
+                              Font: =Font.'Open Sans'
+                              Height: =36
+                              HoverFill: =RGBA(186, 202, 226, 1)
+                              Items: |
+                                =
+                                'Route Places'
+                              Items.Value: =cr746_placename
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(0, 18, 107, 1)
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(56, 96, 178, 1)
+                              Tooltip: ="Daily starting location"
+                              Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                              Width: =180
+                              X: =lblPlannerWorkspaceTitle.X + 360
+                              Y: =lblPlannerWorkspaceTitle.Y + 4
+                        - drpRDPickupPlace:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AllowEmptySelection: =true
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                              ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                              Default: |
+                                =
+                                With(
+                                    {
+                                        dayStart: dpPlannerRouteDate.SelectedDate,
+                                        techId: cmbPlannerTechnician.Selected.arcom_technicianid
+                                    },
+                                    If(
+                                        IsBlank(dayStart) || IsBlank(techId),
+                                        Blank(),
+                                        With(
+                                            {
+                                                savedDay: LookUp(
+                                                    'Technician Route Days' As rd,
+                                                    rd.Technician.arcom_technicianid = techId &&
+                                                    rd.'Route Date' >= dayStart &&
+                                                    rd.'Route Date' <
+                                                        DateAdd(dayStart, 1, TimeUnit.Days)
+                                                ),
+                                                tech: LookUp(
+                                                    Technicians,
+                                                    arcom_technicianid = techId
+                                                )
+                                            },
+                                            If(
+                                                IsBlank(savedDay),
+                                                tech.'Default Pickup Place'.'Place Name',
+                                                savedDay.'Pickup Place'.'Place Name'
+                                            )
+                                        )
+                                    )
+                                )
+                              Font: =Font.'Open Sans'
+                              Height: =36
+                              HoverFill: =RGBA(186, 202, 226, 1)
+                              Items: ='Route Places'
+                              Items.Value: =cr746_placename
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(0, 18, 107, 1)
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(56, 96, 178, 1)
+                              Tooltip: ="Optional parts pickup location"
+                              Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                              Width: =180
+                              X: =drpRDStartPlace.X + 185
+                              Y: =drpRDStartPlace.Y
+                        - drpRDEndPlace:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AllowEmptySelection: =true
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                              ChevronHoverFill: =RGBA(255, 255, 255, 1)
+                              Default: |
+                                =
+                                With(
+                                    {
+                                        dayStart: dpPlannerRouteDate.SelectedDate,
+                                        techId: cmbPlannerTechnician.Selected.arcom_technicianid
+                                    },
+                                    If(
+                                        IsBlank(dayStart) || IsBlank(techId),
+                                        Blank(),
+                                        With(
+                                            {
+                                                savedDay: LookUp(
+                                                    'Technician Route Days' As rd,
+                                                    rd.Technician.arcom_technicianid = techId &&
+                                                    rd.'Route Date' >= dayStart &&
+                                                    rd.'Route Date' <
+                                                        DateAdd(dayStart, 1, TimeUnit.Days)
+                                                ),
+                                                tech: LookUp(
+                                                    Technicians,
+                                                    arcom_technicianid = techId
+                                                )
+                                            },
+                                            If(
+                                                IsBlank(savedDay),
+                                                tech.'Default End Place'.'Place Name',
+                                                savedDay.'End Place'.'Place Name'
+                                            )
+                                        )
+                                    )
+                                )
+                              Font: =Font.'Open Sans'
+                              Height: =36
+                              HoverFill: =RGBA(186, 202, 226, 1)
+                              Items: ='Route Places'
+                              Items.Value: =cr746_placename
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(0, 18, 107, 1)
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(56, 96, 178, 1)
+                              Tooltip: ="Daily ending location"
+                              Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                              Width: =180
+                              X: =drpRDPickupPlace.X + 185
+                              Y: =drpRDStartPlace.Y
+                        - lblRDRouteLocationPreview:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Font: =Font.'Open Sans'
+                              Text: |
+                                =
+                                If(
+                                    IsBlank(drpRDStartPlace.Selected.'Place Name') ||
+                                    IsBlank(drpRDEndPlace.Selected.'Place Name'),
+
+                                    "Select a start and end location.",
+
+                                    "Start: " &
+                                    drpRDStartPlace.Selected.'Place Name' &
+
+                                    If(
+                                        IsBlank(drpRDPickupPlace.Selected.'Place Name'),
+                                        " → No pickup",
+                                        " → Pickup: " &
+                                        drpRDPickupPlace.Selected.'Place Name'
+                                    ) &
+
+                                    " → End: " &
+                                    drpRDEndPlace.Selected.'Place Name'
+                                )
+                              Visible: =false
+                              X: =40
+                              Y: =40
+                  - btnRDSaveRouteDay:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        DisplayMode: =If(varRDPublishing || !varRDCanDispatch, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =RGBA(56, 96, 178, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        OnSelect: |
+                          =
+                          If(
+                              !varRDCanDispatch,
+                              Notify(
+                                  "Dispatch access is required.",
+                                  NotificationType.Error
+                              ),
+
+                              IsBlank(cmbPlannerTechnician.Selected.Technician) ||
+                              IsBlank(dpPlannerRouteDate.SelectedDate),
+                              Notify(
+                                  "Select a technician and route date first.",
+                                  NotificationType.Warning
+                              ),
+
+                              IsBlank(drpRDStartPlace.Selected.'Place Name') ||
+                              IsBlank(drpRDEndPlace.Selected.'Place Name'),
+                              Notify(
+                                  "Select a start and end location.",
+                                  NotificationType.Warning
+                              ),
+
+                              IfError(
+                                  Refresh('Technician Route Days');
+
+                                  With(
+                                      {
+                                          selectedTech: cmbPlannerTechnician.Selected,
+                                          selectedDate: dpPlannerRouteDate.SelectedDate,
+                                          selectedStart: drpRDStartPlace.Selected,
+                                          selectedPickup: drpRDPickupPlace.Selected,
+                                          selectedEnd: drpRDEndPlace.Selected
+                                      },
+
+                                      With(
+                                          {
+                                              existingDay: LookUp(
+                                                  'Technician Route Days' As rd,
+                                                  rd.Technician.Technician =
+                                                      selectedTech.Technician &&
+                                                  rd.'Route Date' >= selectedDate &&
+                                                  rd.'Route Date' <
+                                                      DateAdd(selectedDate, 1, TimeUnit.Days)
+                                              )
+                                          },
+
+                                          With(
+                                              {
+                                                  savedDay: Patch(
+                                                      'Technician Route Days',
+                                                      If(
+                                                          IsBlank(existingDay),
+                                                          Defaults('Technician Route Days'),
+                                                          existingDay
+                                                      ),
+                                                      {
+                                                          'Route Day Name':
+                                                              selectedTech.'Technician Name' &
+                                                              " | " &
+                                                              Text(selectedDate, "yyyy-mm-dd"),
+
+                                                          Technician: selectedTech,
+                                                          'Route Date': selectedDate,
+                                                          'Start Place': selectedStart,
+
+                                                          'Pickup Place': If(
+                                                              IsBlank(selectedPickup.'Place Name'),
+                                                              Blank(),
+                                                              selectedPickup
+                                                          ),
+
+                                                          'End Place': selectedEnd
+                                                      }
+                                                  )
+                                              },
+
+                                              Notify(
+                                                  "Saved route settings: " &
+                                                  savedDay.'Route Day Name',
+                                                  NotificationType.Success
+                                              )
+                                          )
+                                      )
+                                  ),
+
+                                  Notify(
+                                      "Unable to save route settings: " &
+                                      FirstError.Message,
+                                      NotificationType.Error
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Save Day"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Routes"
+                        Width: =112
+                        X: =conRDRouteLocations.X + conRDRouteLocations.Width + 12
+                        Y: =conRDRouteLocations.Y + 4
+                  - conRDStatsRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =150
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        Width: =Parent.Width - 32
+                      Children:
+                        - cmpRDStatCard_AM:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#087E8B")
+                              CardIcon: ="Parts"
+                              CardTitle: ="AM"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                        - cmpRDStatCard_PM:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#F2B65D")
+                              CardIcon: ="Parts"
+                              CardTitle: ="PM"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                        - cmpRDStatCard_ALL_DAY:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#A993FF")
+                              CardIcon: ="Parts"
+                              CardTitle: ="ALL-DAY"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                        - cmpRDStatCard_TOTAL:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#2DD4BF")
+                              CardIcon: ="Parts"
+                              CardTitle: ="TOTAL"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected technician/date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                              X: =788
+                              Y: =332
+      - cmpRDUserMenu_RoutePlanning:
+          Control: CanvasComponent
+          ComponentName: cmpRDUserMenu
+          Properties:
+            Fill: =ColorValue("#FFFFFF")
+            Height: =208
+            OnProfileSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> ProfileScreen, Navigate(ProfileScreen, ScreenTransition.None))
+            OnSettingsSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> SettingsScreen, Navigate(SettingsScreen, ScreenTransition.None))
+            OnSignOutSelect: =false
+            Visible: =varRDUserMenuOpen
+            Width: =240
+            X: =Parent.Width - Self.Width
+            Y: =72
+      - cmpRDTopBar_RoutePlanning:
+          Control: CanvasComponent
+          ComponentName: cmpRDTopBar
+          Properties:
+            AccentColor: =ColorValue("#175E72")
+            BorderColor: =ColorValue("#DCE4EB")
+            HeaderColor: =varTheme.Header
+            HeaderTextColor: =ColorValue("#FFFFFF")
+            Height: =80
+            MutedTextColor: =ColorValue("#94ADC4")
+            OnLogoSelect: |-
+              =Set(
+                  varRDNavExpanded,
+                  !Coalesce(varRDNavExpanded, true)
+              )
+            OnProfileSelect: =
+            OnSettingsSelect: =
+            OnSignOutSelect: =
+            OnUserMenuToggle: =Set(varRDUserMenuOpen, !varRDUserMenuOpen)
+            PageSubtitle: ="Daily Route Builder"
+            PageTitle: ="Route Planning"
+            SearchPlaceholder: ="Search service requests, customers..."
+            SidebarExpanded: =Coalesce(varRDNavExpanded, true)
+            SurfaceColor: =ColorValue("#FFFFFF")
+            Width: =Parent.Width
+      - cmpRDNavLite_RoutePlanning:
+          Control: CanvasComponent
+          ComponentName: cmpRDNavLite
+          Properties:
+            ActivePage: ="Route Planning"
+            Expanded: =Coalesce(varRDNavExpanded, true)
+            Fill: =ColorValue("#142232")
+            Height: =Max(0, Parent.Height - Self.Y)
+            OnNavigate: |-
+              =Switch(
+                  cmpRDNavLite_RoutePlanning.SelectedPage,
+                  "Dashboard", Navigate(DashboardScreen, ScreenTransition.None),
+                  "Dispatch Board", Navigate(DispatchBoardScreen, ScreenTransition.None),
+                  "Dispatch Queue", Navigate(DispatchQueueScreen, ScreenTransition.None),
+                  "Route Planning", Navigate(RoutePlanningScreen, ScreenTransition.None),
+                  "Fleet", Navigate(FleetScreen, ScreenTransition.None)
+              )
+            Width: =If(Coalesce(varRDNavExpanded, true), 232, 72)
+            Y: =72

@@ -1,0 +1,228 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedarcom5farcom20bluefolder5f2d81993debef5bfd_59082"
+        },
+        "api": {
+          "name": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+          "logicalName": "arcom_5Farcom-20bluefolder"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "impersonation": {},
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_1a557"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "c7b0eb00-d954-4802-af4f-d83d35e96134"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "title": "StartDate",
+                  "type": "string",
+                  "format": "date",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter or select a date (YYYY-MM-DD)",
+                  "x-ms-content-hint": "DATE"
+                },
+                "date_1": {
+                  "title": "EndDate",
+                  "type": "string",
+                  "format": "date",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter or select a date (YYYY-MM-DD)",
+                  "x-ms-content-hint": "DATE"
+                }
+              },
+              "required": [
+                "date",
+                "date_1"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "BF_-_List_Service_Requests": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "cc3bb01c-c707-4bae-b65c-fa8dd615e06c"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+              "operationId": "ListServiceRequests",
+              "apiId": ""
+            },
+            "parameters": {
+              "startDate": "@triggerBody()['date']",
+              "endDate": "@triggerBody()['date_1']",
+              "dateField": "dateTimeCreated",
+              "status": "open"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "LOOP_-_Service_Requests": {
+          "foreach": "@outputs('BF_-_List_Service_Requests')?['body/serviceRequests']",
+          "actions": {
+            "DV_-_Find_Service_Request": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "300f6805-b0c7-4d48-b860-53606b671e76"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "arcom_servicerequests",
+                  "$filter": "@concat(\r\n  'arcom_bluefolderservicerequestid eq ''',\r\n  items('LOOP_-_Service_Requests')?['id'],\r\n  ''''\r\n)",
+                  "$top": 1
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "CHECK_-_Service_Request_Exists": {
+              "actions": {
+                "UPDATE_-_Service_Request": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "9edb3639-7c5d-4cc8-898e-573d9e8ed755"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "arcom_servicerequests",
+                      "recordId": "@first(body('DV_-_Find_Service_Request')?['value'])?['arcom_servicerequestid']",
+                      "item/arcom_bluefolderservicerequestid": "@items('LOOP_-_Service_Requests')?['id']",
+                      "item/arcom_appliancebrand": "@items('LOOP_-_Service_Requests')?['brand']",
+                      "item/arcom_appliancetype": "@items('LOOP_-_Service_Requests')?['applianceType']",
+                      "item/arcom_bluefolderstatus": "@items('LOOP_-_Service_Requests')?['statusName']",
+                      "item/arcom_complaint": "@items('LOOP_-_Service_Requests')?['complaint']",
+                      "item/arcom_customername": "@items('LOOP_-_Service_Requests')?['customerName']",
+                      "item/arcom_lastbluefoldersync": "@utcNow()",
+                      "item/arcom_modelnumber": "@items('LOOP_-_Service_Requests')?['modelNumber']",
+                      "item/arcom_serialnumber": "@items('LOOP_-_Service_Requests')?['serialNumber']",
+                      "item/arcom_serviceaddress": "@items('LOOP_-_Service_Requests')?['formattedAddress']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "DV_-_Find_Service_Request": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "CREATE_-_Service_Request": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "1f960d03-2c73-4225-ab38-6441db5c3cd1"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "arcom_servicerequests",
+                        "item/arcom_bluefolderservicerequestid": "@items('LOOP_-_Service_Requests')?['id']",
+                        "item/arcom_servicerequestnumber": "@items('LOOP_-_Service_Requests')?['id']",
+                        "item/arcom_appliancebrand": "@items('LOOP_-_Service_Requests')?['brand']",
+                        "item/arcom_appliancetype": "@items('LOOP_-_Service_Requests')?['applianceType']",
+                        "item/arcom_bluefolderstatus": "@items('LOOP_-_Service_Requests')?['statusName']",
+                        "item/arcom_complaint": "@items('LOOP_-_Service_Requests')?['complaint']",
+                        "item/arcom_customername": "@items('LOOP_-_Service_Requests')?['customerName']",
+                        "item/arcom_lastbluefoldersync": "@utcNow()",
+                        "item/arcom_modelnumber": "@items('LOOP_-_Service_Requests')?['modelNumber']",
+                        "item/arcom_serialnumber": "@items('LOOP_-_Service_Requests')?['serialNumber']",
+                        "item/arcom_serviceaddress": "@items('LOOP_-_Service_Requests')?['formattedAddress']"
+                      },
+                      "authentication": {
+                        "type": "Raw",
+                        "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "equals": [
+                  "@greater(\r\n  length(body('DV_-_Find_Service_Request')?['value']),\r\n  0\r\n)",
+                  "@true"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "bc30aa30-86cb-4619-a9e7-9b3744c53cd4"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "BF_-_List_Service_Requests": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "94a9f887-5cf8-481c-b20e-725445384d25"
+          },
+          "type": "Foreach"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

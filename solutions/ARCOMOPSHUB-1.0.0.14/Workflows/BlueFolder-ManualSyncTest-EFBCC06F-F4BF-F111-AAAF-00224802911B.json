@@ -1,0 +1,1367 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedarcom5farcom20bluefolder5f2d81993debef5bfd_59082"
+        },
+        "api": {
+          "name": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+          "logicalName": "arcom_5Farcom-20bluefolder"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_1a557"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "e3b080bf-580b-4819-8717-0c288e93635f"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "AssignmentDate",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "2026-11-03",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "TechnicianUserId",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "SET_BLUEFOLDER_TECHNICIAN_ID",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1"
+              ]
+            },
+            "headersSchema": {
+              "x-ms-user-timestamp": {
+                "title": "Timestamp",
+                "type": "string",
+                "x-ms-dynamically-added": false
+              }
+            }
+          }
+        }
+      },
+      "actions": {
+        "BF_-_Get_Assignments": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "299cf965-0812-48d4-8341-633699619507"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+              "operationId": "ListAssignments",
+              "apiId": ""
+            },
+            "parameters": {
+              "userId": "@triggerBody()['text_1']",
+              "date": "@triggerBody()['text']"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "BF_-_Parse_Assignments": {
+          "runAfter": {
+            "BF_-_Get_Assignments": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "460e3f83-c9fb-4a13-bc03-cf3509c1cb4a"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@body('BF_-_Get_Assignments')",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "assignments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "address": {},
+                      "allDay": {
+                        "type": "boolean"
+                      },
+                      "assignmentId": {
+                        "type": "string"
+                      },
+                      "city": {},
+                      "comment": {
+                        "type": "string"
+                      },
+                      "completed": {},
+                      "created": {
+                        "type": "string"
+                      },
+                      "end": {
+                        "type": "string"
+                      },
+                      "isComplete": {
+                        "type": "boolean"
+                      },
+                      "serviceRequestId": {
+                        "type": "string"
+                      },
+                      "start": {
+                        "type": "string"
+                      },
+                      "state": {},
+                      "userIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "zip": {}
+                    },
+                    "required": [
+                      "address",
+                      "allDay",
+                      "assignmentId",
+                      "city",
+                      "comment",
+                      "completed",
+                      "created",
+                      "end",
+                      "isComplete",
+                      "serviceRequestId",
+                      "start",
+                      "state",
+                      "userIds",
+                      "zip"
+                    ]
+                  }
+                },
+                "endDate": {
+                  "type": "string"
+                },
+                "startDate": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "LOOP_-_Each_BF_Assignment": {
+          "foreach": "@body('BF_-_Parse_Assignments')?['assignments']",
+          "actions": {
+            "BF_-_Get_Service_Request": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "9dd2a621-e8ba-4bde-a022-00856eda5a0d"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+                  "operationId": "GetServiceRequest",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd"
+                },
+                "parameters": {
+                  "serviceRequestId": "@items('LOOP_-_Each_BF_Assignment')?['serviceRequestId']"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "BF_-_Parse_Service_Request": {
+              "runAfter": {
+                "Set_variable_-_ServiceRequestFound_FALSE": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "ab1040cf-f6cc-4e57-aa12-96f8f79273b8"
+              },
+              "type": "ParseJson",
+              "inputs": {
+                "content": "@body('BF_-_Get_Service_Request')",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serviceRequest": {
+                      "type": "object",
+                      "properties": {
+                        "linkedToServiceRequestId": {
+                          "type": [
+                            "string",
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "address": {
+                          "type": "string"
+                        },
+                        "applianceType": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "brand": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "complaint": {
+                          "type": "string"
+                        },
+                        "customerId": {
+                          "type": "string"
+                        },
+                        "customerLocationId": {
+                          "type": "string"
+                        },
+                        "customerName": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "detailedDescription": {
+                          "type": "string"
+                        },
+                        "end": {},
+                        "equipment": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "brand": {
+                                "type": "string"
+                              },
+                              "category": {},
+                              "id": {
+                                "type": "string"
+                              },
+                              "manufacturer": {
+                                "type": "string"
+                              },
+                              "model": {
+                                "type": "string"
+                              },
+                              "modelNumber": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "serialNumber": {
+                                "type": "string"
+                              },
+                              "type": {}
+                            },
+                            "required": [
+                              "brand",
+                              "category",
+                              "id",
+                              "manufacturer",
+                              "model",
+                              "modelNumber",
+                              "name",
+                              "serialNumber",
+                              "type"
+                            ]
+                          }
+                        },
+                        "externalId": {
+                          "type": "string"
+                        },
+                        "formattedAddress": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "modelNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "serialNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "start": {},
+                        "state": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "statusAgeHours": {
+                          "type": "string"
+                        },
+                        "statusLastUpdated": {
+                          "type": "string"
+                        },
+                        "statusName": {
+                          "type": "string"
+                        },
+                        "userIds": {
+                          "type": "array"
+                        },
+                        "zip": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DV_-_Find_Service_Request": {
+              "runAfter": {
+                "DV_-_Find_Technician": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "9baadf6d-c50f-49c5-8e48-50aa50144fcb"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "arcom_servicerequests",
+                  "$filter": "arcom_bluefolderservicerequestid eq '@{body('BF_-_Parse_Service_Request')?['serviceRequest']?['id']}'",
+                  "$top": 1
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "LOOP_-_Existing_Service_Request": {
+              "foreach": "@outputs('DV_-_Find_Service_Request')?['body/value']",
+              "actions": {
+                "Set_variable_-_ServiceRequestFound_TRUE": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "ac990386-021b-4dd8-b6e2-21ae6fb50ade"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "ServiceRequestFound",
+                    "value": true
+                  }
+                },
+                "DV_-_Update_Service_Request": {
+                  "runAfter": {
+                    "Set_variable_-_ServiceRequestRowID_[SR]": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "39db824a-be57-4f7e-bde5-70f997d72021"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "arcom_servicerequests",
+                      "recordId": "@items('LOOP_-_Existing_Service_Request')?['arcom_servicerequestid']",
+                      "item/arcom_servicerequestnumber": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['id']",
+                      "item/arcom_appliancebrand": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['brand']",
+                      "item/arcom_appliancetype": "@first(body('BF_-_Parse_Service_Request')?['serviceRequest']?['equipment'])?['name']",
+                      "item/arcom_bluefolderservicerequestid": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['id']",
+                      "item/arcom_bluefolderstatus": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['status']",
+                      "item/arcom_complaint": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['complaint']",
+                      "item/arcom_customername": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['customerName']",
+                      "item/arcom_lastbluefoldersync": "@utcNow()",
+                      "item/arcom_modelnumber": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['modelNumber']",
+                      "item/arcom_problemdescription": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['description']",
+                      "item/arcom_serialnumber": "@first(body('BF_-_Parse_Service_Request')?['serviceRequest']?['equipment'])?['serialNumber']",
+                      "item/arcom_serviceaddress": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['formattedAddress']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                },
+                "Set_variable_-_ServiceRequestRowID_[SR]": {
+                  "runAfter": {
+                    "Set_variable_-_ServiceRequestFound_TRUE": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "f3a7cf08-0f30-48a0-8be3-5fb0e3c0dbf2"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "ServiceRequestRowID",
+                    "value": "@items('LOOP_-_Existing_Service_Request')?['arcom_servicerequestid']"
+                  }
+                },
+                "Existing_SR_Has_Linked_Service_Request": {
+                  "actions": {
+                    "DV_-_Find_Linked_Service_Request_For_Existing_Service_Request": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "c69c8284-16cd-4ede-ba9f-62c21f786a9e"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "ListRecords",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "arcom_servicerequests",
+                          "$filter": "@concat(\r\n  'arcom_BlueFolderServiceRequestID eq ''',\r\n  string(body('BF_-_Parse_Service_Request')?['serviceRequest']?['linkedToServiceRequestId']),\r\n  ''''\r\n)",
+                          "$top": 1
+                        },
+                        "authentication": {
+                          "type": "Raw",
+                          "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                        }
+                      }
+                    },
+                    "Existing_SR_-_Linked_Service_Request_Found": {
+                      "actions": {
+                        "DV_-_Set_Linked_Service_Request_For_Existing_Service_Request": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "c790c425-8fcb-49be-800b-0156ca6db0f3"
+                          },
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "arcom_servicerequests",
+                              "recordId": "@outputs('DV_-_Update_Service_Request')?['body/arcom_servicerequestid']",
+                              "item/arcom_LinkedToServiceRequest@odata.bind": "@concat(\r\n  '/arcom_servicerequests(',\r\n  first(body('DV_-_Find_Linked_Service_Request_For_Existing_Service_Request')?['value'])?['arcom_servicerequestid'],\r\n  ')'\r\n)"
+                            },
+                            "authentication": {
+                              "type": "Raw",
+                              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                            }
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "DV_-_Find_Linked_Service_Request_For_Existing_Service_Request": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "equals": [
+                          "@greater(\r\n  length(body('DV_-_Find_Linked_Service_Request_For_Existing_Service_Request')?['value']),\r\n  0\r\n)",
+                          "True"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "c8fc1812-d459-41d8-b645-9793914e5be6"
+                      },
+                      "type": "If"
+                    }
+                  },
+                  "runAfter": {
+                    "DV_-_Update_Service_Request": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@not(empty(body('BF_-_Parse_Service_Request')?['serviceRequest']?['linkedToServiceRequestId']))",
+                      "True"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "fbf4629f-589f-40c6-ba57-a184591c8e7b"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "DV_-_Find_Service_Request": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "b8323a4d-bd22-40dc-be7c-1420b02d1682"
+              },
+              "type": "Foreach"
+            },
+            "DV_-_Find_Assignment": {
+              "runAfter": {
+                "LOOP_-_Existing_Service_Request": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "7ae4a90f-559d-4c87-a16b-dc8068aa519a"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "arcom_assignments",
+                  "$filter": "arcom_bluefolderassignmentid eq '@{items('LOOP_-_Each_BF_Assignment')?['assignmentId']}'",
+                  "$top": 1
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "CHECK_-_Assignment_Exists": {
+              "actions": {
+                "LOOP_-_Matched_Technician_for_New_Assignment": {
+                  "foreach": "@outputs('DV_-_Find_Technician')?['body/value']",
+                  "actions": {
+                    "DV_-_Create_Assignment": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "6fa2486d-d974-4398-9803-4926a8080274"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "arcom_assignments",
+                          "item/arcom_appointmentstart": "@convertToUtc(\r\n    items('LOOP_-_Each_BF_Assignment')?['start'],\r\n    'Eastern Standard Time'\r\n)",
+                          "item/arcom_assignmentname": "@items('LOOP_-_Each_BF_Assignment')?['assignmentId']",
+                          "item/arcom_technicianbluefolderid": "@body('BF_-_Parse_Assignments')?['userId']",
+                          "item/arcom_appointmentend": "@convertToUtc(\r\n    items('LOOP_-_Each_BF_Assignment')?['end'],\r\n    'Eastern Standard Time'\r\n)",
+                          "item/arcom_appointmentwindow": "@if(and(equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['start'],'HH:mm'),'07:00'),equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['end'],'HH:mm'),'12:00')),'AM',if(and(equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['start'],'HH:mm'),'12:00'),equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['end'],'HH:mm'),'17:00')),'PM',if(and(equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['start'],'HH:mm'),'08:00'),equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['end'],'HH:mm'),'16:00')),'All-Day','')))",
+                          "item/arcom_bluefolderassignmentid": "@items('LOOP_-_Each_BF_Assignment')?['assignmentId']",
+                          "item/arcom_ServiceRequest@odata.bind": "@concat('/arcom_servicerequests(', variables('ServiceRequestRowID'), ')')",
+                          "item/arcom_Technician@odata.bind": "@concat('/arcom_technicians(', item()?['arcom_technicianid'], ')')"
+                        },
+                        "authentication": {
+                          "type": "Raw",
+                          "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "04d1bcb4-6e02-4eb1-9218-d0b634420645"
+                  },
+                  "type": "Foreach"
+                }
+              },
+              "runAfter": {
+                "LOOP_-_Existing_Assignment": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@variables('AssignmentFound')",
+                  false
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "635cd21b-bd25-4aa9-bf16-71f0ebb44d79"
+              },
+              "type": "If"
+            },
+            "DV_-_Find_Technician": {
+              "runAfter": {
+                "BF_-_Parse_Service_Request": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "59d414ed-3196-43cd-9d63-8f3340a6d03e"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "arcom_technicians",
+                  "$filter": "arcom_bluefolderuserid eq '@{body('BF_-_Parse_Assignments')?['userId']}'",
+                  "$top": 1
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "Set_variable_-_AssignmentFound": {
+              "runAfter": {
+                "Set_variable": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "5cd7e349-9427-417c-ab79-10213568cb34"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "AssignmentFound",
+                "value": false
+              }
+            },
+            "LOOP_-_Existing_Assignment": {
+              "foreach": "@outputs('DV_-_Find_Assignment')?['body/value']",
+              "actions": {
+                "LOOP_-_Matched_Service_Request_for_Assignment": {
+                  "foreach": "@outputs('DV_-_Find_Service_Request')?['body/value']",
+                  "actions": {
+                    "LOOP_-_Matched_Technician_for_Assignment": {
+                      "foreach": "@outputs('DV_-_Find_Technician')?['body/value']",
+                      "actions": {
+                        "DV_-_Update_Assignment": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "f08a6abb-638d-464c-9e9f-82f9de3fbf05"
+                          },
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "arcom_assignments",
+                              "recordId": "@items('LOOP_-_Existing_Assignment')?['arcom_assignmentid']",
+                              "item/arcom_appointmentstart": "@convertToUtc(\r\n    items('LOOP_-_Each_BF_Assignment')?['start'],\r\n    'Eastern Standard Time'\r\n)",
+                              "item/arcom_assignmentname": "@items('LOOP_-_Existing_Assignment')?['arcom_assignmentname']",
+                              "item/arcom_technicianbluefolderid": "@body('BF_-_Parse_Assignments')?['userId']",
+                              "item/arcom_appointmentend": "@convertToUtc(\r\n    items('LOOP_-_Each_BF_Assignment')?['end'],\r\n    'Eastern Standard Time'\r\n)",
+                              "item/arcom_appointmentwindow": "@if(and(equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['start'],'HH:mm'),'07:00'),equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['end'],'HH:mm'),'12:00')),'AM',if(and(equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['start'],'HH:mm'),'12:00'),equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['end'],'HH:mm'),'17:00')),'PM',if(and(equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['start'],'HH:mm'),'08:00'),equals(formatDateTime(items('LOOP_-_Each_BF_Assignment')?['end'],'HH:mm'),'16:00')),'All-Day','')))",
+                              "item/arcom_bluefolderassignmentid": "@items('LOOP_-_Each_BF_Assignment')?['assignmentId']",
+                              "item/arcom_ServiceRequest@odata.bind": "@concat('/arcom_servicerequests(', variables('ServiceRequestRowID'), ')')",
+                              "item/arcom_Technician@odata.bind": "/arcom_technicians(@{items('LOOP_-_Matched_Technician_for_Assignment')?['arcom_technicianid']})"
+                            },
+                            "authentication": {
+                              "type": "Raw",
+                              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                            }
+                          }
+                        }
+                      },
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "957b8f25-fa8e-4d52-98e0-05bb98844de5"
+                      },
+                      "type": "Foreach"
+                    }
+                  },
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "380d82ce-6729-4fdd-ab29-4e2f24f949ce"
+                  },
+                  "type": "Foreach"
+                },
+                "Set_variable_2": {
+                  "runAfter": {
+                    "LOOP_-_Matched_Service_Request_for_Assignment": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "caaef6a3-df01-4f80-9235-7da8bb77a64e"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "AssignmentFound",
+                    "value": true
+                  }
+                }
+              },
+              "runAfter": {
+                "CHECK_-_Service_Request_Exists": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "3ad3d407-d1bc-409b-a504-70cc831f6751"
+              },
+              "type": "Foreach"
+            },
+            "Set_variable_-_ServiceRequestFound_FALSE": {
+              "runAfter": {
+                "Set_variable_-_AssignmentFound": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "24788e1e-1a02-4eda-8dc7-36ca20a55080"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "ServiceRequestFound",
+                "value": false
+              }
+            },
+            "CHECK_-_Service_Request_Exists": {
+              "actions": {
+                "DV_-_Create_Service_Request": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "fc681832-b0a5-4b1b-ab3f-701c5f4bebc1"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "arcom_servicerequests",
+                      "item/arcom_servicerequestnumber": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['id']",
+                      "item/arcom_appliancebrand": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['brand']",
+                      "item/arcom_appliancetype": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['applianceType']",
+                      "item/arcom_bluefolderservicerequestid": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['id']",
+                      "item/arcom_bluefolderstatus": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['status']",
+                      "item/arcom_complaint": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['complaint']",
+                      "item/arcom_customername": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['customerName']",
+                      "item/arcom_lastbluefoldersync": "@utcNow()",
+                      "item/arcom_modelnumber": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['modelNumber']",
+                      "item/arcom_problemdescription": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['description']",
+                      "item/arcom_serialnumber": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['serialNumber']",
+                      "item/arcom_serviceaddress": "@body('BF_-_Parse_Service_Request')?['serviceRequest']?['formattedAddress']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                },
+                "Set_variable_3": {
+                  "runAfter": {
+                    "DV_-_Create_Service_Request": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "e82019c5-f56f-4240-81e1-8dece47cb039"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "ServiceRequestRowID",
+                    "value": "@outputs('DV_-_Create_Service_Request')?['body/arcom_servicerequestid']"
+                  }
+                },
+                "New_SR_Has_Linked_Service_Request": {
+                  "actions": {
+                    "DV_-_Find_Linked_Service_Request_For_New_Service_Request": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "ffefeb8c-ba72-43fb-bd03-cbad71691bd9"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "ListRecords",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "arcom_servicerequests",
+                          "$filter": "@concat(\r\n  'arcom_BlueFolderServiceRequestID eq ''',\r\n  string(body('BF_-_Parse_Service_Request')?['serviceRequest']?['linkedToServiceRequestId']),\r\n  ''''\r\n)",
+                          "$top": 1
+                        },
+                        "authentication": {
+                          "type": "Raw",
+                          "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                        }
+                      }
+                    },
+                    "New_SR_-_Linked_Service_Request_Found": {
+                      "actions": {
+                        "DV_-_Set_Linked_Service_Request_For_New_Service_Request": {
+                          "runAfter": {},
+                          "metadata": {
+                            "operationMetadataId": "b1f89d4a-e899-4eb5-8b57-3c6ea6fca8d7"
+                          },
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecord",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "arcom_servicerequests",
+                              "recordId": "@outputs('DV_-_Create_Service_Request')?['body/arcom_servicerequestid']",
+                              "item/arcom_LinkedToServiceRequest@odata.bind": "@concat(\r\n  '/arcom_servicerequests(',\r\n  first(body('DV_-_Find_Linked_Service_Request_For_New_Service_Request')?['value'])?['arcom_servicerequestid'],\r\n  ')'\r\n)"
+                            },
+                            "authentication": {
+                              "type": "Raw",
+                              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                            }
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "DV_-_Find_Linked_Service_Request_For_New_Service_Request": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "equals": [
+                          "@greater(\r\n  length(body('DV_-_Find_Linked_Service_Request_For_New_Service_Request')?['value']),\r\n  0\r\n)",
+                          "True"
+                        ]
+                      },
+                      "metadata": {
+                        "operationMetadataId": "82b6d237-8d1f-4d4a-a1f3-acd1ae412e38"
+                      },
+                      "type": "If"
+                    }
+                  },
+                  "runAfter": {
+                    "Set_variable_3": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@not(empty(body('BF_-_Parse_Service_Request')?['serviceRequest']?['linkedToServiceRequestId']))",
+                      "True"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "509cb603-0051-4d49-a511-75e885313f3c"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "DV_-_Find_Assignment": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@variables('ServiceRequestFound')",
+                  false
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "81182fab-db16-418c-8f13-1bd6c60e42c1"
+              },
+              "type": "If"
+            },
+            "Set_variable": {
+              "runAfter": {
+                "BF_-_Get_Service_Request": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "cef6c1a4-bdd1-4a29-80cf-342f6cb40538"
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "ServiceRequestRowID",
+                "value": "\"\""
+              }
+            },
+            "Get_Service_Request_Materials": {
+              "runAfter": {
+                "CHECK_-_Assignment_Exists": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "605aba91-0e4a-4522-80aa-deaceb3a4513"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+                  "operationId": "GetServiceRequestMaterials",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd"
+                },
+                "parameters": {
+                  "serviceRequestId": "@items('LOOP_-_Each_BF_Assignment')?['serviceRequestId']"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "PARSE_-_BF_Materials": {
+              "runAfter": {
+                "Get_Service_Request_Materials": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "716afcb5-ba95-4ec9-88f7-10932641a784"
+              },
+              "type": "ParseJson",
+              "inputs": {
+                "content": "@body('Get_Service_Request_Materials')",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "properties": {
+                      "type": "object",
+                      "properties": {
+                        "serviceRequestId": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "materials": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string"
+                            },
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "properties": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "itemId": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "itemName": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "description": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "comment": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "partNumber": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "partDescription": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "quantity": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "unitPrice": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "total": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "isBillable": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "billingStatus": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "LOOP_-_Each_BF_Material": {
+              "foreach": "@body('PARSE_-_BF_Materials')?['materials']",
+              "actions": {
+                "LIST_-_Existing_Service_Material": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "6fb9ccf7-0f30-4f30-ad6b-2de3d71106c4"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "arcom_servicematerials",
+                      "$filter": "arcom_bluefoldermaterialid eq '@{items('LOOP_-_Each_BF_Material')?['id']}'",
+                      "$top": 1
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                },
+                "CHECK_-_Service_Material_Exists": {
+                  "actions": {
+                    "UPDATE_-_Service_Material": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "5d413137-bea3-4f06-a308-4cf426e450cc"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateOnlyRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "arcom_servicematerials",
+                          "recordId": "@first(body('LIST_-_Existing_Service_Material')?['value'])?['arcom_servicematerialid']",
+                          "item/arcom_billable": "@items('LOOP_-_Each_BF_Material')?['isBillable']",
+                          "item/arcom_materialname": "@items('LOOP_-_Each_BF_Material')?['partNumber']",
+                          "item/arcom_quantity": "@float(items('LOOP_-_Each_BF_Material')?['quantity'])",
+                          "item/arcom_ServiceRequest@odata.bind": "@concat('/arcom_servicerequests(', variables('ServiceRequestRowID'), ')')",
+                          "item/arcom_bluefolderitemid": "@items('LOOP_-_Each_BF_Material')?['itemId']",
+                          "item/arcom_bluefoldermaterialid": "@items('LOOP_-_Each_BF_Material')?['id']",
+                          "item/arcom_description": "@items('LOOP_-_Each_BF_Material')?['partDescription']",
+                          "item/arcom_lastbluefoldersync": "@utcNow()",
+                          "item/arcom_partnumber": "@items('LOOP_-_Each_BF_Material')?['partNumber']"
+                        },
+                        "authentication": {
+                          "type": "Raw",
+                          "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "LIST_-_Existing_Service_Material": [
+                      "Succeeded"
+                    ]
+                  },
+                  "else": {
+                    "actions": {
+                      "CREATE_-_Service_Material": {
+                        "runAfter": {},
+                        "metadata": {
+                          "operationMetadataId": "2be2da90-6b51-4717-bdab-65c8acba30f1"
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "arcom_servicematerials",
+                            "item/arcom_billable": "@items('LOOP_-_Each_BF_Material')?['isBillable']",
+                            "item/arcom_materialname": "@items('LOOP_-_Each_BF_Material')?['partNumber']",
+                            "item/arcom_quantity": "@float(items('LOOP_-_Each_BF_Material')?['quantity'])",
+                            "item/arcom_ServiceRequest@odata.bind": "@concat('/arcom_servicerequests(', variables('ServiceRequestRowID'), ')')",
+                            "item/arcom_bluefolderitemid": "@items('LOOP_-_Each_BF_Material')?['itemId']",
+                            "item/arcom_bluefoldermaterialid": "@items('LOOP_-_Each_BF_Material')?['id']",
+                            "item/arcom_description": "@items('LOOP_-_Each_BF_Material')?['partDescription']",
+                            "item/arcom_lastbluefoldersync": "@utcNow()",
+                            "item/arcom_partnumber": "@items('LOOP_-_Each_BF_Material')?['partNumber']"
+                          },
+                          "authentication": {
+                            "type": "Raw",
+                            "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "expression": {
+                    "greater": [
+                      "@length(body('LIST_-_Existing_Service_Material')?['value'])",
+                      0
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "d1ba3bbd-effb-4b29-839f-5a7e692827c6"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "PARSE_-_BF_Materials": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "13eb1a5e-18a2-4cd2-8800-e176ffd9427a"
+              },
+              "type": "Foreach"
+            }
+          },
+          "runAfter": {
+            "Initialize_variable_-_ServiceRequestRowID": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d0e37135-09f7-46a5-9ed6-aa0d230f6a1e"
+          },
+          "type": "Foreach"
+        },
+        "Initialize_variable_-_AssignmentFound": {
+          "runAfter": {
+            "BF_-_Parse_Assignments": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d41eb414-1242-497c-b023-70fedb64d9c6"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "AssignmentFound",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Initialize_variable_-_ServiceRequestFound": {
+          "runAfter": {
+            "Initialize_variable_-_AssignmentFound": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ac36513a-8d84-4ee7-9769-485cc5e2dcc8"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "ServiceRequestFound",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Initialize_variable_-_ServiceRequestRowID": {
+          "runAfter": {
+            "Initialize_variable_-_ServiceRequestFound": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "21c59650-59e6-40ac-92e1-3b3e468256b5"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "ServiceRequestRowID",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Respond_to_a_Power_App_or_flow": {
+          "runAfter": {
+            "LOOP_-_Each_BF_Assignment": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ca51bf1b-8239-4a77-884d-06c59c9e59ac"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {},
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

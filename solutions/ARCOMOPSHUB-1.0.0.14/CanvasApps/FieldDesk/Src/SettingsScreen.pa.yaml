@@ -1,0 +1,145 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  SettingsScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+    Children:
+      - lblSettingsApp:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =40 * Max(1, App.Width / 430)
+            Size: =18 * Max(1, App.Width / 430)
+            Text: ="FieldDesk"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =10 * Max(1, App.Width / 430)
+      - lblSettingsTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Settings"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =62 * Max(1, App.Width / 430)
+      - btnSettingsBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.Surface
+            Font: =Font.'Open Sans'
+            Height: =40 * Max(1, App.Width / 430)
+            HoverColor: =varFDTheme.Text
+            HoverFill: =varFDTheme.SurfaceAlt
+            OnSelect: =Navigate(MoreScreen, ScreenTransition.None)
+            PressedColor: =varFDTheme.OnAccent
+            PressedFill: =varFDTheme.Accent
+            Size: =15 * Max(1, App.Width / 430)
+            Text: ="‹  More"
+            Width: =110 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =120 * Max(1, App.Width / 430)
+      - lblSettingsAppearance:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Height: =36 * Max(1, App.Width / 430)
+            Size: =17 * Max(1, App.Width / 430)
+            Text: ="Appearance"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =188 * Max(1, App.Width / 430)
+      - lblSettingsHint:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.TextMuted
+            Font: =Font.'Open Sans'
+            Height: =40 * Max(1, App.Width / 430)
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Choose a comfortable display theme."
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =228 * Max(1, App.Width / 430)
+      - btnSettingsLight:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =If(varFDDark = false, varFDTheme.OnAccent, varFDTheme.Text)
+            Fill: =If(varFDDark = false, varFDTheme.Accent, varFDTheme.Surface)
+            Font: =Font.'Open Sans'
+            Height: =52 * Max(1, App.Width / 430)
+            HoverColor: =varFDTheme.Text
+            HoverFill: =varFDTheme.SurfaceAlt
+            OnSelect: |-
+              =Set(varFDDark, false); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+            PressedColor: =varFDTheme.OnAccent
+            PressedFill: =varFDTheme.Accent
+            Size: =15 * Max(1, App.Width / 430)
+            Text: =If(varFDDark = false, "✓  Light", "Light")
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =288 * Max(1, App.Width / 430)
+      - btnSettingsDark:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =If(varFDDark = true, varFDTheme.OnAccent, varFDTheme.Text)
+            Fill: =If(varFDDark = true, varFDTheme.Accent, varFDTheme.Surface)
+            Font: =Font.'Open Sans'
+            Height: =52 * Max(1, App.Width / 430)
+            HoverColor: =varFDTheme.Text
+            HoverFill: =varFDTheme.SurfaceAlt
+            OnSelect: |-
+              =Set(varFDDark, true); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+            PressedColor: =varFDTheme.OnAccent
+            PressedFill: =varFDTheme.Accent
+            Size: =15 * Max(1, App.Width / 430)
+            Text: =If(varFDDark = true, "✓  Dark", "Dark")
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =356 * Max(1, App.Width / 430)
+      - lblSettingsSession:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.TextMuted
+            Font: =Font.'Open Sans'
+            Height: =64 * Max(1, App.Width / 430)
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Your selection applies for this app session."
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =432 * Max(1, App.Width / 430)
+      - navSettings:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="More"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height

@@ -1,0 +1,270 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  TruckStockScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        Set(varTruckLoading, true);
+        Set(varTruckLoadFailed, false);
+        Clear(colTruckIssued);
+        If(
+            IsBlank(varCurrentTechnician.Technician),
+            Notify("Your Dataverse technician profile is not mapped. Contact the office.", NotificationType.Warning),
+            IfError(
+                Refresh('Stock Allocations');
+                Refresh('Inventory Lots');
+                ClearCollect(
+                    colTruckIssued,
+                    Filter(
+                        'Stock Allocations',
+                        Technician.Technician = varCurrentTechnician.Technician,
+                        'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                    )
+                );
+                true,
+                Set(varTruckLoadFailed, true);
+                Notify("Issued stock could not be loaded. Try Refresh.", NotificationType.Error);
+                false
+            )
+        );
+        Set(varTruckLoading, false)
+    Children:
+      - lblTruckAppHeader:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =40 * Max(1, App.Width / 430)
+            Size: =18 * Max(1, App.Width / 430)
+            Text: ="FieldDesk"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =10 * Max(1, App.Width / 430)
+      - lblTruckTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="My Truck Stock"
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =62 * Max(1, App.Width / 430)
+      - lblTruckTech:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Height: =32 * Max(1, App.Width / 430)
+            Size: =(12 * Max(1, App.Width / 430))
+            Text: =Coalesce(varCurrentTechnician.'Technician Name', "Technician not mapped")
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =112 * Max(1, App.Width / 430)
+      - lblTruckScope:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Height: =48 * Max(1, App.Width / 430)
+            Size: =(12 * Max(1, App.Width / 430))
+            Text: ="Issued parts held by you. Filter general stock or job parts."
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =152 * Max(1, App.Width / 430)
+      - txtTruckSearch:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Default: =""
+            DelayOutput: =true
+            Fill: =varFDTheme.Surface
+            Font: =Font.'Open Sans'
+            Height: =40 * Max(1, App.Width / 430)
+            HintText: ="Search part or lot number"
+            Size: =14 * Max(1, App.Width / 430)
+            Width: =Max((120 * Max(1, App.Width / 430)), Parent.Width - (168 * Max(1, App.Width / 430)))
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =212 * Max(1, App.Width / 430)
+      - btnTruckRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Accent
+            Color: =varFDTheme.OnAccent
+            DisplayMode: =If(varTruckLoading, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =varFDTheme.Accent
+            Height: =40 * Max(1, App.Width / 430)
+            HoverColor: =varFDTheme.OnAccent
+            HoverFill: =ColorFade(varFDTheme.Accent, -15%)
+            OnSelect: |-
+              =Set(varTruckLoading, true);
+              Set(varTruckLoadFailed, false);
+              Clear(colTruckIssued);
+              If(
+                  IsBlank(varCurrentTechnician.Technician),
+                  Notify("Your technician profile is not mapped. Contact the office.", NotificationType.Warning),
+                  IfError(
+                      Refresh('Stock Allocations');
+                      Refresh('Inventory Lots');
+                      ClearCollect(
+                          colTruckIssued,
+                          Filter(
+                              'Stock Allocations',
+                              Technician.Technician = varCurrentTechnician.Technician,
+                              'Allocation Status' = 'Allocation Status (Stock Allocations)'.Issued
+                          )
+                      );
+                      true,
+                      Set(varTruckLoadFailed, true);
+                      Notify("Issued stock could not be loaded. Try Refresh.", NotificationType.Error);
+                      false
+                  )
+              );
+              Set(varTruckLoading, false)
+            Size: =(12 * Max(1, App.Width / 430))
+            Text: ="Refresh"
+            Width: =(108 * Max(1, App.Width / 430))
+            X: =Parent.Width - (132 * Max(1, App.Width / 430))
+            Y: =212 * Max(1, App.Width / 430)
+      - drpTruckScope:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            BorderColor: =varFDTheme.Border
+            ChevronBackground: =varFDTheme.Accent
+            ChevronFill: =varFDTheme.OnAccent
+            Color: =varFDTheme.Text
+            Default: ="Truck stock"
+            Fill: =varFDTheme.Surface
+            Font: =Font.'Open Sans'
+            Height: =40 * Max(1, App.Width / 430)
+            Items: =["Truck stock", "Job parts", "All issued"]
+            Items.Value: =Value
+            SelectionColor: =varFDTheme.OnAccent
+            SelectionFill: =varFDTheme.Accent
+            Size: =14 * Max(1, App.Width / 430)
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =264 * Max(1, App.Width / 430)
+      - galTruckIssued:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Height: =Max(0, navTruck.Y - Self.Y - 72 * Max(1, App.Width / 430))
+            Items: |-
+              =Sort(
+                  Filter(
+                      colTruckIssued,
+                      Switch(
+                          drpTruckScope.Selected.Value,
+                          "Truck stock", IsBlank('Service Request') && IsBlank('Part Request Line'),
+                          "Job parts", !IsBlank('Service Request') || !IsBlank('Part Request Line'),
+                          true
+                      ),
+                      IsBlank(Trim(txtTruckSearch.Text)) ||
+                      StartsWith('Inventory Lot'.'Part Number', Trim(txtTruckSearch.Text)) ||
+                      StartsWith('Inventory Lot'.'Lot Number', Trim(txtTruckSearch.Text))
+                  ),
+                  'Inventory Lot'.'Part Number',
+                  SortOrder.Ascending
+              )
+            OnSelect: =Set(varSelectedTruckAllocation, ThisItem); Navigate(TruckStockDetailScreen, ScreenTransition.None)
+            TemplateFill: =varFDTheme.Surface
+            TemplatePadding: =(8 * Max(1, App.Width / 430))
+            TemplateSize: =(144 * Max(1, App.Width / 430))
+            Visible: =!varTruckLoading && !varTruckLoadFailed && !IsBlank(varCurrentTechnician.Technician)
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =320 * Max(1, App.Width / 430)
+          Children:
+            - lblTruckPart:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =(32 * Max(1, App.Width / 430))
+                  OnSelect: =Select(Parent)
+                  Size: =(12 * Max(1, App.Width / 430))
+                  Text: =Coalesce(ThisItem.'Inventory Lot'.'Part Number', "Part number not recorded")
+                  Width: =Parent.TemplateWidth - (24 * Max(1, App.Width / 430))
+                  X: =(12 * Max(1, App.Width / 430))
+                  Y: =(8 * Max(1, App.Width / 430))
+            - lblTruckLot:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  Height: =(48 * Max(1, App.Width / 430))
+                  OnSelect: =Select(Parent)
+                  Size: =(12 * Max(1, App.Width / 430))
+                  Text: |-
+                    ="Lot: " & Coalesce(ThisItem.'Inventory Lot'.'Lot Number', "Not linked") & "  |  Issued quantity: " & Text(ThisItem.'Quantity Allocated')
+                  Width: =Parent.TemplateWidth - (24 * Max(1, App.Width / 430))
+                  X: =(12 * Max(1, App.Width / 430))
+                  Y: =(44 * Max(1, App.Width / 430))
+            - lblTruckJob:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  Height: =(36 * Max(1, App.Width / 430))
+                  OnSelect: =Select(Parent)
+                  Size: =(12 * Max(1, App.Width / 430))
+                  Text: |-
+                    =If(!IsBlank(ThisItem.'Service Request'), "Job: " & ThisItem.'Service Request'.'Service Request Number', !IsBlank(ThisItem.'Part Request Line'), "Job-linked part request line", "General truck stock")
+                  Width: =Parent.TemplateWidth - (24 * Max(1, App.Width / 430))
+                  X: =(12 * Max(1, App.Width / 430))
+                  Y: =(96 * Max(1, App.Width / 430))
+      - lblTruckEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Height: =(100 * Max(1, App.Width / 430))
+            Size: =(12 * Max(1, App.Width / 430))
+            Text: =If(varTruckLoading, "Loading issued stock…", IsBlank(varCurrentTechnician.Technician), "No technician mapping. Ask the office to check your profile.", varTruckLoadFailed, "Stock could not be loaded. Choose Refresh to retry.", "No issued allocations match this view.")
+            Visible: =varTruckLoading || IsBlank(varCurrentTechnician.Technician) || varTruckLoadFailed || IsEmpty(galTruckIssued.AllItems)
+            Width: =Parent.Width - (72 * Max(1, App.Width / 430))
+            X: =(36 * Max(1, App.Width / 430))
+            Y: =galTruckIssued.Y + 24 * Max(1, App.Width / 430)
+      - lblTruckLimit:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Height: =64 * Max(1, App.Width / 430)
+            Size: =11 * Max(1, App.Width / 430)
+            Text: ="Loaded allocations · Row limit applies · Issued quantity is not an available-stock balance."
+            Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+            X: =(24 * Max(1, App.Width / 430))
+            Y: =navTruck.Y - Self.Height - 4 * Max(1, App.Width / 430)
+      - navTruck:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="Truck Stock"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height
