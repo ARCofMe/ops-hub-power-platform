@@ -1,0 +1,699 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  PartsScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+
+        Set(varShowCancelConfirmation, false);
+        Set(varRequestToCancel, Blank());
+        If(
+            !IsBlank(varSelectedAssignment),
+            Set(
+                varSelectedAssignment,
+                LookUp(
+                    Assignments,
+                    Assignment = varSelectedAssignment.Assignment
+                )
+            )
+        )
+    Children:
+      - lblPartsTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="PARTS"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =12 * Max(1, App.Width / 430)
+      - btnPartsBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Height: =44 * Max(1, App.Width / 430)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: =Navigate(JobDetailScreen, ScreenTransition.Fade)
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Back to Job"
+            Width: =150 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+      - btnRequestPart:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.OnAccent
+            Fill: =varFDTheme.Accent
+            Height: =44 * Max(1, App.Width / 430)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: |
+              =
+              Set(varPartRequestFromCompletion, false);
+              Navigate(PartRequestScreen, ScreenTransition.Fade)
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="+ Request Part"
+            Width: =150 * Max(1, App.Width / 430)
+            X: =Parent.Width - 174 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+      - lblPartsCustomer:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            Height: =48 * Max(1, App.Width / 430)
+            Size: =15 * Max(1, App.Width / 430)
+            Text: =varSelectedAssignment.'Service Request'.'Customer Name'
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =124 * Max(1, App.Width / 430)
+      - conPartsScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =Max(0, navParts.Y - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Parent.Width
+            Y: =184 * Max(1, App.Width / 430)
+          Children:
+            - conPartsContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =If(varShowCancelConfirmation, btnConfirmCancelRequest.Y + btnConfirmCancelRequest.Height, galPartRequests.Y + galPartRequests.Height) + 24 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =0
+                  Width: =Parent.Width
+                Children:
+                  - galPartRequests:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Fill: =varFDTheme.Surface
+                        Height: =If(IsEmpty(Self.AllItems), 52, Min(CountRows(Self.AllItems) * 148 + 16, 448)) * Max(1, App.Width / 430)
+                        Items: |
+                          =
+                          Filter(
+                              'Part Requests',
+                              'Service Request'.'Service Request' =
+                                  varSelectedAssignment.'Service Request'.'Service Request'
+                          )
+                        TemplateFill: =RGBA(31, 41, 55, 1)
+                        TemplateSize: =140 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - (2 * Max(1, App.Width / 430)) * Self.X
+                        X: =lblPartRequestsHeading.X
+                        Y: =lblPartRequestsHeading.Y + lblPartRequestsHeading.Height + (4 * Max(1, App.Width / 430))
+                      Children:
+                        - lblRequestedPartNumber:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              Size: =13 * Max(1, App.Width / 430)
+                              Text: =ThisItem.'Request Name'
+                              Width: =Parent.TemplateWidth - btnCancelPartRequest.Width - 30 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =6 * Max(1, App.Width / 430)
+                        - lblRequestedPartDetails:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =24 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: |
+                                =
+                                "Status: " & Text(ThisItem.'Request Status') &
+                                "  |  Reason: " & Text(ThisItem.'Request Reason')
+                              Width: =Parent.TemplateWidth - 20 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =38 * Max(1, App.Width / 430)
+                        - lblRequestedPartsSummary:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =34 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: |
+                                =
+                                Concat(
+                                    Filter(
+                                        'Part Request Lines',
+                                        'Part Request'.'Part Request' =
+                                            ThisItem.'Part Request'
+                                    ),
+                                    'Part Number' & "  × " & Text(Quantity),
+                                    ", "
+                                )
+                              Width: =Parent.TemplateWidth - 20 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =66 * Max(1, App.Width / 430)
+                        - btnCancelPartRequest:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                              Fill: =RGBA(153, 27, 27, 1)
+                              Font: =Font.'Open Sans'
+                              Height: =30 * Max(1, App.Width / 430)
+                              HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              OnSelect: |
+                                =
+                                Set(varRequestToCancel, ThisItem);
+                                Set(varShowCancelConfirmation, true)
+                              PressedBorderColor: =Self.Fill
+                              PressedColor: =Self.Fill
+                              PressedFill: =Self.Color
+                              Size: =10 * Max(1, App.Width / 430)
+                              Text: ="Cancel Request"
+                              Visible: |
+                                =ThisItem.Assignment.Assignment =
+                                    varSelectedAssignment.Assignment &&
+                                ThisItem.'Request Status' =
+                                    'Request Status (Part Requests)'.Requested
+                              Width: =116 * Max(1, App.Width / 430)
+                              Y: =(6 * Max(1, App.Width / 430))
+                        - lblRequestTrip:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: |
+                                =
+                                With(
+                                    {
+                                        requestAssignmentId: ThisItem.Assignment.Assignment
+                                    },
+                                    If(
+                                        IsBlank(requestAssignmentId),
+                                        "Trip: Unassigned",
+                                        With(
+                                            {
+                                                requestAssignment: LookUp(
+                                                    Assignments,
+                                                    Assignment = requestAssignmentId
+                                                )
+                                            },
+                                            With(
+                                                {
+                                                    srNumber:
+                                                        requestAssignment.'Service Request'.'Service Request Number',
+                                                    tripStart:
+                                                        requestAssignment.'Appointment Start'
+                                                },
+                                                "TRIP " &
+                                                Text(
+                                                    CountRows(
+                                                        Filter(
+                                                            Assignments,
+                                                            'Service Request'.'Service Request Number' =
+                                                                srNumber &&
+                                                            'Appointment Start' <= tripStart
+                                                        )
+                                                    )
+                                                ) &
+                                                If(
+                                                    requestAssignmentId =
+                                                        varSelectedAssignment.Assignment,
+                                                    " • Current visit",
+                                                    " • Other visit"
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                              Width: =Parent.TemplateWidth - 20 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =104 * Max(1, App.Width / 430)
+                  - btnConfirmCancelRequest:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =RGBA(153, 27, 27, 1)
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |
+                          =
+                          If(
+                              IsBlank(varRequestToCancel),
+                              Notify(
+                                  "No parts request selected.",
+                                  NotificationType.Warning
+                              ),
+                              With(
+                                  {
+                                      currentRequest: LookUp(
+                                          'Part Requests',
+                                          'Part Request' = varRequestToCancel.'Part Request'
+                                      )
+                                  },
+                                  If(
+                                      IsBlank(currentRequest),
+                                      Notify(
+                                          "Parts request not found.",
+                                          NotificationType.Error
+                                      ),
+                                      currentRequest.'Request Status' <>
+                                          'Request Status (Part Requests)'.Requested,
+                                      Notify(
+                                          "This request is no longer in Requested status. Contact the office to cancel it.",
+                                          NotificationType.Warning
+                                      );
+                                      Set(varShowCancelConfirmation, false);
+                                      Set(varRequestToCancel, Blank()),
+                                      IfError(
+                                          Patch(
+                                              'Part Requests',
+                                              currentRequest,
+                                              {
+                                                  'Request Status':
+                                                      'Request Status (Part Requests)'.Cancelled
+                                              }
+                                          ),
+                                          Notify(
+                                              "Unable to cancel request: " & FirstError.Message,
+                                              NotificationType.Error
+                                          ),
+                                          Refresh('Part Requests');
+                                          Set(varShowCancelConfirmation, false);
+                                          Set(varRequestToCancel, Blank());
+                                          Notify(
+                                              "Parts request cancelled successfully.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Confirm Cancel"
+                        Visible: =varShowCancelConfirmation
+                        Width: =(lblCancelConfirmation.Width - (24 * Max(1, App.Width / 430))) / (2 * Max(1, App.Width / 430))
+                        X: =btnKeepPartRequest.X + btnKeepPartRequest.Width + (8 * Max(1, App.Width / 430))
+                        Y: =btnKeepPartRequest.Y
+                  - btnKeepPartRequest:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =varFDTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |
+                          =
+                          Set(varShowCancelConfirmation, false);
+                          Set(varRequestToCancel, Blank())
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Keep Request"
+                        Visible: =varShowCancelConfirmation
+                        Width: =(lblCancelConfirmation.Width - (24 * Max(1, App.Width / 430))) / (2 * Max(1, App.Width / 430))
+                        X: =lblCancelConfirmation.X + (8 * Max(1, App.Width / 430))
+                        Y: =lblCancelConfirmation.Y + lblCancelConfirmation.Height + (4 * Max(1, App.Width / 430))
+                  - lblCancelConfirmation:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =(68 * Max(1, App.Width / 430))
+                        PaddingLeft: =(12 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: |-
+                          ="Cancel parts request?" & Char(10) &
+                          varRequestToCancel.'Request Name'
+                        Visible: =varShowCancelConfirmation
+                        Width: =galPartRequests.Width
+                        X: =galPartRequests.X
+                        Y: =galPartRequests.Y + galPartRequests.Height + (12 * Max(1, App.Width / 430))
+                  - lblNoPartRequests:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =(28 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="No parts requested for this job"
+                        Visible: =CountRows(galPartRequests.AllItems) = 0
+                        Width: =galPartRequests.Width - (20 * Max(1, App.Width / 430))
+                        X: =galPartRequests.X + (10 * Max(1, App.Width / 430))
+                        Y: =lblPartRequestsHeading.Y + lblPartRequestsHeading.Height + (12 * Max(1, App.Width / 430))
+                  - lblPartRequestsHeading:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =(24 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="PART REQUESTS"
+                        Width: =(250 * Max(1, App.Width / 430))
+                        X: =lblPartsOnJob.X
+                        Y: =galServiceMaterials.Y + galServiceMaterials.Height + (16 * Max(1, App.Width / 430))
+                  - galServiceMaterials:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Fill: =varFDTheme.Surface
+                        Height: =If(IsEmpty(Self.AllItems), 52, Min(CountRows(Self.AllItems) * 228 + 8, 464)) * Max(1, App.Width / 430)
+                        Items: |-
+                          =Filter(
+                              'Service Materials',
+                              'Service Request'.'Service Request' =
+                                  varSelectedAssignment.'Service Request'.'Service Request'
+                          )
+                        TemplateFill: =varFDTheme.Surface
+                        TemplatePadding: =(4 * Max(1, App.Width / 430))
+                        TemplateSize: =220 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - (48 * Max(1, App.Width / 430))
+                        X: =(24 * Max(1, App.Width / 430))
+                        Y: =54 * Max(1, App.Width / 430)
+                      Children:
+                        - lblMaterialName:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28 * Max(1, App.Width / 430)
+                              PaddingBottom: =(4 * Max(1, App.Width / 430))
+                              PaddingLeft: =(4 * Max(1, App.Width / 430))
+                              PaddingRight: =(4 * Max(1, App.Width / 430))
+                              PaddingTop: =(4 * Max(1, App.Width / 430))
+                              Size: =13 * Max(1, App.Width / 430)
+                              Text: =ThisItem.'Material Name'
+                              Width: =Parent.TemplateWidth - 24 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =8 * Max(1, App.Width / 430)
+                        - lblMaterialDescription:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =48 * Max(1, App.Width / 430)
+                              LineHeight: =1
+                              PaddingBottom: =(4 * Max(1, App.Width / 430))
+                              PaddingLeft: =(4 * Max(1, App.Width / 430))
+                              PaddingRight: =(4 * Max(1, App.Width / 430))
+                              PaddingTop: =(4 * Max(1, App.Width / 430))
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: =ThisItem.Description
+                              Width: =Parent.TemplateWidth - 24 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =40 * Max(1, App.Width / 430)
+                        - lblMaterialStatus:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =24 * Max(1, App.Width / 430)
+                              OnSelect: =Select(Parent)
+                              PaddingRight: =(18 * Max(1, App.Width / 430))
+                              PaddingTop: =0
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: |
+                                =
+                                With(
+                                    {
+                                        savedDisposition: LookUp(
+                                            'Part Dispositions',
+                                            'Service Material'.'Service Material' =
+                                                ThisItem.'Service Material' &&
+                                            Assignment.Assignment =
+                                                varSelectedAssignment.Assignment
+                                        )
+                                    },
+                                    If(
+                                        IsBlank(savedDisposition),
+                                        "STATUS: NOT RECORDED",
+                                        "STATUS: " & Text(savedDisposition.Disposition)
+                                    )
+                                )
+                              Width: =Parent.TemplateWidth - 24 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =94 * Max(1, App.Width / 430)
+                        - Label2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28 * Max(1, App.Width / 430)
+                              Size: =11 * Max(1, App.Width / 430)
+                              Text: |-
+                                =If(
+                                    CountRows(
+                                        Filter(
+                                            'Part Request Lines',
+                                            'Part Status' = 'Part Status (Part Request Lines)'.Received &&
+                                            'Service Material'.'Service Material' =
+                                                ThisItem.'Service Material'
+                                        )
+                                    ) > 0,
+                                    "PART RECEIVED",
+                                    "RECEIPT NOT CONFIRMED"
+                                )
+                              Width: =Parent.TemplateWidth - 24 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =122 * Max(1, App.Width / 430)
+                        - conMaterialActions:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              Fill: =varFDTheme.Surface
+                              Height: =52 * Max(1, App.Width / 430)
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =(4 * Max(1, App.Width / 430))
+                              LayoutJustifyContent: =LayoutJustifyContent.End
+                              PaddingBottom: =(8 * Max(1, App.Width / 430))
+                              PaddingLeft: =(8 * Max(1, App.Width / 430))
+                              PaddingRight: =(8 * Max(1, App.Width / 430))
+                              PaddingTop: =(8 * Max(1, App.Width / 430))
+                              Width: =Parent.TemplateWidth - 16 * Max(1, App.Width / 430)
+                              X: =1
+                              Y: =160 * Max(1, App.Width / 430)
+                            Children:
+                              - btnMaterialUsed:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =varFDTheme.Border
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                                    Fill: =RGBA(22, 101, 52, 1)
+                                    Font: =Font.'Open Sans'
+                                    Height: =40 * Max(1, App.Width / 430)
+                                    HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                                    HoverColor: =Self.Color
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                                    LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                                    OnSelect: |
+                                      =
+                                      IfError(
+                                          Patch(
+                                              'Part Dispositions',
+                                              Coalesce(
+                                                  LookUp(
+                                                      'Part Dispositions',
+                                                      'Service Material'.'Service Material' =
+                                                          ThisItem.'Service Material' &&
+                                                      Assignment.Assignment =
+                                                          varSelectedAssignment.Assignment
+                                                  ),
+                                                  Defaults('Part Dispositions')
+                                              ),
+                                              {
+                                                  'Disposition Name': ThisItem.'Part Number' & " - Used",
+                                                  'Service Material': ThisItem,
+                                                  'Service Request': varSelectedAssignment.'Service Request',
+                                                  Assignment: varSelectedAssignment,
+                                                  Technician: varCurrentTechnician,
+                                                  Disposition: 'Disposition (Part Dispositions)'.Used,
+                                                  'Disposition Date': Now(),
+                                                  'Replacement Required': false
+                                              }
+                                          ),
+                                          Notify(
+                                              "Unable to save USED disposition: " & FirstError.Message,
+                                              NotificationType.Error
+                                          ),
+                                          Refresh('Part Dispositions');
+                                          Notify(
+                                              "Part marked as installed.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                    PressedBorderColor: =Self.Fill
+                                    PressedColor: =Self.Fill
+                                    PressedFill: =Self.Color
+                                    Size: =11 * Max(1, App.Width / 430)
+                                    Text: ="USED"
+                                    Width: =82 * Max(1, App.Width / 430)
+                              - btnMaterialNotUsed:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =varFDTheme.Border
+                                    Color: =varFDTheme.Text
+                                    DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                                    Fill: =varFDTheme.SurfaceAlt
+                                    Font: =Font.'Open Sans'
+                                    Height: =40 * Max(1, App.Width / 430)
+                                    HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                                    HoverColor: =Self.Color
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    LayoutMinHeight: =(16 * Max(1, App.Width / 430))
+                                    LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                                    OnSelect: |
+                                      =
+                                      IfError(
+                                          Patch(
+                                              'Part Dispositions',
+                                              Coalesce(
+                                                  LookUp(
+                                                      'Part Dispositions',
+                                                      'Service Material'.'Service Material' =
+                                                          ThisItem.'Service Material' &&
+                                                      Assignment.Assignment =
+                                                          varSelectedAssignment.Assignment
+                                                  ),
+                                                  Defaults('Part Dispositions')
+                                              ),
+                                              {
+                                                  'Disposition Name': ThisItem.'Part Number' & " - Not Used",
+                                                  'Service Material': ThisItem,
+                                                  'Service Request': varSelectedAssignment.'Service Request',
+                                                  Assignment: varSelectedAssignment,
+                                                  Technician: varCurrentTechnician,
+                                                  Disposition: 'Disposition (Part Dispositions)'.'Not Used',
+                                                  'Disposition Date': Now(),
+                                                  'Replacement Required': false
+                                              }
+                                          ),
+                                          Notify(
+                                              "Unable to save NOT USED disposition: " & FirstError.Message,
+                                              NotificationType.Error
+                                          ),
+                                          Refresh('Part Dispositions');
+                                          Notify(
+                                              "Part marked as not used.",
+                                              NotificationType.Success
+                                          )
+                                      )
+                                    PressedBorderColor: =Self.Fill
+                                    PressedColor: =Self.Fill
+                                    PressedFill: =Self.Color
+                                    Size: =11 * Max(1, App.Width / 430)
+                                    Text: ="NOT USED"
+                                    Width: =106 * Max(1, App.Width / 430)
+                              - btnMaterialDOA:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =varFDTheme.Border
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                                    Fill: =RGBA(185, 28, 28, 1)
+                                    Font: =Font.'Open Sans'
+                                    Height: =40 * Max(1, App.Width / 430)
+                                    HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                                    HoverColor: =Self.Color
+                                    HoverFill: =ColorFade(Self.Fill, -10%)
+                                    OnSelect: |-
+                                      =Set(varDOAMaterial, ThisItem);
+                                      Navigate(DOAScreen, ScreenTransition.Fade)
+                                    PressedBorderColor: =Self.Fill
+                                    PressedColor: =Self.Fill
+                                    PressedFill: =Self.Color
+                                    Size: =11 * Max(1, App.Width / 430)
+                                    Text: ="DOA"
+                                    Width: =66 * Max(1, App.Width / 430)
+                                    X: =(40 * Max(1, App.Width / 430))
+                                    Y: =(28 * Max(1, App.Width / 430))
+                  - lblPartsOnJob:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30 * Max(1, App.Width / 430)
+                        Size: =15 * Max(1, App.Width / 430)
+                        Text: ="PARTS ON JOB"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =12 * Max(1, App.Width / 430)
+                  - lblPartsOnJobEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Height: =36 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="No parts recorded for this job."
+                        Visible: =IsEmpty(galServiceMaterials.AllItems)
+                        Width: =galServiceMaterials.Width - 24 * Max(1, App.Width / 430)
+                        X: =galServiceMaterials.X + 12 * Max(1, App.Width / 430)
+                        Y: =galServiceMaterials.Y + 8 * Max(1, App.Width / 430)
+      - navParts:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="Today"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height

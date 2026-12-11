@@ -1,0 +1,1402 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  PartRequestScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        ClearCollect(
+            colRequestedParts,
+            {
+                PartNumber: "",
+                Description: "",
+                Quantity: 1,
+                Vendor: "",
+                Notes: ""
+            }
+        );
+        Clear(colRequestedParts);
+        Set(varPartRequestSaving, false);
+        Set(varSavedPartRequest, Blank());
+        ClearCollect(
+            colSavedPartLines,
+            {
+                LineId: GUID(),
+                PartNumber: "",
+                SavedLineId: ""
+            }
+        );
+        Clear(colSavedPartLines)
+    Children:
+      - lblPartRequestTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            FontWeight: =FontWeight.Semibold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Request Parts"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =12 * Max(1, App.Width / 430)
+      - btnPartRequestBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =varFDTheme.SurfaceAlt
+            Font: =Font.'Open Sans'
+            Height: =44 * Max(1, App.Width / 430)
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: |
+              =
+              If(
+                  varPartRequestSaving,
+                  Notify(
+                      "Please wait for the request to finish saving.",
+                      NotificationType.Warning
+                  ),
+                  If(
+                      varPartRequestFromCompletion,
+                      Navigate(VisitCompletionScreen, ScreenTransition.Fade),
+                      Navigate(PartsScreen, ScreenTransition.Fade)
+                  )
+              )
+            PressedBorderColor: =Self.Fill
+            PressedFill: =Self.Fill
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Back"
+            Width: =112 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+      - conPartRequestScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =Max(0, btnSavePartRequest.Y - Self.Y - 12 * Max(1, App.Width / 430))
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =14 * Max(1, App.Width / 430)
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =24 * Max(1, App.Width / 430)
+            PaddingLeft: =24 * Max(1, App.Width / 430)
+            PaddingRight: =24 * Max(1, App.Width / 430)
+            PaddingTop: =8 * Max(1, App.Width / 430)
+            Width: =Parent.Width
+            Y: =126 * Max(1, App.Width / 430)
+          Children:
+            - lblPartsRequestJobNumber:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderColor: =varFDTheme.Border
+                  Color: =varFDTheme.Text
+                  Font: =Font.'Open Sans'
+                  Height: =38 * Max(1, App.Width / 430)
+                  Size: =14 * Max(1, App.Width / 430)
+                  Text: |-
+                    ="Parts Request • Job #" &
+                    Text(varSelectedAssignment.'Service Request'.'Service Request Number')
+                  Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  Wrap: =false
+                  X: =(24 * Max(1, App.Width / 430))
+                  Y: =(64 * Max(1, App.Width / 430))
+            - frmPartRequest:
+                Control: Form@2.4.4
+                Variant: Classic
+                Layout: Vertical
+                Properties:
+                  BorderColor: =varFDTheme.Border
+                  DataSource: ='Part Requests'
+                  DefaultMode: =FormMode.New
+                  FillPortions: =0
+                  Height: =116 * Max(1, App.Width / 430)
+                  Item: =Defaults('Part Requests')
+                  LayoutMinHeight: =116 * Max(1, App.Width / 430)
+                  NumberOfColumns: =1
+                  OnFailure: |-
+                    =Set(varPartRequestSaving, false);
+
+                    Notify(
+                        "Unable to save parts request: " & frmPartRequest.Error,
+                        NotificationType.Error
+                    )
+                  OnReset: =Reset(DataCardValue12)
+                  OnSuccess: |-
+                    =Set(
+                        varSavedPartRequest,
+                        frmPartRequest.LastSubmit
+                    );
+
+                    Clear(colPartSaveErrors);
+
+                    Select(btnSavePartLines)
+                  Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  X: =(40 * Max(1, App.Width / 430))
+                  Y: =(80 * Max(1, App.Width / 430))
+                Children:
+                  - Request Name_DataCard1:
+                      Control: TypedDataCard@1.0.7
+                      Variant: ClassicTextualEdit
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataField: ="arcom_requestname"
+                        Default: =ThisItem.'Request Name'
+                        DisplayName: =DataSourceInfo([@'Part Requests'],DataSourceInfo.DisplayName,arcom_requestname)
+                        MaxLength: =DataSourceInfo([@'Part Requests'], DataSourceInfo.MaxLength, arcom_requestname)
+                        Required: =true
+                        Update: =DataCardValue1.Text
+                        Visible: =false
+                        Width: =Parent.Width
+                        X: =0
+                        Y: =0
+                      Children:
+                        - lblDataCardDisplayName1:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldName
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =(34 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =(10 * Max(1, App.Width / 430))
+                        - DataCardValue1:
+                            Control: Classic/TextInput@2.3.2
+                            MetadataKey: FieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Default: |-
+                                ="PARTS - " &
+                                varSelectedAssignment.'Service Request'.'Service Request Number' &
+                                " - " &
+                                Text(Now(), "yyyymmdd-hhmm")
+                              DelayOutput: =true
+                              DisplayMode: =Parent.DisplayMode
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =42 * Max(1, App.Width / 430)
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              MaxLength: =Parent.MaxLength
+                              PaddingLeft: =(5 * Max(1, App.Width / 430))
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =lblDataCardDisplayName1.Y + lblDataCardDisplayName1.Height + (5 * Max(1, App.Width / 430))
+                        - lblDataCardErrorMessage1:
+                            Control: Label@2.5.1
+                            MetadataKey: ErrorMessage
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(10 * Max(1, App.Width / 430))
+                              Live: =Live.Assertive
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.Error
+                              Visible: =Parent.DisplayMode=DisplayMode.Edit
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =DataCardValue1.Y + DataCardValue1.Height
+                        - lblRequiredFieldStar1:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldRequired
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =lblDataCardDisplayName1.Height
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: ="*"
+                              Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                              Width: =(30 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              Y: =lblDataCardDisplayName1.Y
+                  - Requested Date_DataCard1:
+                      Control: TypedDataCard@1.0.7
+                      Variant: ClassicDateTimeEdit
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataField: ="arcom_requesteddate"
+                        Default: =ThisItem.'Requested Date'
+                        DisplayName: =DataSourceInfo([@'Part Requests'],DataSourceInfo.DisplayName,arcom_requesteddate)
+                        Required: =true
+                        Update: =If(Not IsBlank(DateValue1.SelectedDate), DateTime(Year(DateValue1.SelectedDate), Month(DateValue1.SelectedDate), Day(DateValue1.SelectedDate), Value(HourValue1.Selected.Value), Value(MinuteValue1.Selected.Value), 0))
+                        Visible: =false
+                        Width: =Parent.Width
+                        X: =0
+                        Y: =1
+                      Children:
+                        - lblDataCardDisplayName2:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldName
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =(34 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =(10 * Max(1, App.Width / 430))
+                        - DateValue1:
+                            Control: Classic/DatePicker@2.6.0
+                            MetadataKey: DateFieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              DisplayMode: =Parent.DisplayMode
+                              EndYear: =Year(Today())+100
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              IconBackground: =varFDTheme.Accent
+                              IconFill: =varFDTheme.OnAccent
+                              IsEditable: =true
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              Size: =13 * Max(1, App.Width / 430)
+                              StartYear: =1899
+                              Tooltip: =Parent.DisplayName
+                              Width: =(Parent.Width - (60 * Max(1, App.Width / 430))) / (2 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =lblDataCardDisplayName2.Y + lblDataCardDisplayName2.Height + (5 * Max(1, App.Width / 430))
+                        - HourValue1:
+                            Control: Classic/DropDown@2.3.1
+                            MetadataKey: HourFieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              ChevronBackground: =varFDTheme.Accent
+                              ChevronFill: =varFDTheme.OnAccent
+                              ChevronHoverBackground: =varFDTheme.Accent
+                              ChevronHoverFill: =varFDTheme.OnAccent
+                              Color: =varFDTheme.Text
+                              Default: =Text(Hour(Parent.Default),"00")
+                              DisplayMode: =Parent.DisplayMode
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =DateValue1.Height
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              Items: =["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23"]
+                              Items.Value: =Value
+                              PaddingBottom: =(5 * Max(1, App.Width / 430))
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              PaddingRight: =(5 * Max(1, App.Width / 430))
+                              PaddingTop: =(5 * Max(1, App.Width / 430))
+                              PressedColor: =varFDTheme.OnAccent
+                              PressedFill: =varFDTheme.Accent
+                              SelectionColor: =varFDTheme.OnAccent
+                              SelectionFill: =varFDTheme.Accent
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Width: =DateValue1.Width / (2 * Max(1, App.Width / 430)) - (10 * Max(1, App.Width / 430))
+                              X: =DateValue1.X + DateValue1.Width + (10 * Max(1, App.Width / 430))
+                              Y: =DateValue1.Y
+                        - lblSeparatorColon:
+                            Control: Label@2.5.1
+                            MetadataKey: HourMinuteSeparator
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Bold
+                              Height: =HourValue1.Height
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =":"
+                              Width: =(10 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =HourValue1.X + HourValue1.Width
+                              Y: =HourValue1.Y
+                        - MinuteValue1:
+                            Control: Classic/DropDown@2.3.1
+                            MetadataKey: MinuteFieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              ChevronBackground: =varFDTheme.Accent
+                              ChevronFill: =varFDTheme.OnAccent
+                              ChevronHoverBackground: =varFDTheme.Accent
+                              ChevronHoverFill: =varFDTheme.OnAccent
+                              Color: =varFDTheme.Text
+                              Default: =Text(Minute(Parent.Default),"00")
+                              DisplayMode: =Parent.DisplayMode
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =HourValue1.Height
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              Items: =["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59"]
+                              Items.Value: =Value
+                              PaddingBottom: =(5 * Max(1, App.Width / 430))
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              PaddingRight: =(5 * Max(1, App.Width / 430))
+                              PaddingTop: =(5 * Max(1, App.Width / 430))
+                              PressedColor: =varFDTheme.OnAccent
+                              PressedFill: =varFDTheme.Accent
+                              SelectionColor: =varFDTheme.OnAccent
+                              SelectionFill: =varFDTheme.Accent
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Width: =HourValue1.Width
+                              X: =HourValue1.X + HourValue1.Width + lblSeparatorColon.Width
+                              Y: =HourValue1.Y
+                        - lblDataCardErrorMessage2:
+                            Control: Label@2.5.1
+                            MetadataKey: ErrorMessage
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(10 * Max(1, App.Width / 430))
+                              Live: =Live.Assertive
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.Error
+                              Visible: =Parent.DisplayMode=DisplayMode.Edit
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =HourValue1.Y + HourValue1.Height
+                        - lblRequiredFieldStar2:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldRequired
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =lblDataCardDisplayName2.Height
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: ="*"
+                              Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                              Width: =(30 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              Y: =lblDataCardDisplayName2.Y
+                  - Request Reason_DataCard1:
+                      Control: TypedDataCard@1.0.7
+                      Variant: ClassicComboBoxOptionSetSingleEdit
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataField: ="arcom_requestreason"
+                        Default: =ThisItem.'Request Reason'
+                        DisplayName: =DataSourceInfo([@'Part Requests'],DataSourceInfo.DisplayName,arcom_requestreason)
+                        Height: =110 * Max(1, App.Width / 430)
+                        Required: =true
+                        Update: =DataCardValue9.Selected.Value
+                        Width: =Parent.Width
+                        X: =0
+                        Y: =2
+                      Children:
+                        - lblDataCardDisplayName3:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldName
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =(34 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =(10 * Max(1, App.Width / 430))
+                        - DataCardValue9:
+                            Control: Classic/ComboBox@2.4.0
+                            MetadataKey: FieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              ChevronBackground: =varFDTheme.Accent
+                              ChevronFill: =varFDTheme.OnAccent
+                              ChevronHoverBackground: =varFDTheme.Accent
+                              ChevronHoverFill: =varFDTheme.OnAccent
+                              Color: =varFDTheme.Text
+                              DefaultSelectedItems: =['Request Reason (Part Requests)'.'Initial Repair']
+                              DisplayMode: =Parent.DisplayMode
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =42 * Max(1, App.Width / 430)
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverColor: =RGBA(102, 182, 227, 1)
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              IsSearchable: =false
+                              Items: =Choices([@'Part Requests'].'Request Reason')
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              PressedColor: =varFDTheme.OnAccent
+                              PressedFill: =varFDTheme.Accent
+                              SelectMultiple: =false
+                              SelectionColor: =varFDTheme.OnAccent
+                              SelectionFill: =varFDTheme.Accent
+                              SelectionTagColor: =varFDTheme.Text
+                              SelectionTagFill: =varFDTheme.SurfaceAlt
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =lblDataCardDisplayName3.Y + lblDataCardDisplayName3.Height + (5 * Max(1, App.Width / 430))
+                        - lblDataCardErrorMessage3:
+                            Control: Label@2.5.1
+                            MetadataKey: ErrorMessage
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(10 * Max(1, App.Width / 430))
+                              Live: =Live.Assertive
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.Error
+                              Visible: =Parent.DisplayMode=DisplayMode.Edit
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =DataCardValue9.Y + DataCardValue9.Height
+                        - lblRequiredFieldStar3:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldRequired
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =lblDataCardDisplayName3.Height
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: ="*"
+                              Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                              Width: =(30 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              Y: =lblDataCardDisplayName3.Y
+                  - Request Status_DataCard1:
+                      Control: TypedDataCard@1.0.7
+                      Variant: ClassicComboBoxOptionSetSingleEdit
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataField: ="arcom_requeststatus"
+                        Default: =ThisItem.'Request Status'
+                        DisplayName: =DataSourceInfo([@'Part Requests'],DataSourceInfo.DisplayName,arcom_requeststatus)
+                        Required: =true
+                        Update: =DataCardValue10.Selected.Value
+                        Visible: =false
+                        Width: =Parent.Width
+                        X: =0
+                        Y: =3
+                      Children:
+                        - lblDataCardDisplayName4:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldName
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =(34 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =(10 * Max(1, App.Width / 430))
+                        - DataCardValue10:
+                            Control: Classic/ComboBox@2.4.0
+                            MetadataKey: FieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              ChevronBackground: =varFDTheme.Accent
+                              ChevronFill: =varFDTheme.OnAccent
+                              ChevronHoverBackground: =varFDTheme.Accent
+                              ChevronHoverFill: =varFDTheme.OnAccent
+                              Color: =varFDTheme.Text
+                              DefaultSelectedItems: =['Request Status (Part Requests)'.Requested]
+                              DisplayMode: =DisplayMode.View
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =42 * Max(1, App.Width / 430)
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              IsSearchable: =false
+                              Items: =Choices('Request Status (Part Requests)')
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              PressedColor: =varFDTheme.OnAccent
+                              PressedFill: =varFDTheme.Accent
+                              SelectMultiple: =false
+                              SelectionColor: =varFDTheme.OnAccent
+                              SelectionFill: =varFDTheme.Accent
+                              SelectionTagColor: =varFDTheme.Text
+                              SelectionTagFill: =varFDTheme.SurfaceAlt
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =lblDataCardDisplayName4.Y + lblDataCardDisplayName4.Height + (5 * Max(1, App.Width / 430))
+                        - lblDataCardErrorMessage4:
+                            Control: Label@2.5.1
+                            MetadataKey: ErrorMessage
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(10 * Max(1, App.Width / 430))
+                              Live: =Live.Assertive
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.Error
+                              Visible: =Parent.DisplayMode=DisplayMode.Edit
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =DataCardValue1(0 * Max(1, App.Width / 430)).Y + DataCardValue1(0 * Max(1, App.Width / 430)).Height
+                        - lblRequiredFieldStar4:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldRequired
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =lblDataCardDisplayName4.Height
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: ="*"
+                              Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                              Width: =(30 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              Y: =lblDataCardDisplayName4.Y
+                  - Service Request_DataCard1:
+                      Control: TypedDataCard@1.0.7
+                      Variant: ClassicComboBoxEdit
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataField: ="arcom_ServiceRequest"
+                        Default: =ThisItem.'Service Request'
+                        DisplayName: =DataSourceInfo([@'Part Requests'],DataSourceInfo.DisplayName,arcom_ServiceRequest)
+                        Required: =true
+                        Update: =varSelectedAssignment.'Service Request'
+                        Visible: =false
+                        Width: =Parent.Width
+                        X: =0
+                        Y: =4
+                      Children:
+                        - lblDataCardDisplayName5:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldName
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =(34 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =(10 * Max(1, App.Width / 430))
+                        - DataCardValue11:
+                            Control: Classic/ComboBox@2.4.0
+                            MetadataKey: FieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              ChevronBackground: =varFDTheme.Accent
+                              ChevronFill: =varFDTheme.OnAccent
+                              ChevronHoverBackground: =varFDTheme.Accent
+                              ChevronHoverFill: =varFDTheme.OnAccent
+                              Color: =varFDTheme.Text
+                              DefaultSelectedItems: |-
+                                =[
+                                    LookUp(
+                                        Choices([@'Part Requests'].'Service Request'),
+                                        'Service Request' =
+                                            varSelectedAssignment.'Service Request'.'Service Request'
+                                    )
+                                ]
+                              DisplayFields: =["arcom_servicerequestnumber"]
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =42 * Max(1, App.Width / 430)
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              Items: =Choices([@'Part Requests'].'Service Request')
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              PressedColor: =varFDTheme.OnAccent
+                              PressedFill: =varFDTheme.Accent
+                              SearchFields: =["arcom_servicerequestnumber"]
+                              SelectMultiple: =false
+                              SelectionColor: =varFDTheme.OnAccent
+                              SelectionFill: =varFDTheme.Accent
+                              SelectionTagColor: =varFDTheme.Text
+                              SelectionTagFill: =varFDTheme.SurfaceAlt
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Visible: =false
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =lblDataCardDisplayName5.Y + lblDataCardDisplayName5.Height + (5 * Max(1, App.Width / 430))
+                        - lblDataCardErrorMessage5:
+                            Control: Label@2.5.1
+                            MetadataKey: ErrorMessage
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(10 * Max(1, App.Width / 430))
+                              Live: =Live.Assertive
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.Error
+                              Visible: =Parent.DisplayMode=DisplayMode.Edit
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =DataCardValue1(1 * Max(1, App.Width / 430)).Y + DataCardValue1(1 * Max(1, App.Width / 430)).Height
+                        - lblRequiredFieldStar5:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldRequired
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =lblDataCardDisplayName5.Height
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: ="*"
+                              Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                              Width: =(30 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              Y: =lblDataCardDisplayName5.Y
+                        - lblSelectedServiceRequestNumber:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =varSelectedAssignment.'Service Request'.'Service Request Number'
+                              X: =(40 * Max(1, App.Width / 430))
+                              Y: =(40 * Max(1, App.Width / 430))
+                  - Requested By_DataCard1:
+                      Control: TypedDataCard@1.0.7
+                      Variant: ClassicComboBoxEdit
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataField: ="arcom_RequestedBy"
+                        Default: =ThisItem.'Requested By'
+                        DisplayMode: =DisplayMode.Edit
+                        DisplayName: =DataSourceInfo([@'Part Requests'],DataSourceInfo.DisplayName,arcom_RequestedBy)
+                        Required: =true
+                        Update: =DataCardValue12.Selected
+                        Visible: =false
+                        Width: =Parent.Width
+                        X: =0
+                        Y: =5
+                      Children:
+                        - lblDataCardDisplayName6:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldName
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =(34 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =(10 * Max(1, App.Width / 430))
+                        - DataCardValue12:
+                            Control: Classic/ComboBox@2.4.0
+                            MetadataKey: FieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              ChevronBackground: =varFDTheme.Accent
+                              ChevronFill: =varFDTheme.OnAccent
+                              ChevronHoverBackground: =varFDTheme.Accent
+                              ChevronHoverFill: =varFDTheme.OnAccent
+                              Color: =varFDTheme.Text
+                              DefaultSelectedItems: |-
+                                =[
+                                    LookUp(
+                                        Choices([@'Part Requests'].'Requested By'),
+                                        Technician = varCurrentTechnician.Technician
+                                    )
+                                ]
+                              DisplayFields: =["arcom_technicianname"]
+                              DisplayMode: =DisplayMode.View
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =42 * Max(1, App.Width / 430)
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              Items: =Choices([@'Part Requests'].'Requested By')
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              PressedColor: =varFDTheme.OnAccent
+                              PressedFill: =varFDTheme.Accent
+                              SearchFields: =["arcom_technicianname"]
+                              SelectMultiple: =false
+                              SelectionColor: =varFDTheme.OnAccent
+                              SelectionFill: =varFDTheme.Accent
+                              SelectionTagColor: =varFDTheme.Text
+                              SelectionTagFill: =varFDTheme.SurfaceAlt
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =lblDataCardDisplayName6.Y + lblDataCardDisplayName6.Height + (5 * Max(1, App.Width / 430))
+                        - lblDataCardErrorMessage6:
+                            Control: Label@2.5.1
+                            MetadataKey: ErrorMessage
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(10 * Max(1, App.Width / 430))
+                              Live: =Live.Assertive
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.Error
+                              Visible: =Parent.DisplayMode=DisplayMode.Edit
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =DataCardValue1(2 * Max(1, App.Width / 430)).Y + DataCardValue1(2 * Max(1, App.Width / 430)).Height
+                        - lblRequiredFieldStar6:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldRequired
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =lblDataCardDisplayName6.Height
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: ="*"
+                              Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                              Width: =(30 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              Y: =lblDataCardDisplayName6.Y
+                  - Assignment_DataCard1:
+                      Control: TypedDataCard@1.0.7
+                      Variant: ClassicComboBoxEdit
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        DataField: ="arcom_Assignment"
+                        Default: =ThisItem.Assignment
+                        DisplayName: =DataSourceInfo([@'Part Requests'],DataSourceInfo.DisplayName,arcom_Assignment)
+                        Required: =false
+                        Update: |
+                          =
+                          varSelectedAssignment
+                        Visible: =false
+                        Width: =Parent.Width
+                        X: =0
+                        Y: =6
+                      Children:
+                        - DataCardKey2:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldName
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =(34 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =(10 * Max(1, App.Width / 430))
+                        - DataCardValue3:
+                            Control: Classic/ComboBox@2.4.0
+                            MetadataKey: FieldValue
+                            Properties:
+                              BorderColor: =varFDTheme.Border
+                              ChevronBackground: =varFDTheme.Accent
+                              ChevronFill: =varFDTheme.OnAccent
+                              ChevronHoverBackground: =varFDTheme.Accent
+                              ChevronHoverFill: =varFDTheme.OnAccent
+                              Color: =varFDTheme.Text
+                              DefaultSelectedItems: =Parent.Default
+                              DisplayMode: =Parent.DisplayMode
+                              Fill: =varFDTheme.Surface
+                              Font: =Font.'Open Sans'
+                              Height: =42 * Max(1, App.Width / 430)
+                              HoverBorderColor: =varFDTheme.Accent
+                              HoverFill: =varFDTheme.SurfaceAlt
+                              Items: =Choices([@'Part Requests'].Assignment)
+                              PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, (5 * Max(1, App.Width / 430)), (0 * Max(1, App.Width / 430)))
+                              PressedColor: =varFDTheme.OnAccent
+                              PressedFill: =varFDTheme.Accent
+                              SelectMultiple: =false
+                              SelectionColor: =varFDTheme.OnAccent
+                              SelectionFill: =varFDTheme.Accent
+                              SelectionTagColor: =varFDTheme.Text
+                              SelectionTagFill: =varFDTheme.SurfaceAlt
+                              Size: =13 * Max(1, App.Width / 430)
+                              Tooltip: =Parent.DisplayName
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =DataCardKey2.Y + DataCardKey2.Height + (5 * Max(1, App.Width / 430))
+                        - ErrorMessage2:
+                            Control: Label@2.5.1
+                            MetadataKey: ErrorMessage
+                            Properties:
+                              AutoHeight: =true
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =(10 * Max(1, App.Width / 430))
+                              Live: =Live.Assertive
+                              PaddingBottom: =(0 * Max(1, App.Width / 430))
+                              PaddingLeft: =(0 * Max(1, App.Width / 430))
+                              PaddingRight: =(0 * Max(1, App.Width / 430))
+                              PaddingTop: =(0 * Max(1, App.Width / 430))
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: =Parent.Error
+                              Visible: =Parent.DisplayMode=DisplayMode.Edit
+                              Width: =Parent.Width - (60 * Max(1, App.Width / 430))
+                              X: =(30 * Max(1, App.Width / 430))
+                              Y: =DataCardValue3.Y + DataCardValue3.Height
+                        - StarVisible2:
+                            Control: Label@2.5.1
+                            MetadataKey: FieldRequired
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =varFDTheme.Border
+                              Color: =varFDTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =DataCardKey2.Height
+                              Size: =12 * Max(1, App.Width / 430)
+                              Text: ="*"
+                              Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                              Width: =(30 * Max(1, App.Width / 430))
+                              Wrap: =false
+                              Y: =DataCardKey2.Y
+            - conPartEntry:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =varFDTheme.Surface
+                  FillPortions: =0
+                  Height: =632 * Max(1, App.Width / 430)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =632 * Max(1, App.Width / 430)
+                  PaddingBottom: =(12 * Max(1, App.Width / 430))
+                  PaddingLeft: =12 * Max(1, App.Width / 430)
+                  PaddingRight: =12 * Max(1, App.Width / 430)
+                  PaddingTop: =(12 * Max(1, App.Width / 430))
+                  Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  X: =(24 * Max(1, App.Width / 430))
+                  Y: =(340 * Max(1, App.Width / 430))
+                Children:
+                  - lblPartNumber:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =24 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =24 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        PaddingLeft: =(4 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Part Number"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  - txtRequestedPartNumber:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =""
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        Fill: =varFDTheme.Surface
+                        FocusedBorderColor: =RGBA(59, 130, 246, 1)
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HintText: ="Enter part number"
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  - lblPartDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =24 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =24 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        PaddingLeft: =(4 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Part Description"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  - txtRequestedPartDescription:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =""
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HintText: ="Enter part description"
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  - lblPartQuantity:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =24 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =24 * Max(1, App.Width / 430)
+                        PaddingLeft: =(4 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Quantity"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        X: =(40 * Max(1, App.Width / 430))
+                        Y: =(40 * Max(1, App.Width / 430))
+                  - txtRequestedPartQuantity:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: ="1"
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Format: =TextFormat.Number
+                        Height: =44 * Max(1, App.Width / 430)
+                        HintText: ="Quantity"
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        X: =(40 * Max(1, App.Width / 430))
+                        Y: =(40 * Max(1, App.Width / 430))
+                  - lblPartVendor:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =24 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =24 * Max(1, App.Width / 430)
+                        PaddingLeft: =(4 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Vendor (Optional)"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        X: =(40 * Max(1, App.Width / 430))
+                        Y: =(40 * Max(1, App.Width / 430))
+                  - txtRequestedPartVendor:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HintText: ="Vendor (optional)"
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  - lblPartNotes:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =24 * Max(1, App.Width / 430)
+                        LayoutMinHeight: =24 * Max(1, App.Width / 430)
+                        PaddingLeft: =(4 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: ="Notes (Optional)"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                        X: =(40 * Max(1, App.Width / 430))
+                        Y: =(40 * Max(1, App.Width / 430))
+                  - txtRequestedPartNotes:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =70 * Max(1, App.Width / 430)
+                        HintText: ="Notes (optional)"
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        LayoutMinHeight: =70 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        Mode: =TextMode.MultiLine
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  - btnAddPart:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.OnAccent
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =varFDTheme.Accent
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        LayoutMinHeight: =44 * Max(1, App.Width / 430)
+                        LayoutMinWidth: =(16 * Max(1, App.Width / 430))
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtRequestedPartNumber.Text)) ||
+                              IsBlank(Trim(txtRequestedPartDescription.Text)) ||
+                              !IsNumeric(txtRequestedPartQuantity.Text) ||
+                              Value(txtRequestedPartQuantity.Text) < 1 ||
+                              Mod(Value(txtRequestedPartQuantity.Text), 1) <> 0,
+
+                              Notify(
+                                  "Enter a part number, description, and valid whole-number quantity.",
+                                  NotificationType.Warning
+                              ),
+
+                              Collect(
+                                  colRequestedParts,
+                                  {
+                                      LineId: GUID(),
+                                      PartNumber: Trim(txtRequestedPartNumber.Text),
+                                      Description: Trim(txtRequestedPartDescription.Text),
+                                      Quantity: Value(txtRequestedPartQuantity.Text),
+                                      Vendor: Trim(txtRequestedPartVendor.Text),
+                                      Notes: Trim(txtRequestedPartNotes.Text)
+                                  }
+                              );
+                              Reset(txtRequestedPartNumber);
+                              Reset(txtRequestedPartDescription);
+                              Reset(txtRequestedPartQuantity);
+                              Reset(txtRequestedPartVendor);
+                              Reset(txtRequestedPartNotes);
+                              Notify("Part added to request", NotificationType.Success)
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =Self.Fill
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Add Part"
+                        Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+            - galRequestedParts:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderColor: =varFDTheme.Border
+                  FillPortions: =0
+                  Height: =If(IsEmpty(Self.AllItems), 0, Min(CountRows(Self.AllItems) * 112, 336)) * Max(1, App.Width / 430)
+                  Items: =colRequestedParts
+                  LayoutMinHeight: =0
+                  TemplateFill: =varFDTheme.Surface
+                  TemplatePadding: =(4 * Max(1, App.Width / 430))
+                  TemplateSize: =104 * Max(1, App.Width / 430)
+                  Width: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                  X: =conPartEntry.X
+                  Y: =conPartEntry.Y + conPartEntry.Height + (12 * Max(1, App.Width / 430))
+                Children:
+                  - lblPartNumberDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =52 * Max(1, App.Width / 430)
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =(0 * Max(1, App.Width / 430))
+                        PaddingLeft: =(0 * Max(1, App.Width / 430))
+                        PaddingRight: =(0 * Max(1, App.Width / 430))
+                        PaddingTop: =(0 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: =ThisItem.PartNumber & " — " & ThisItem.Description
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.TemplateWidth - 112 * Max(1, App.Width / 430)
+                        X: =1
+                        Y: =8 * Max(1, App.Width / 430)
+                  - lblPartQuantityDisplay:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =24 * Max(1, App.Width / 430)
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =(0 * Max(1, App.Width / 430))
+                        PaddingLeft: =(0 * Max(1, App.Width / 430))
+                        PaddingRight: =(0 * Max(1, App.Width / 430))
+                        PaddingTop: =(0 * Max(1, App.Width / 430))
+                        Size: =12 * Max(1, App.Width / 430)
+                        Text: |-
+                          ="Qty: " & Text(ThisItem.Quantity)
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.TemplateWidth - 112 * Max(1, App.Width / 430)
+                        Wrap: =false
+                        X: =1
+                        Y: =64 * Max(1, App.Width / 430)
+                  - NextArrow2:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: =Self.Tooltip
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.TextMuted
+                        DisabledBorderColor: =RGBA(56, 56, 56, 1)
+                        DisabledColor: =RGBA(119, 119, 119, 1)
+                        Height: =(50 * Max(1, App.Width / 430))
+                        Icon: =Icon.ChevronRight
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =(16 * Max(1, App.Width / 430))
+                        PaddingLeft: =(16 * Max(1, App.Width / 430))
+                        PaddingRight: =(16 * Max(1, App.Width / 430))
+                        PaddingTop: =(16 * Max(1, App.Width / 430))
+                        Tooltip: ="View item details"
+                        Width: =1
+                        Y: =(Parent.TemplateHeight / (2 * Max(1, App.Width / 430))) - (Self.Height / (2 * Max(1, App.Width / 430)))
+                  - Separator4:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Fill: =varFDTheme.Background
+                        Height: =(8 * Max(1, App.Width / 430))
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        Y: =Parent.TemplateHeight - Self.Height
+                  - Rectangle2:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Fill: =varFDTheme.Border
+                        Height: =Parent.TemplateHeight - Separator4.Height
+                        OnSelect: =Select(Parent)
+                        Visible: =ThisItem.IsSelected
+                        Width: =1
+                  - btnRemoveRequestedPart:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =Color.White
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =RGBA(153,27,27,1)
+                        Font: =Font.'Open Sans'
+                        Height: =40 * Max(1, App.Width / 430)
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |-
+                          =Remove(
+                              colRequestedParts,
+                              ThisItem
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =Self.Fill
+                        Size: =11 * Max(1, App.Width / 430)
+                        Text: ="Remove"
+                        Width: =90 * Max(1, App.Width / 430)
+                        Y: =(Parent.TemplateHeight - Self.Height) / (2 * Max(1, App.Width / 430))
+            - lblPartRequestEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =varFDTheme.TextMuted
+                  Height: =44 * Max(1, App.Width / 430)
+                  Size: =13 * Max(1, App.Width / 430)
+                  Text: ="No parts added yet."
+                  Visible: =IsEmpty(colRequestedParts)
+      - btnSavePartLines:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.OnAccent
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =varFDTheme.Accent
+            Font: =Font.'Open Sans'
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: "=ForAll(\r\n    Filter(\r\n        colRequestedParts As requested,\r\n        IsBlank(\r\n            LookUp(\r\n                colSavedPartLines,\r\n                LineId = requested.LineId\r\n            )\r\n        )\r\n    ) As part,\r\n    IfError(\r\n        With(\r\n            {\r\n                savedLine: Patch(\r\n                    'Part Request Lines',\r\n                    Defaults('Part Request Lines'),\r\n                    {\r\n                        'Part Request': varSavedPartRequest,\r\n                        'Part Request Lines Name': part.PartNumber,\r\n                        'Part Number': part.PartNumber,\r\n                        Description: part.Description,\r\n                        Quantity: part.Quantity,\r\n                        Vendor: part.Vendor,\r\n                        Notes: part.Notes\r\n                    }\r\n                )\r\n            },\r\n            Collect(\r\n                colSavedPartLines,\r\n                {\r\n                    PartNumber: part.PartNumber,\r\n                    LineId: part.LineId\r\n                }\r\n            )\r\n        ),\r\n        Collect(\r\n            colPartSaveErrors,\r\n            {\r\n                PartNumber: part.PartNumber,\r\n                ErrorMessage: FirstError.Message\r\n            }\r\n        )\r\n    )\r\n);\r\nIf(\r\n    IsEmpty(colPartSaveErrors) &&\r\n    CountRows(colSavedPartLines) = CountRows(colRequestedParts),\r\n\r\n    Notify(\r\n        \"Parts request and all parts saved successfully.\",\r\n        NotificationType.Success\r\n    );\r\n    Set(varPartRequestSaving, false);\r\n    \r\n    If(\r\n    varPartRequestFromCompletion,\r\n    Navigate(VisitCompletionScreen, ScreenTransition.Fade),\r\n    Navigate(PartsScreen, ScreenTransition.Fade)\r\n),\r\n\r\n    Set(varPartRequestSaving, false);\r\n    Notify(\r\n        \"Some parts could not be saved. The request has been retained for retry.\",\r\n        NotificationType.Error\r\n    )\r\n)"
+            PressedBorderColor: =Self.Fill
+            PressedFill: =Self.Fill
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Save Part Lines"
+            Visible: =false
+            X: =(40 * Max(1, App.Width / 430))
+            Y: =(40 * Max(1, App.Width / 430))
+      - btnRetryPartLines:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =varFDTheme.SurfaceAlt
+            Font: =Font.'Open Sans'
+            Height: =46 * Max(1, App.Width / 430)
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: |-
+              =If(
+                  !varPartRequestSaving &&
+                  !IsBlank(varSavedPartRequest),
+                  Set(varPartRequestSaving, true);
+                  Clear(colPartSaveErrors);
+                  Select(btnSavePartLines)
+              )
+            PressedBorderColor: =Self.Fill
+            PressedFill: =Self.Fill
+            Size: =11 * Max(1, App.Width / 430)
+            Text: ="Retry Failed Parts"
+            Visible: |-
+              =!IsBlank(varSavedPartRequest) &&
+              CountRows(colSavedPartLines) < CountRows(colRequestedParts)
+            Width: =(Parent.Width - 60 * Max(1, App.Width / 430)) / 2
+            X: =24 * Max(1, App.Width / 430)
+            Y: =btnSavePartRequest.Y
+      - btnSavePartRequest:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.OnAccent
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            DisplayMode: |-
+              =If(
+                  varPartRequestSaving,
+                  DisplayMode.Disabled,
+                  DisplayMode.Edit
+              )
+            Fill: =varFDTheme.Accent
+            Font: =Font.'Open Sans'
+            Height: =46 * Max(1, App.Width / 430)
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: |-
+              =If(
+                  !varPartRequestSaving,
+                  If(
+                      CountRows(colRequestedParts) = 0,
+                      Notify(
+                          "Add at least one part before submitting the request.",
+                          NotificationType.Warning
+                      ),
+                      If(
+                          !IsBlank(varSavedPartRequest),
+                          Notify(
+                              "This request was already created. Do not submit it again.",
+                              NotificationType.Warning
+                          ),
+                          Set(varPartRequestSaving, true);
+                          SubmitForm(frmPartRequest)
+                      )
+                  )
+              )
+            PressedBorderColor: =Self.Fill
+            PressedFill: =Self.Fill
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Save Request"
+            Width: =If(btnRetryPartLines.Visible, (Parent.Width - 60 * Max(1, App.Width / 430)) / 2, Parent.Width - 48 * Max(1, App.Width / 430))
+            X: =If(btnRetryPartLines.Visible, Parent.Width / 2 + 6 * Max(1, App.Width / 430), 24 * Max(1, App.Width / 430))
+            Y: =navPartRequest.Y - Self.Height - 12 * Max(1, App.Width / 430)
+      - navPartRequest:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="Today"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height

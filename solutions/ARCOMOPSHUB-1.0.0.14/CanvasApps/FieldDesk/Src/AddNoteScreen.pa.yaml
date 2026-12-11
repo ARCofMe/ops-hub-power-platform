@@ -1,0 +1,223 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  AddNoteScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}))
+    Children:
+      - lblANHeader:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Add Note"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =12 * Max(1, App.Width / 430)
+      - btnANBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Font: =Font.'Open Sans'
+            Height: =44 * Max(1, App.Width / 430)
+            HoverColor: =Self.Color
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: =Back()
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="‹ Back"
+            Width: =110 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+      - conAddNoteScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =Max(0, navAddNote.Y - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Parent.Width
+            Y: =126 * Max(1, App.Width / 430)
+          Children:
+            - conAddNoteContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =510 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =0
+                  Width: =Parent.Width
+                Children:
+                  - lblANJob:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Height: =34 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: |-
+                          =If(IsBlank(varSelectedServiceRequest), "No job selected", "SR #" & Text(varSelectedServiceRequest.'Service Request Number'))
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =8 * Max(1, App.Width / 430)
+                  - lblANType:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="NOTE TYPE"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =54 * Max(1, App.Width / 430)
+                  - drpNoteType_1:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        ChevronBackground: =varFDTheme.Accent
+                        ChevronFill: =varFDTheme.OnAccent
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        Items: =Choices('Technician Notes'.'Note Type')
+                        Items.Value: =Value
+                        SelectionColor: =varFDTheme.OnAccent
+                        SelectionFill: =varFDTheme.Accent
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =88 * Max(1, App.Width / 430)
+                  - lblANBody:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="VISIT NOTES"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =148 * Max(1, App.Width / 430)
+                  - txtNote_1:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =""
+                        EnableSpellCheck: =true
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =240 * Max(1, App.Width / 430)
+                        HintText: ="Document diagnosis, tests performed, findings, and next steps..."
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        Mode: =TextMode.MultiLine
+                        Size: =14 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =182 * Max(1, App.Width / 430)
+                  - btnANCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Fill: =varFDTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: =Back()
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Cancel"
+                        Width: =(Parent.Width - 60 * Max(1, App.Width / 430)) / 2
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =438 * Max(1, App.Width / 430)
+                  - btnSaveNote_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.OnAccent
+                        Fill: =varFDTheme.Accent
+                        Font: =Font.'Open Sans'
+                        Height: =44 * Max(1, App.Width / 430)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtNote_1.Text)),
+                              Notify(
+                                  "Enter a note before saving.",
+                                  NotificationType.Warning
+                              ),
+                              IfError(
+                                  Patch(
+                                      'Technician Notes',
+                                      Defaults('Technician Notes'),
+                                      {
+                                          'Note Title':
+                                              varSelectedServiceRequest.'Service Request Number' &
+                                              " - " &
+                                              Text(Now(), "mm/dd/yyyy h:mm AM/PM"),
+                                          'Service Request': varSelectedServiceRequest,
+                                          Assignment: varSelectedAssignment,
+                                          Technician: varCurrentTechnician,
+                                          'Note Text': txtNote_1.Text,
+                                          'Note Type': drpNoteType_1.Selected.Value
+                                      }
+                                  ),
+                                  Notify(
+                                      "Unable to save note: " & FirstError.Message,
+                                      NotificationType.Error
+                                  ),
+                                  Notify(
+                                      "Note saved successfully.",
+                                      NotificationType.Success
+                                  );
+                                  Refresh('Technician Notes');
+                                  Reset(txtNote_1);
+                                  Reset(drpNoteType_1);
+                                  Back()
+                              )
+                          )
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Save Note"
+                        Width: =btnANCancel.Width
+                        X: =btnANCancel.X + btnANCancel.Width + 12 * Max(1, App.Width / 430)
+                        Y: =btnANCancel.Y
+      - navAddNote:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="Today"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height

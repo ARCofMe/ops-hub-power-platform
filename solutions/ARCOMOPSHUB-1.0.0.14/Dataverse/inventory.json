@@ -1,0 +1,484 @@
+{
+  "tables": [
+    "Account",
+    "arcom_Assignment",
+    "arcom_JobException",
+    "arcom_JobPhoto",
+    "arcom_PartDisposition",
+    "arcom_PartRequest",
+    "arcom_PartRequestLines",
+    "arcom_ServiceMaterial",
+    "arcom_ServiceRequest",
+    "arcom_ServiceRequestContact",
+    "arcom_ServiceRequestTags",
+    "arcom_ServiceTags",
+    "arcom_ServiceWaivers",
+    "arcom_Technician",
+    "arcom_TechnicianNote",
+    "arcom_TechnicianZoneAssignment",
+    "arcom_Visit",
+    "Contact",
+    "cr746_InventoryLots",
+    "cr746_LocationContact",
+    "cr746_PurchaseOrder",
+    "cr746_PurchaseOrderLine",
+    "cr746_PurchaseReceipt",
+    "cr746_ReadinessBlocker",
+    "cr746_RoutePlace",
+    "cr746_ServiceLocation",
+    "cr746_ServiceTerritory",
+    "cr746_ServiceZone",
+    "cr746_StockAllocations",
+    "cr746_Suppliers",
+    "cr746_TechnicianRouteDay",
+    "cr746_VehicleAssignments",
+    "cr746_VehicleIssues",
+    "cr746_VehicleMaintenanceRecords",
+    "cr746_VehicleMileageLogs",
+    "cr746_Vehicles",
+    "SystemUser"
+  ],
+  "partsDeskNavigation": [
+    {
+      "Id": "area_f98d3813"
+    },
+    {
+      "Id": "group_596157ca"
+    },
+    {
+      "Id": "subarea_dbef27ce",
+      "Entity": "arcom_partrequest"
+    },
+    {
+      "Id": "subarea_0e81fe54",
+      "Entity": "arcom_servicematerial"
+    },
+    {
+      "Id": "subarea_1f8c8853",
+      "Entity": "cr746_purchaseorder"
+    },
+    {
+      "Id": "subarea_f599aeb6",
+      "Entity": "cr746_purchaseorderline"
+    },
+    {
+      "Id": "subarea_e6381594",
+      "Entity": "cr746_purchasereceipt"
+    }
+  ],
+  "purchasingTables": {
+    "cr746_PurchaseOrder": {
+      "columns": [
+        {
+          "name": "cr746_Notes",
+          "type": "ntext",
+          "required": "none"
+        },
+        {
+          "name": "cr746_OrderDate",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "cr746_OrderStatus",
+          "type": "picklist",
+          "required": "required"
+        },
+        {
+          "name": "cr746_PurchaseOrderId",
+          "type": "primarykey",
+          "required": "systemrequired"
+        },
+        {
+          "name": "cr746_PurchaseOrderNumber",
+          "type": "nvarchar",
+          "required": "required"
+        },
+        {
+          "name": "cr746_Supplier",
+          "type": "lookup",
+          "required": "required"
+        },
+        {
+          "name": "cr746_SupplierOrderNumber",
+          "type": "nvarchar",
+          "required": "none"
+        },
+        {
+          "name": "CreatedBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "CreatedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "CreatedOnBehalfBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "ImportSequenceNumber",
+          "type": "int",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedOnBehalfBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OverriddenCreatedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "OwnerId",
+          "type": "owner",
+          "required": "systemrequired"
+        },
+        {
+          "name": "OwningBusinessUnit",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OwningTeam",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OwningUser",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "statecode",
+          "type": "state",
+          "required": "systemrequired"
+        },
+        {
+          "name": "statuscode",
+          "type": "status",
+          "required": "none"
+        },
+        {
+          "name": "TimeZoneRuleVersionNumber",
+          "type": "int",
+          "required": "none"
+        },
+        {
+          "name": "UTCConversionTimeZoneCode",
+          "type": "int",
+          "required": "none"
+        }
+      ],
+      "formCount": 3,
+      "viewCount": 7,
+      "subgrids": [
+        "Subgrid_new_1"
+      ]
+    },
+    "cr746_PurchaseOrderLine": {
+      "columns": [
+        {
+          "name": "cr746_ExpectedArrival",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "cr746_LineStatus",
+          "type": "picklist",
+          "required": "required"
+        },
+        {
+          "name": "cr746_PurchaseOrder",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "cr746_PurchaseOrderLineId",
+          "type": "primarykey",
+          "required": "systemrequired"
+        },
+        {
+          "name": "cr746_PurchaseOrderLineNumber",
+          "type": "nvarchar",
+          "required": "required"
+        },
+        {
+          "name": "cr746_QuantityOrdered",
+          "type": "int",
+          "required": "required"
+        },
+        {
+          "name": "cr746_ServiceMaterial",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "cr746_SupplierDescription",
+          "type": "nvarchar",
+          "required": "none"
+        },
+        {
+          "name": "cr746_SupplierPartNumber",
+          "type": "nvarchar",
+          "required": "none"
+        },
+        {
+          "name": "cr746_UnitCost",
+          "type": "money",
+          "required": "none"
+        },
+        {
+          "name": "cr746_unitcost_Base",
+          "type": "money",
+          "required": "none"
+        },
+        {
+          "name": "CreatedBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "CreatedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "CreatedOnBehalfBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "ExchangeRate",
+          "type": "decimal",
+          "required": "none"
+        },
+        {
+          "name": "ImportSequenceNumber",
+          "type": "int",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedOnBehalfBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OverriddenCreatedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "OwnerId",
+          "type": "owner",
+          "required": "systemrequired"
+        },
+        {
+          "name": "OwningBusinessUnit",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OwningTeam",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OwningUser",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "statecode",
+          "type": "state",
+          "required": "systemrequired"
+        },
+        {
+          "name": "statuscode",
+          "type": "status",
+          "required": "none"
+        },
+        {
+          "name": "TimeZoneRuleVersionNumber",
+          "type": "int",
+          "required": "none"
+        },
+        {
+          "name": "TransactionCurrencyId",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "UTCConversionTimeZoneCode",
+          "type": "int",
+          "required": "none"
+        }
+      ],
+      "formCount": 3,
+      "viewCount": 7,
+      "subgrids": []
+    },
+    "cr746_PurchaseReceipt": {
+      "columns": [
+        {
+          "name": "cr746_InvoiceNumber",
+          "type": "nvarchar",
+          "required": "none"
+        },
+        {
+          "name": "cr746_Notes",
+          "type": "ntext",
+          "required": "none"
+        },
+        {
+          "name": "cr746_PackingSlipNumber",
+          "type": "nvarchar",
+          "required": "none"
+        },
+        {
+          "name": "cr746_PurchaseOrderLine",
+          "type": "lookup",
+          "required": "required"
+        },
+        {
+          "name": "cr746_PurchaseReceiptId",
+          "type": "primarykey",
+          "required": "systemrequired"
+        },
+        {
+          "name": "cr746_QuantityAccepted",
+          "type": "int",
+          "required": "required"
+        },
+        {
+          "name": "cr746_QuantityRejected",
+          "type": "int",
+          "required": "required"
+        },
+        {
+          "name": "cr746_ReceiptNumber",
+          "type": "nvarchar",
+          "required": "required"
+        },
+        {
+          "name": "cr746_ReceivedBy",
+          "type": "lookup",
+          "required": "required"
+        },
+        {
+          "name": "cr746_ReceivedOn",
+          "type": "datetime",
+          "required": "required"
+        },
+        {
+          "name": "CreatedBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "CreatedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "CreatedOnBehalfBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "ImportSequenceNumber",
+          "type": "int",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "ModifiedOnBehalfBy",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OverriddenCreatedOn",
+          "type": "datetime",
+          "required": "none"
+        },
+        {
+          "name": "OwnerId",
+          "type": "owner",
+          "required": "systemrequired"
+        },
+        {
+          "name": "OwningBusinessUnit",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OwningTeam",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "OwningUser",
+          "type": "lookup",
+          "required": "none"
+        },
+        {
+          "name": "statecode",
+          "type": "state",
+          "required": "systemrequired"
+        },
+        {
+          "name": "statuscode",
+          "type": "status",
+          "required": "none"
+        },
+        {
+          "name": "TimeZoneRuleVersionNumber",
+          "type": "int",
+          "required": "none"
+        },
+        {
+          "name": "UTCConversionTimeZoneCode",
+          "type": "int",
+          "required": "none"
+        }
+      ],
+      "formCount": 3,
+      "viewCount": 7,
+      "subgrids": []
+    }
+  }
+}

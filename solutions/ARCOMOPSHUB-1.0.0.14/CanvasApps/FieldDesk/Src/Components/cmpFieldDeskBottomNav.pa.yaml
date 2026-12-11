@@ -1,0 +1,236 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+ComponentDefinitions:
+  cmpFieldDeskBottomNav:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      AccentColor:
+        PropertyKind: Input
+        Description: Selected item
+        DataType: Color
+        Default: =RGBA(96, 165, 250, 1)
+      ActiveTab:
+        PropertyKind: Input
+        Description: Today, Truck Stock, or More
+        DataType: Text
+        Default: ="Today"
+      BorderColor:
+        PropertyKind: Input
+        Description: Top divider
+        DataType: Color
+        Default: =RGBA(51, 65, 85, 1)
+      MoreDestination:
+        PropertyKind: Input
+        Description: Destination screen supplied by the host
+        DataType: Screen
+        Default: =App.ActiveScreen
+      SizeFactor:
+        PropertyKind: Input
+        Description: Host phone scale; use Max(1, App.Width / 430)
+        DataType: Number
+        Default: =1
+      SurfaceColor:
+        PropertyKind: Input
+        Description: Navigation background
+        DataType: Color
+        Default: =RGBA(17, 24, 39, 1)
+      TextColor:
+        PropertyKind: Input
+        Description: Inactive text and icons
+        DataType: Color
+        Default: =RGBA(203, 213, 225, 1)
+      TodayDestination:
+        PropertyKind: Input
+        Description: Destination screen supplied by the host
+        DataType: Screen
+        Default: =App.ActiveScreen
+      TruckStockDestination:
+        PropertyKind: Input
+        Description: Destination screen supplied by the host
+        DataType: Screen
+        Default: =App.ActiveScreen
+    Properties:
+      Fill: =cmpFieldDeskBottomNav.SurfaceColor
+      Height: =72
+      Width: =430
+    Children:
+      - recFDNavDivider:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =cmpFieldDeskBottomNav.BorderColor
+            Height: =Max(1, cmpFieldDeskBottomNav.SizeFactor)
+            Width: =Parent.Width
+      - icoFDNavToday:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =If(cmpFieldDeskBottomNav.ActiveTab = "Today", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)
+            Height: =24 * cmpFieldDeskBottomNav.SizeFactor
+            Icon: =Icon.CalendarBlank
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.TodayDestination), Navigate(cmpFieldDeskBottomNav.TodayDestination, ScreenTransition.None))
+            Width: =24 * cmpFieldDeskBottomNav.SizeFactor
+            X: =Parent.Width * 0 / 3 + (Parent.Width / 3 - 24 * cmpFieldDeskBottomNav.SizeFactor) / 2
+            Y: =10 * cmpFieldDeskBottomNav.SizeFactor
+      - lblFDNavToday:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =If(cmpFieldDeskBottomNav.ActiveTab = "Today", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)
+            Font: =Font.'Open Sans'
+            FontWeight: =If(cmpFieldDeskBottomNav.ActiveTab = "Today", FontWeight.Semibold, FontWeight.Normal)
+            Height: =24 * cmpFieldDeskBottomNav.SizeFactor
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.TodayDestination), Navigate(cmpFieldDeskBottomNav.TodayDestination, ScreenTransition.None))
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =12 * cmpFieldDeskBottomNav.SizeFactor
+            Text: ="Today"
+            Width: =Parent.Width / 3
+            X: =Parent.Width * 0 / 3
+            Y: =39 * cmpFieldDeskBottomNav.SizeFactor
+      - recFDNavActiveToday:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =cmpFieldDeskBottomNav.AccentColor
+            Height: =3 * cmpFieldDeskBottomNav.SizeFactor
+            Visible: =cmpFieldDeskBottomNav.ActiveTab = "Today"
+            Width: =Parent.Width / 6
+            X: =Parent.Width * 0 / 3 + Parent.Width / 12
+      - btnFDNavToday:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderColor: =cmpFieldDeskBottomNav.AccentColor
+            FocusedBorderThickness: =2
+            Height: =Parent.Height
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(128, 128, 128, 0.08)
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.TodayDestination), Navigate(cmpFieldDeskBottomNav.TodayDestination, ScreenTransition.None))
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(128, 128, 128, 0.16)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Text: ="Today"
+            Tooltip: ="Today"
+            Width: =Parent.Width / 3
+            X: =Parent.Width * 0 / 3
+      - icoFDNavStock:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =If(cmpFieldDeskBottomNav.ActiveTab = "Truck Stock", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)
+            Height: =24 * cmpFieldDeskBottomNav.SizeFactor
+            Icon: =Icon.Shop
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.TruckStockDestination), Navigate(cmpFieldDeskBottomNav.TruckStockDestination, ScreenTransition.None))
+            Width: =24 * cmpFieldDeskBottomNav.SizeFactor
+            X: =Parent.Width * 1 / 3 + (Parent.Width / 3 - 24 * cmpFieldDeskBottomNav.SizeFactor) / 2
+            Y: =10 * cmpFieldDeskBottomNav.SizeFactor
+      - lblFDNavStock:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =If(cmpFieldDeskBottomNav.ActiveTab = "Truck Stock", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)
+            Font: =Font.'Open Sans'
+            FontWeight: =If(cmpFieldDeskBottomNav.ActiveTab = "Truck Stock", FontWeight.Semibold, FontWeight.Normal)
+            Height: =24 * cmpFieldDeskBottomNav.SizeFactor
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.TruckStockDestination), Navigate(cmpFieldDeskBottomNav.TruckStockDestination, ScreenTransition.None))
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =12 * cmpFieldDeskBottomNav.SizeFactor
+            Text: ="Truck Stock"
+            Width: =Parent.Width / 3
+            X: =Parent.Width * 1 / 3
+            Y: =39 * cmpFieldDeskBottomNav.SizeFactor
+      - recFDNavActiveStock:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =cmpFieldDeskBottomNav.AccentColor
+            Height: =3 * cmpFieldDeskBottomNav.SizeFactor
+            Visible: =cmpFieldDeskBottomNav.ActiveTab = "Truck Stock"
+            Width: =Parent.Width / 6
+            X: =Parent.Width * 1 / 3 + Parent.Width / 12
+      - btnFDNavStock:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderColor: =cmpFieldDeskBottomNav.AccentColor
+            FocusedBorderThickness: =2
+            Height: =Parent.Height
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(128, 128, 128, 0.08)
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.TruckStockDestination), Navigate(cmpFieldDeskBottomNav.TruckStockDestination, ScreenTransition.None))
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(128, 128, 128, 0.16)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Text: ="Truck Stock"
+            Tooltip: ="Truck Stock"
+            Width: =Parent.Width / 3
+            X: =Parent.Width * 1 / 3
+      - icoFDNavMore:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =If(cmpFieldDeskBottomNav.ActiveTab = "More", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)
+            Height: =24 * cmpFieldDeskBottomNav.SizeFactor
+            Icon: =Icon.More
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.MoreDestination), Navigate(cmpFieldDeskBottomNav.MoreDestination, ScreenTransition.None))
+            Width: =24 * cmpFieldDeskBottomNav.SizeFactor
+            X: =Parent.Width * 2 / 3 + (Parent.Width / 3 - 24 * cmpFieldDeskBottomNav.SizeFactor) / 2
+            Y: =10 * cmpFieldDeskBottomNav.SizeFactor
+      - lblFDNavMore:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =If(cmpFieldDeskBottomNav.ActiveTab = "More", cmpFieldDeskBottomNav.AccentColor, cmpFieldDeskBottomNav.TextColor)
+            Font: =Font.'Open Sans'
+            FontWeight: =If(cmpFieldDeskBottomNav.ActiveTab = "More", FontWeight.Semibold, FontWeight.Normal)
+            Height: =24 * cmpFieldDeskBottomNav.SizeFactor
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.MoreDestination), Navigate(cmpFieldDeskBottomNav.MoreDestination, ScreenTransition.None))
+            PaddingLeft: =0
+            PaddingRight: =0
+            Size: =12 * cmpFieldDeskBottomNav.SizeFactor
+            Text: ="More"
+            Width: =Parent.Width / 3
+            X: =Parent.Width * 2 / 3
+            Y: =39 * cmpFieldDeskBottomNav.SizeFactor
+      - recFDNavActiveMore:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =cmpFieldDeskBottomNav.AccentColor
+            Height: =3 * cmpFieldDeskBottomNav.SizeFactor
+            Visible: =cmpFieldDeskBottomNav.ActiveTab = "More"
+            Width: =Parent.Width / 6
+            X: =Parent.Width * 2 / 3 + Parent.Width / 12
+      - btnFDNavMore:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderColor: =cmpFieldDeskBottomNav.AccentColor
+            FocusedBorderThickness: =2
+            Height: =Parent.Height
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(128, 128, 128, 0.08)
+            OnSelect: =If(!IsBlank(cmpFieldDeskBottomNav.MoreDestination), Navigate(cmpFieldDeskBottomNav.MoreDestination, ScreenTransition.None))
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(128, 128, 128, 0.16)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Text: ="More"
+            Tooltip: ="More"
+            Width: =Parent.Width / 3
+            X: =Parent.Width * 2 / 3

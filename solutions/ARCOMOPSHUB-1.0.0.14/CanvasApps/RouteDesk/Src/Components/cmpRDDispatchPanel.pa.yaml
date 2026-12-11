@@ -1,0 +1,300 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+ComponentDefinitions:
+  cmpRDDispatchPanel:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      HeaderRowColor:
+        PropertyKind: Input
+        DisplayName: HeaderRowColor
+        Description: HeaderRowColor
+        DataType: Color
+        Default: =ColorValue("#273B51")
+      PanelColor:
+        PropertyKind: Input
+        DisplayName: PanelColor
+        Description: PanelColor
+        DataType: Color
+        Default: =ColorValue("#1B2C42")
+      PrimaryTextColor:
+        PropertyKind: Input
+        DisplayName: PrimaryTextColor
+        Description: PrimaryTextColor
+        DataType: Color
+        Default: =Color.White
+      SecondaryTextColor:
+        PropertyKind: Input
+        DisplayName: SecondaryTextColor
+        Description: SecondaryTextColor
+        DataType: Color
+        Default: =ColorValue("#94ADC4")
+      TechnicianData:
+        PropertyKind: Input
+        DisplayName: Technician Data
+        Description: Technician Data
+        DataType: Table
+        Default: |-
+          =Table(
+              {
+                  TechName: "Chris Steele",
+                  Stops: 6,
+                  Window: "AM / PM",
+                  DispatchStatus: "On Route"
+              },
+              {
+                  TechName: "Dylan Leary",
+                  Stops: 5,
+                  Window: "AM / PM",
+                  DispatchStatus: "On Route"
+              },
+              {
+                  TechName: "Justin Henderson",
+                  Stops: 4,
+                  Window: "AM",
+                  DispatchStatus: "In Progress"
+              },
+              {
+                  TechName: "Matthew Littlefield",
+                  Stops: 6,
+                  Window: "AM / PM",
+                  DispatchStatus: "Scheduled"
+              }
+          )
+    Properties:
+      Height: =350
+      Width: =600
+    Children:
+      - conRDDispatchPanel:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =cmpRDDispatchPanel.PanelColor
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =Parent.Width
+          Children:
+            - conRDDispatchHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(0,0,0,0)
+                  Height: =42
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutMaxHeight: =42
+                  LayoutMinHeight: =42
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =Parent.Width - 32
+                Children:
+                  - lblRDDispatchTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDDispatchPanel.PrimaryTextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =16
+                        Text: ="Today's Dispatch"
+                        Width: =240
+                  - lblRDDispatchTechCount:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDDispatchPanel.SecondaryTextColor
+                        Font: =Font.'Open Sans'
+                        Height: =28
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =11
+                        Text: =CountRows(cmpRDDispatchPanel.TechnicianData) & " Technicians"
+                        Width: =130
+            - conRDDispatchColumns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =cmpRDDispatchPanel.HeaderRowColor
+                  Height: =28
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMaxHeight: =28
+                  LayoutMinHeight: =28
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =Parent.Width - 32
+                Children:
+                  - lblRDColTech:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDDispatchPanel.SecondaryTextColor
+                        Font: =Font.'Open Sans'
+                        Height: =24
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =10
+                        Text: ="Technician"
+                        Width: =260
+                  - lblRDColStops:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDDispatchPanel.SecondaryTextColor
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =10
+                        Text: ="Stops"
+                        Width: =55
+                  - lblRDColWindow:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDDispatchPanel.SecondaryTextColor
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =10
+                        Text: ="Window"
+                        Width: =90
+                  - lblRDColStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDDispatchPanel.SecondaryTextColor
+                        Font: =Font.'Open Sans'
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =10
+                        Text: ="Status"
+                        Width: =110
+            - galRDDispatchTechs:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Height: =Parent.Height - conRDDispatchHeader.Height - conRDDispatchColumns.Height - 68
+                  Items: =cmpRDDispatchPanel.TechnicianData
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  ShowScrollbar: =false
+                  TemplatePadding: =4
+                  TemplateSize: =56
+                  Width: =Parent.Width - 32
+                Children:
+                  - lblTechStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: |-
+                          =Switch(
+                              ThisItem.DispatchStatus,
+                              "On Route", ColorValue("#A6F0C2"),
+                              "In Progress", ColorValue("#B9E0FF"),
+                              "Scheduled", ColorValue("#FFE2A3"),
+                              Color.White
+                          )
+                        Fill: |-
+                          =Switch(
+                              ThisItem.DispatchStatus,
+                              "On Route", ColorValue("#205C48"),
+                              "In Progress", ColorValue("#245C91"),
+                              "Scheduled", ColorValue("#655026"),
+                              ColorValue("#36536D")
+                          )
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        OnSelect: =Select(Parent)
+                        Size: =10
+                        Text: =ThisItem.DispatchStatus
+                        Width: =110
+                        X: =Parent.TemplateWidth - Self.Width - 8
+                        Y: =(Parent.TemplateHeight - Self.Height) / 2
+                  - lblTechWindow:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =ColorValue("#D7E5F2")
+                        Font: =Font.'Open Sans'
+                        Size: =11
+                        Text: =ThisItem.Window
+                        Width: =90
+                        X: =Parent.TemplateWidth - 210
+                        Y: =(Parent.TemplateHeight - Self.Height) / 2
+                  - lblTechStops:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =Color.White
+                        Font: =Font.'Open Sans'
+                        Height: =28
+                        Size: =12
+                        Text: =Text(ThisItem.Stops)
+                        Width: =45
+                        X: =Parent.TemplateWidth - 270
+                        Y: =(Parent.TemplateHeight - Self.Height) / 2
+                  - icoTech:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =Color.White
+                        Height: =24
+                        Icon: =Icon.Person
+                        Width: =24
+                        Y: =(Parent.TemplateHeight - (lblTechName.Size * 1.8)) / 2
+                  - lblTechName:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        Color: =Color.White
+                        Font: =Font.'Open Sans'
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =Self.Size * 1.8
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =ThisItem.TechName
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.TemplateWidth - 173
+                        X: =28
+                        Y: =(Parent.TemplateHeight - (Self.Size * 1.8)) / 2

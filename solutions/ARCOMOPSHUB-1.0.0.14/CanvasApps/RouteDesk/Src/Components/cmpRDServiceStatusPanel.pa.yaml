@@ -1,0 +1,219 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+ComponentDefinitions:
+  cmpRDServiceStatusPanel:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      ChartColorSet:
+        PropertyKind: Input
+        DisplayName: ChartColorSet
+        Description: ChartColorSet
+        DataType: Color
+        Default: =RGBA(0, 0, 0, 1)
+      PanelColor:
+        PropertyKind: Input
+        DisplayName: PanelColor
+        Description: PanelColor
+        DataType: Color
+        Default: =ColorValue("#1B2C42")
+      PrimaryTextColor:
+        PropertyKind: Input
+        DisplayName: PrimaryTextColor
+        Description: PrimaryTextColor
+        DataType: Color
+        Default: =Color.White
+      SecondaryTextColor:
+        PropertyKind: Input
+        DisplayName: SecondaryTextColor
+        Description: SecondaryTextColor
+        DataType: Color
+        Default: =ColorValue("#94ADC4")
+      StatusData:
+        PropertyKind: Input
+        DisplayName: Status Data
+        Description: Status Data
+        DataType: Table
+        Default: |-
+          =Table(
+              {Status: "Open", Count: 24, StatusColor: ColorValue("#087E8B")},
+              {Status: "In Progress", Count: 8, StatusColor: ColorValue("#246DAD")},
+              {Status: "Completed", Count: 16, StatusColor: ColorValue("#24865A")},
+              {Status: "Waiting on Parts", Count: 12, StatusColor: ColorValue("#B87921")},
+              {Status: "Ready to Route", Count: 7, StatusColor: ColorValue("#7857B0")}
+          )
+    Properties:
+      Height: =270
+      Width: =450
+    Children:
+      - conRDServiceStatusPanel:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =cmpRDServiceStatusPanel.PanelColor
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =Parent.Width
+          Children:
+            - conRDServiceStatusHeader:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Center
+                  DropShadow: =DropShadow.None
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  LayoutMinHeight: =36
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =Parent.Width - 32
+                  X: =40
+                  Y: =40
+                Children:
+                  - lblRDServiceStatusTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDServiceStatusPanel.PrimaryTextColor
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =16
+                        Text: ="Service Request Status"
+                        Width: =Parent.Width - 130
+                        X: =40
+                        Y: =40
+                  - lblRDServiceStatusTotal:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =cmpRDServiceStatusPanel.SecondaryTextColor
+                        Font: =Font.'Open Sans'
+                        Height: =28
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =10
+                        Text: =Text(Sum(cmpRDServiceStatusPanel.StatusData, Count)) & " Total SRs"
+                        Width: =110
+            - conRDStatusChartRow:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Height: =190
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  LayoutMinHeight: =190
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =Parent.Width - 32
+                Children:
+                  - chtRDServiceStatus:
+                      Control: PieChart@2.3.0
+                      Properties:
+                        Height: =180
+                        ItemColorSet: =[ColorValue("#087E8B"), ColorValue("#246DAD"), ColorValue("#24865A"), ColorValue("#B87921"), ColorValue("#7857B0")]
+                        Items: |-
+                          =ShowColumns(
+                              cmpRDServiceStatusPanel.StatusData,
+                              Status,
+                              Count
+                          )
+                        Items.Labels: =Status
+                        Items.Series: =Count
+                        LayoutMinHeight: =180
+                        LayoutMinWidth: =180
+                        ShowLabels: =false
+                        Width: =180
+                        X: =40
+                        Y: =40
+                  - galRDStatusLegend:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Height: =180
+                        Items: =cmpRDServiceStatusPanel.StatusData
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        ShowScrollbar: =false
+                        TemplateSize: =34
+                        Width: =Parent.Width - chtRDServiceStatus.Width - 12
+                      Children:
+                        - lblRDLegendCount:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =cmpRDServiceStatusPanel.PrimaryTextColor
+                              Font: =Font.'Open Sans'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =30
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Text: =Text(ThisItem.Count)
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =46
+                              X: =Parent.TemplateWidth-48
+                              Y: =2
+                        - lblRDLegendStatus:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =cmpRDServiceStatusPanel.PrimaryTextColor
+                              Font: =Font.'Open Sans'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =30
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Text: =ThisItem.Status
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth-72
+                              X: =22
+                              Y: =2
+                        - shpRDLegendColor:
+                            Control: Circle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(0, 18, 107, 1)
+                              Fill: =ThisItem.StatusColor
+                              Height: =12
+                              Width: =12
+                              X: =2
+                              Y: =11

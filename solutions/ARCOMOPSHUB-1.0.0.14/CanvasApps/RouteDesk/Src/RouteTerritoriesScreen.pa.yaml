@@ -1,0 +1,919 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  RouteTerritoriesScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+      OnVisible: |-
+        =Set(varPlannerTab,"Territories");
+        Set(varPlannerLoading, true);
+        IfError(
+            ClearCollect(
+                colPlannerRequests,
+                ForAll(
+                    Filter(
+                        'Service Requests',
+                        'BlueFolder Status' <> "Scheduled" &&
+                        'BlueFolder Status' <> "Closed" &&
+                        'BlueFolder Status' <> "Completed"
+                        && 'BlueFolder Status' <> "CANCELLED"
+                    ) As req,
+                                With(
+                        {
+                            hasBlockers:
+                                CountRows(
+                                    Filter(
+                                        'Readiness Blockers',
+                                        'Service Request'.'Service Request Number' =
+                                            req.'Service Request Number' &&
+                                        (
+                                            'Blocker Status' =
+                                                'Blocker Status (Readiness Blockers)'.Open ||
+                                            'Blocker Status' =
+                                                'Blocker Status (Readiness Blockers)'.'In Progress'
+                                        )
+                                    )
+                                ) > 0
+                        },
+                        With(
+                            {
+                                readinessReason:
+                                    If(
+                                        hasBlockers,
+                                        "Needs attention: unresolved blockers",
+                                        req.'BlueFolder Status' = "Waiting Parts" ||
+                                        req.'BlueFolder Status' = "ORDER PARTS(Scheduled)",
+                                        "Needs attention: confirm parts and return-visit readiness",
+                                        IsBlank(req.'Triage Status') ||
+                                        req.'Triage Status' <>
+                                            'Triage Status (Service Requests)'.Complete,
+                                        "Needs attention: complete triage",
+                                        IsBlank(req.'Dispatch Stage') ||
+                                        req.'Dispatch Stage' <>
+                                            'Dispatch Stage (Service Requests)'.'Ready to Schedule',
+                                        "Needs attention: dispatch review",
+                                        "Ready to Schedule"
+                                    )
+                            },
+                            {
+                                Title: req.'Service Request Number',
+                                Detail:
+                                    readinessReason & Char(10) &
+                                    "BlueFolder: " &
+                                    Coalesce(req.'BlueFolder Status', "Unknown"),
+                                RequestRecord: req,
+                                IsPlannerReady:
+                                    readinessReason = "Ready to Schedule"
+                            }
+                        )
+                    )
+                )
+            );
+            true,
+            Notify(
+                "Planner requests could not be loaded.",
+                NotificationType.Error
+            );
+            false
+        );
+        Set(varPlannerLoading, false);
+        Set(varCoverageLoaded, false);
+        Set(varCoverageSearchActive, false);
+        Clear(colCoverageSearchResults);
+        Reset(txtCoverageSearch);
+        Set(varRDOpsAdmin, false);
+        Set(varRDDispatcher, false);
+        Set(varRDCanDispatch, false);
+        Set(varRDRoleLoadFailed, false);
+        Clear(colRDCurrentUserRoles);
+        IfError(
+            Refresh(Users);
+            ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+            Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Set(varRDRoleLoadFailed, true);
+            Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+            Clear(colRDCurrentUserRoles);
+            Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
+            false
+        );
+        Set(varRDPublishing, false);
+        If(!Coalesce(varCoverageLoaded,false),Select(btnCoverageRefresh))
+    Children:
+      - rdPlannerNavWorkspace_1:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varTheme.Background
+            Height: =Max(0, Parent.Height - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Max(0, Parent.Width - Self.X)
+            X: =cmpRDNavLite_RoutePlanning_1.Width + cmpRDNavLite_RoutePlanning_1.X
+            Y: =cmpRDTopBar_RoutePlanning_1.Height
+          Children:
+            - rdPlannerNavContent_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Start
+                  Fill: =varTheme.Background
+                  FillPortions: =0
+                  Height: =Max(Parent.Height, If(Coalesce(varPlannerTab, "Routes") = "Routes", 1240, 840))
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Width: =Parent.Width
+                Children:
+                  - lblPlannerBackground_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Fill: =varTheme.Background
+                        Height: =Parent.Height
+                        Text: =""
+                        Width: =Parent.Width
+                  - btnPlannerRoutes_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(Coalesce(varPlannerTab,"Routes")="Routes",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        OnSelect: =Navigate(RoutePlanningScreen, ScreenTransition.None)
+                        Text: ="Daily Routes"
+                        X: =18
+                        Y: =conRDStatsRow_1.Height + 4
+                  - btnPlannerTerritories_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(varPlannerTab="Territories",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        Text: ="Territories"
+                        X: =188
+                        Y: =btnPlannerRoutes_1.Y
+                  - btnPlannerZones_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(varPlannerTab="Zones",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        OnSelect: =Navigate(RouteZonesScreen, ScreenTransition.None)
+                        Text: ="Zones & Techs"
+                        X: =358
+                        Y: =btnPlannerTerritories_1.Y
+                  - btnPlannerCapacity_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Fill: =If(varPlannerTab="Capacity",RGBA(0,115,145,1),RGBA(65,83,102,1))
+                        Height: =43
+                        OnSelect: =Navigate(RouteCapacityScreen, ScreenTransition.None)
+                        Text: ="Capacity"
+                        X: =528
+                        Y: =btnPlannerZones_1.Y
+                  - lblCoverageTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =38
+                        Size: =20
+                        Text: ="Coverage Explorer"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =Parent.Width - 230
+                        X: =24
+                        Y: =btnPlannerRoutes_1.Y + btnPlannerRoutes_1.Height + 12
+                  - btnCoverageRefresh:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Color: =varTheme.Text
+                        DisplayMode: =If(varCoverageLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =varTheme.Surface
+                        Height: =36
+                        OnSelect: |-
+                          =Set(varCoverageSearchActive, false);
+                          Clear(colCoverageSearchResults);
+                          Reset(txtCoverageSearch);
+                          Set(varCoverageLoading, true);
+                          Set(varCoverageLoaded, false);
+                          IfError(
+                              Refresh('Service Territories');
+                              Refresh('Service Zones');
+                              Refresh('Service Locations');
+                              ClearCollect(colCoverageExpanded, {NodeKey: "", SortKey: ""});
+                              Clear(colCoverageExpanded);
+                              ClearCollect(
+                                  colCoverageTree,
+                                  ForAll(
+                                      'Service Territories' As t,
+                                      {
+                                          NodeKey: "T:" & Text(t.'Service Territory'),
+                                          RecordId: Text(t.'Service Territory'),
+                                          ParentKey: "",
+                                          NodeKind: "Territory",
+                                          Title: Coalesce(t.'Service Territory Name', "Unnamed territory"),
+                                          Depth: 0,
+                                          SortKey: Lower(Coalesce(t.'Service Territory Name', "")) & ":" & Text(t.'Service Territory')
+                                      }
+                                  )
+                              );
+                              Set(varCoverageSelected, Blank());
+                              Set(varCoverageLoaded, true);
+                              true,
+                              Notify("Coverage could not be loaded. Check the three coverage data sources and retry.", NotificationType.Error);
+                              false
+                          );
+                          Set(varCoverageLoading, false)
+                        Size: =11
+                        Text: =If(varCoverageLoading, "Loading…", "Refresh tree")
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =150
+                        X: =Parent.Width - 174
+                        Y: =lblCoverageTitle.Y + 2
+                  - lblCoverageHint:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Height: =36
+                        Size: =11
+                        Text: ="Territories → Zones → Service locations. Use the arrows to expand; select a name to inspect it."
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =lblCoverageTitle.Y + lblCoverageTitle.Height + 6
+                  - galCoverageTree:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Fill: =varTheme.Surface
+                        Height: =Max(100, Parent.Height - Self.Y - 64)
+                        Items: =Sort(colCoverageTree, SortKey, SortOrder.Ascending)
+                        OnSelect: =Set(varCoverageSelected, ThisItem)
+                        TemplateFill: =If(ThisItem.NodeKey = varCoverageSelected.NodeKey, varTheme.SurfaceAlt, varTheme.Surface)
+                        TemplatePadding: =2
+                        TemplateSize: =112
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories" && !varCoverageSearchActive
+                        Width: =Min(560, Parent.Width * 0.43)
+                        X: =18
+                        Y: =lblCoverageSearchStatus.Y + lblCoverageSearchStatus.Height + 8
+                      Children:
+                        - btnCoverageExpand:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =varTheme.Accent
+                              DisplayMode: =If(varCoverageLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varTheme.Surface
+                              Height: =36
+                              OnSelect: |-
+                                =With(
+                                    {node: ThisItem, parentId: GUID(ThisItem.RecordId)},
+                                    Set(varCoverageSelected, node);
+                                    If(
+                                        !IsBlank(LookUp(colCoverageExpanded, NodeKey = node.NodeKey)),
+                                        RemoveIf(colCoverageTree, StartsWith(SortKey, node.SortKey & "|"));
+                                        RemoveIf(colCoverageExpanded, NodeKey = node.NodeKey || StartsWith(SortKey, node.SortKey & "|")),
+                                        Set(varCoverageLoading, true);
+                                        IfError(
+                                            Switch(
+                                                node.NodeKind,
+                                                "Territory",
+                                                Collect(
+                                                    colCoverageTree,
+                                                    ForAll(
+                                                        Filter('Service Zones', 'Service Territory'.'Service Territory' = parentId) As z,
+                                                        {
+                                                            NodeKey: "Z:" & Text(z.'Service Zone'),
+                                                            RecordId: Text(z.'Service Zone'),
+                                                            ParentKey: node.NodeKey,
+                                                            NodeKind: "Zone",
+                                                            Title: Coalesce(z.'Service Zone Name', "Unnamed zone"),
+                                                            Depth: 1,
+                                                            SortKey: node.SortKey & "|" & Lower(Coalesce(z.'Service Zone Name', "")) & ":" & Text(z.'Service Zone')
+                                                        }
+                                                    )
+                                                ),
+                                                "Zone",
+                                                Collect(
+                                                    colCoverageTree,
+                                                    ForAll(
+                                                        Filter('Service Locations', 'Service Zone'.'Service Zone' = parentId) As loc,
+                                                        {
+                                                            NodeKey: "L:" & Text(loc.'Service Location '),
+                                                            RecordId: Text(loc.'Service Location '),
+                                                            ParentKey: node.NodeKey,
+                                                            NodeKind: "Location",
+                                                            Title: Coalesce(loc.'Service Location Name', "Unnamed location"),
+                                                            Depth: 2,
+                                                            SortKey: node.SortKey & "|" & Lower(Coalesce(loc.'Service Location Name', "")) & ":" & Text(loc.'Service Location ')
+                                                        }
+                                                    )
+                                                )
+                                            );
+                                            Collect(colCoverageExpanded, {NodeKey: node.NodeKey, SortKey: node.SortKey});
+                                            true,
+                                            Notify("This branch could not be loaded. Try Refresh tree.", NotificationType.Error);
+                                            false
+                                        );
+                                        Set(varCoverageLoading, false)
+                                    )
+                                )
+                              Size: =17
+                              Text: =If(!IsBlank(LookUp(colCoverageExpanded, NodeKey = ThisItem.NodeKey)), "▾", "▸")
+                              Visible: =ThisItem.NodeKind <> "Location"
+                              Width: =30
+                              X: =8 + ThisItem.Depth * 24
+                              Y: =12
+                        - lblCoverageNodeTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              FontWeight: =If(ThisItem.NodeKind = "Territory", FontWeight.Semibold, FontWeight.Normal)
+                              Height: =76
+                              OnSelect: =Select(Parent)
+                              Size: =12
+                              Text: =ThisItem.Title
+                              Tooltip: =ThisItem.Title
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - Self.X - 12
+                              X: =44 + ThisItem.Depth * 24
+                              Y: =8
+                        - lblCoverageNodeKind:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Height: =20
+                              OnSelect: =Select(Parent)
+                              Size: =9
+                              Text: =ThisItem.NodeKind
+                              Width: =Parent.TemplateWidth - Self.X - 12
+                              X: =44 + ThisItem.Depth * 24
+                              Y: =86
+                  - lblCoverageEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Height: =96
+                        Size: =12
+                        Text: =If(varCoverageLoading, "Loading territories…", If(!varCoverageLoaded, "Select Refresh tree to load coverage.", "No territories returned. Add a territory in Dataverse, then refresh."))
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories" && !varCoverageSearchActive && IsEmpty(colCoverageTree)
+                        Width: =galCoverageTree.Width - 32
+                        X: =galCoverageTree.X + 16
+                        Y: =galCoverageTree.Y + 20
+                  - lblCoverageDetailsSurface:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Fill: =varTheme.Surface
+                        Height: =Max(100, Parent.Height - Self.Y - 64)
+                        Text: =""
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =Parent.Width - Self.X - 18
+                        X: =galCoverageTree.X + galCoverageTree.Width + 16
+                        Y: =galCoverageTree.Y
+                  - lblCoverageSelectedKind:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Accent
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        Size: =11
+                        Text: =Coalesce(varCoverageSelected.NodeKind, "Coverage details")
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =lblCoverageDetailsSurface.Width - 40
+                        X: =lblCoverageDetailsSurface.X + 20
+                        Y: =lblCoverageDetailsSurface.Y + 16
+                  - lblCoverageSelectedTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        FontWeight: =FontWeight.Semibold
+                        Height: =76
+                        Overflow: =Overflow.Scroll
+                        Size: =18
+                        Text: =Coalesce(varCoverageSelected.Title, "Select a territory, zone or location")
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =lblCoverageDetailsSurface.Width - 40
+                        X: =lblCoverageDetailsSurface.X + 20
+                        Y: =lblCoverageDetailsSurface.Y + 48
+                  - lblCoverageSelectedDetails:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Height: =Max(80, lblCoverageDetailsSurface.Height - 222)
+                        Overflow: =Overflow.Scroll
+                        Size: =12
+                        Text: |-
+                          =If(
+                              IsBlank(varCoverageSelected.NodeKey),
+                              "Explore coverage on the left. This view reads Dataverse; selecting or expanding a node does not change assignments.",
+                              Switch(
+                                  varCoverageSelected.NodeKind,
+                                  "Territory",
+                                  With(
+                                      {t: LookUp('Service Territories', 'Service Territory' = GUID(varCoverageSelected.RecordId))},
+                                      "Territory code: " & Coalesce(t.'Territory Code', "Not set") & Char(10) & Char(10) &
+                                      Coalesce(t.Description, "No territory description recorded.") & Char(10) & Char(10) &
+                                      "Expand this territory to browse its zones."
+                                  ),
+                                  "Zone",
+                                  With(
+                                      {z: LookUp('Service Zones', 'Service Zone' = GUID(varCoverageSelected.RecordId))},
+                                      "Territory: " & Coalesce(z.'Service Territory'.'Service Territory Name', "Not assigned") & Char(10) &
+                                      "Zone code: " & Coalesce(z.'Zone Code', "Not set") & Char(10) & Char(10) &
+                                      "Preferred days: " & Coalesce(Concat(z.'Preferred Service Days', Text(Value), ", "), "No preference recorded") & Char(10) &
+                                      "Preferred days are guidance, not restrictions." & Char(10) & Char(10) &
+                                      Coalesce(z.Description, "No zone description recorded.") & Char(10) & Char(10) &
+                                      "Scheduling notes: " & Coalesce(z.'Scheduling Notes', "None recorded")
+                                  ),
+                                  "Location",
+                                  With(
+                                      {loc: LookUp('Service Locations', 'Service Location ' = GUID(varCoverageSelected.RecordId))},
+                                      "Zone: " & Coalesce(loc.'Service Zone'.'Service Zone Name', "Not assigned") & Char(10) & Char(10) &
+                                      Coalesce(loc.'Street Address', "Street not recorded") & Char(10) &
+                                      If(!IsBlank(loc.'Unit / Suite'), "Unit: " & loc.'Unit / Suite' & Char(10), "") &
+                                      Coalesce(loc.City, "") & " " & Coalesce(loc.'State / Province', "") & " " & Coalesce(loc.'Postal Code', "") & Char(10) &
+                                      Coalesce(loc.Country, "Country not recorded") & Char(10) & Char(10) &
+                                      "Location instructions: " & Coalesce(loc.'Location Instructions', "None recorded")
+                                  )
+                              )
+                          )
+                        VerticalAlign: =VerticalAlign.Top
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =lblCoverageDetailsSurface.Width - 40
+                        X: =lblCoverageDetailsSurface.X + 20
+                        Y: =lblCoverageDetailsSurface.Y + 136
+                  - btnCoverageLocationContacts:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Accent
+                        Color: =varTheme.OnAccent
+                        Fill: =varTheme.Accent
+                        Height: =36
+                        OnSelect: |-
+                          =Set(
+                              varSelectedServiceLocation,
+                              LookUp('Service Locations', 'Service Location ' = GUID(varCoverageSelected.RecordId))
+                          );
+                          Navigate(LocationContactsScreen, ScreenTransition.Fade)
+                        Size: =11
+                        Text: ="Location Contacts"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories" && varCoverageSelected.NodeKind = "Location"
+                        Width: =180
+                        X: =lblCoverageDetailsSurface.X + 20
+                        Y: =lblCoverageDetailsSurface.Y + lblCoverageDetailsSurface.Height - Self.Height - 18
+                  - btnCoverageEditZone:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorFade(Self.Fill, -15%)
+                        Color: =varTheme.OnAccent
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =varTheme.Accent
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+                        OnSelect: |-
+                          =Set(
+                              varZoneToEdit,
+                              LookUp(
+                                  'Service Zones',
+                                  'Service Zone' =
+                                      GUID(varCoverageSelected.RecordId)
+                              )
+                          );
+                          EditForm(frmZoneEdit);
+                          Navigate(ZoneEditScreen, ScreenTransition.Fade)
+                        PressedBorderColor: =Self.Fill
+                        PressedColor: =Self.Fill
+                        PressedFill: =Self.Color
+                        Text: ="Edit Zone"
+                        Visible: |-
+                          =varPlannerTab = "Territories" &&
+                          varCoverageSelected.NodeKind = "Zone"
+                        X: =lblCoverageDetailsSurface.X + 20
+                        Y: =lblCoverageDetailsSurface.Y + lblCoverageDetailsSurface.Height - Self.Height - 18
+                  - btnCoverageNewTerritory:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Accent
+                        Color: =varTheme.OnAccent
+                        Fill: =varTheme.Accent
+                        Height: =36
+                        OnSelect: |-
+                          =Set(varTerritoryToEdit, Blank());
+                          NewForm(frmTerritoryEdit);
+                          Navigate(TerritoryEditScreen, ScreenTransition.Fade)
+                        Size: =11
+                        Text: ="New Territory"
+                        Visible: =varPlannerTab = "Territories"
+                        Width: =150
+                        X: =btnCoverageRefresh.X - Self.Width - 12
+                        Y: =btnCoverageRefresh.Y
+                  - btnCoverageEditTerritory:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Accent
+                        Color: =varTheme.OnAccent
+                        Fill: =varTheme.Accent
+                        Height: =36
+                        OnSelect: |-
+                          =Set(varTerritoryToEdit, LookUp('Service Territories', 'Service Territory' = GUID(varCoverageSelected.RecordId)));
+                          EditForm(frmTerritoryEdit);
+                          Navigate(TerritoryEditScreen, ScreenTransition.Fade)
+                        Size: =11
+                        Text: ="Edit Territory"
+                        Visible: =varPlannerTab = "Territories" && varCoverageSelected.NodeKind = "Territory"
+                        Width: =170
+                        X: =lblCoverageDetailsSurface.X + 20
+                        Y: =lblCoverageDetailsSurface.Y + lblCoverageDetailsSurface.Height - 54
+                  - txtCoverageSearch:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Coverage search term"
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Default: =""
+                        DelayOutput: =true
+                        Fill: =varTheme.Surface
+                        Height: =38
+                        HintText: ="Name, town or postal code…"
+                        HoverFill: =varTheme.SurfaceAlt
+                        OnChange: |-
+                          =Set(varCoverageSearchActive, false);
+                          Clear(colCoverageSearchResults)
+                        Size: =11
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =galCoverageTree.Width - 100
+                        X: =galCoverageTree.X
+                        Y: =lblCoverageHint.Y + lblCoverageHint.Height + 12
+                  - drpCoverageSearchKind:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.SurfaceAlt
+                        ChevronFill: =varTheme.Text
+                        Color: =varTheme.Text
+                        Default: ="Locations"
+                        Fill: =varTheme.Surface
+                        Height: =34
+                        Items: =["Locations", "Zones", "Territories"]
+                        Items.Value: =Value
+                        OnChange: |-
+                          =Set(varCoverageSearchActive, false);
+                          Clear(colCoverageSearchResults)
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                        Size: =11
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =galCoverageTree.Width - 160
+                        X: =galCoverageTree.X
+                        Y: =txtCoverageSearch.Y + txtCoverageSearch.Height + 8
+                  - btnCoverageSearch:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Accent
+                        Color: =varTheme.OnAccent
+                        DisplayMode: =If(varCoverageSearchLoading || varCoverageLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =varTheme.Accent
+                        Height: =38
+                        OnSelect: |-
+                          =If(
+                              Len(Trim(txtCoverageSearch.Text)) < 2,
+                              Notify("Enter at least two characters, then select Search.", NotificationType.Information),
+                              Set(varCoverageSearchLoading, true);
+                              Set(varCoverageSearchActive, false);
+                              Clear(colCoverageSearchResults);
+                              With(
+                                  {term: Trim(txtCoverageSearch.Text)},
+                                  IfError(
+                                      ClearCollect(
+                                          colCoverageSearchResults,
+                                          Switch(
+                                              drpCoverageSearchKind.Selected.Value,
+                                              "Territories",
+                                              ForAll(
+                                                  Filter('Service Territories', StartsWith('Service Territory Name', term) || StartsWith('Territory Code', term)) As t,
+                                                  {
+                                                      NodeKey: "T:" & Text(t.'Service Territory'),
+                                                      RecordId: Text(t.'Service Territory'),
+                                                      ParentKey: "",
+                                                      NodeKind: "Territory",
+                                                      Title: Coalesce(t.'Service Territory Name', "Unnamed territory"),
+                                                      Depth: 0,
+                                                      SortKey: Lower(Coalesce(t.'Service Territory Name', "")) & ":" & Text(t.'Service Territory'),
+                                                      Breadcrumb: "Territory • " & Coalesce(t.'Territory Code', "No code")
+                                                  }
+                                              ),
+                                              "Zones",
+                                              ForAll(
+                                                  Filter('Service Zones', StartsWith('Service Zone Name', term) || StartsWith('Zone Code', term)) As z,
+                                                  {
+                                                      NodeKey: "Z:" & Text(z.'Service Zone'),
+                                                      RecordId: Text(z.'Service Zone'),
+                                                      ParentKey: "T:" & Text(z.'Service Territory'.'Service Territory'),
+                                                      NodeKind: "Zone",
+                                                      Title: Coalesce(z.'Service Zone Name', "Unnamed zone"),
+                                                      Depth: 1,
+                                                      SortKey: Lower(Coalesce(z.'Service Zone Name', "")) & ":" & Text(z.'Service Zone'),
+                                                      Breadcrumb: Coalesce(z.'Service Territory'.'Service Territory Name', "Unassigned territory") & " → Zone"
+                                                  }
+                                              ),
+                                              ForAll(
+                                                  Filter('Service Locations', StartsWith('Service Location Name', term) || StartsWith(City, term) || StartsWith('Postal Code', term)) As loc,
+                                                  {
+                                                      NodeKey: "L:" & Text(loc.'Service Location '),
+                                                      RecordId: Text(loc.'Service Location '),
+                                                      ParentKey: "Z:" & Text(loc.'Service Zone'.'Service Zone'),
+                                                      NodeKind: "Location",
+                                                      Title: Coalesce(loc.'Service Location Name', "Unnamed location"),
+                                                      Depth: 2,
+                                                      SortKey: Lower(Coalesce(loc.'Service Location Name', "")) & ":" & Text(loc.'Service Location '),
+                                                      Breadcrumb: Coalesce(loc.'Service Zone'.'Service Territory'.'Service Territory Name', "Unassigned territory") & " → " & Coalesce(loc.'Service Zone'.'Service Zone Name', "Unassigned zone")
+                                                  }
+                                              )
+                                          )
+                                      );
+                                      Set(varCoverageSearchTerm, term);
+                                      Set(varCoverageSearchActive, true);
+                                      true,
+                                      Clear(colCoverageSearchResults);
+                                      Notify("Coverage search failed. Check the data sources and retry.", NotificationType.Error);
+                                      false
+                                  )
+                              );
+                              Set(varCoverageSearchLoading, false)
+                          )
+                        Size: =11
+                        Text: =If(varCoverageSearchLoading, "…", "Search")
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =90
+                        X: =galCoverageTree.X + galCoverageTree.Width - Self.Width
+                        Y: =txtCoverageSearch.Y
+                  - btnCoverageCollapseAll:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Color: =varTheme.Text
+                        DisplayMode: =If(varCoverageLoading || varCoverageSearchLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =varTheme.Surface
+                        Height: =34
+                        OnSelect: |-
+                          =RemoveIf(colCoverageTree, Depth > 0);
+                          Clear(colCoverageExpanded);
+                          Set(varCoverageSelected, Blank());
+                          Set(varCoverageSearchActive, false);
+                          Clear(colCoverageSearchResults);
+                          Reset(txtCoverageSearch)
+                        Size: =11
+                        Text: ="Collapse all"
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =150
+                        X: =galCoverageTree.X + galCoverageTree.Width - Self.Width
+                        Y: =drpCoverageSearchKind.Y
+                  - lblCoverageSearchStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Height: =32
+                        Size: =9
+                        Text: |-
+                          =If(varCoverageSearchLoading, "Searching…", varCoverageSearchActive, Text(CountRows(colCoverageSearchResults)) & " result(s) for “" & varCoverageSearchTerm & "” • Row limit applies", "Prefix search: name/code; locations also match town or postal code.")
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories"
+                        Width: =galCoverageTree.Width
+                        X: =galCoverageTree.X
+                        Y: =drpCoverageSearchKind.Y + drpCoverageSearchKind.Height + 4
+                  - galCoverageSearchResults:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        BorderThickness: =1
+                        Fill: =varTheme.Surface
+                        Height: =galCoverageTree.Height
+                        Items: =Sort(colCoverageSearchResults, SortKey, SortOrder.Ascending)
+                        OnSelect: |-
+                          =Set(
+                              varCoverageSelected,
+                              {
+                                  NodeKey: ThisItem.NodeKey,
+                                  RecordId: ThisItem.RecordId,
+                                  ParentKey: ThisItem.ParentKey,
+                                  NodeKind: ThisItem.NodeKind,
+                                  Title: ThisItem.Title,
+                                  Depth: ThisItem.Depth,
+                                  SortKey: ThisItem.SortKey
+                              }
+                          )
+                        TemplateFill: =If(ThisItem.NodeKey = varCoverageSelected.NodeKey, varTheme.SurfaceAlt, varTheme.Surface)
+                        TemplatePadding: =4
+                        TemplateSize: =144
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories" && varCoverageSearchActive
+                        Width: =galCoverageTree.Width
+                        X: =galCoverageTree.X
+                        Y: =galCoverageTree.Y
+                      Children:
+                        - lblCoverageSearchTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              FontWeight: =FontWeight.Semibold
+                              Height: =76
+                              OnSelect: =Select(Parent)
+                              Size: =12
+                              Text: =ThisItem.Title
+                              Tooltip: =ThisItem.Title
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 28
+                              X: =14
+                              Y: =8
+                        - lblCoverageSearchPath:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Height: =48
+                              OnSelect: =Select(Parent)
+                              Size: =10
+                              Text: =ThisItem.Breadcrumb
+                              Tooltip: =ThisItem.Breadcrumb
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 28
+                              X: =14
+                              Y: =88
+                  - lblCoverageSearchEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Height: =120
+                        Size: =11
+                        Text: ="No matching rows returned. Try the beginning of a name, town or postal code, or switch search type. Clear the search to browse the tree."
+                        Visible: =Coalesce(varPlannerTab, "Routes") = "Territories" && varCoverageSearchActive && IsEmpty(colCoverageSearchResults)
+                        Width: =galCoverageTree.Width - 32
+                        X: =galCoverageTree.X + 16
+                        Y: =galCoverageTree.Y + 20
+                  - conRDStatsRow_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =150
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        PaddingBottom: =4
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =4
+                        Width: =Parent.Width - 32
+                      Children:
+                        - cmpRDStatCard_AM_1:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#087E8B")
+                              CardIcon: ="Parts"
+                              CardTitle: ="AM"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                        - cmpRDStatCard_PM_1:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#F2B65D")
+                              CardIcon: ="Parts"
+                              CardTitle: ="PM"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                        - cmpRDStatCard_ALL_DAY_1:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#A993FF")
+                              CardIcon: ="Parts"
+                              CardTitle: ="ALL-DAY"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                        - cmpRDStatCard_TOTAL_1:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#2DD4BF")
+                              CardIcon: ="Parts"
+                              CardTitle: ="TOTAL"
+                              CardValue: ="0"
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: |-
+                                =Notify(
+                                    "Open service requests selected",
+                                    NotificationType.Information
+                                )
+                              ShowTrend: =true
+                              Subtitle: ="Selected technician/date"
+                              TrendText: ="↓ 4"
+                              Width: =190
+                              X: =788
+                              Y: =332
+      - cmpRDUserMenu_RoutePlanning_1:
+          Control: CanvasComponent
+          ComponentName: cmpRDUserMenu
+          Properties:
+            Fill: =ColorValue("#FFFFFF")
+            Height: =208
+            OnProfileSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> ProfileScreen, Navigate(ProfileScreen, ScreenTransition.None))
+            OnSettingsSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> SettingsScreen, Navigate(SettingsScreen, ScreenTransition.None))
+            OnSignOutSelect: =false
+            Visible: =varRDUserMenuOpen
+            Width: =240
+            X: =Parent.Width - Self.Width
+            Y: =72
+      - cmpRDTopBar_RoutePlanning_1:
+          Control: CanvasComponent
+          ComponentName: cmpRDTopBar
+          Properties:
+            AccentColor: =ColorValue("#175E72")
+            BorderColor: =ColorValue("#DCE4EB")
+            HeaderColor: =varTheme.Header
+            HeaderTextColor: =ColorValue("#FFFFFF")
+            Height: =80
+            MutedTextColor: =ColorValue("#94ADC4")
+            OnLogoSelect: |-
+              =Set(
+                  varRDNavExpanded,
+                  !Coalesce(varRDNavExpanded, true)
+              )
+            OnProfileSelect: =
+            OnSettingsSelect: =
+            OnSignOutSelect: =
+            OnUserMenuToggle: =Set(varRDUserMenuOpen, !varRDUserMenuOpen)
+            PageSubtitle: ="Coverage Explorer"
+            PageTitle: ="Route Planning"
+            SearchPlaceholder: ="Search service requests, customers..."
+            SidebarExpanded: =Coalesce(varRDNavExpanded, true)
+            SurfaceColor: =ColorValue("#FFFFFF")
+            Width: =Parent.Width
+      - cmpRDNavLite_RoutePlanning_1:
+          Control: CanvasComponent
+          ComponentName: cmpRDNavLite
+          Properties:
+            ActivePage: ="Route Planning"
+            Expanded: =Coalesce(varRDNavExpanded, true)
+            Fill: =ColorValue("#142232")
+            Height: =Max(0, Parent.Height - Self.Y)
+            OnNavigate: |-
+              =Switch(
+                  cmpRDNavLite_RoutePlanning_1.SelectedPage,
+                  "Dashboard", Navigate(DashboardScreen, ScreenTransition.None),
+                  "Dispatch Board", Navigate(DispatchBoardScreen, ScreenTransition.None),
+                  "Dispatch Queue", Navigate(DispatchQueueScreen, ScreenTransition.None),
+                  "Route Planning", Navigate(RoutePlanningScreen, ScreenTransition.None),
+                  "Fleet", Navigate(FleetScreen, ScreenTransition.None)
+              )
+            Width: =If(Coalesce(varRDNavExpanded, true), 232, 72)
+            Y: =72

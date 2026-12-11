@@ -1,0 +1,668 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd_1": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedarcom5farcom20bluefolder5f2d81993debef5bfd_27ac4"
+        },
+        "api": {
+          "name": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+          "logicalName": "arcom_5Farcom-20bluefolder"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_1a557"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "aecbb2e6-7d79-44d7-885e-5cac93a5188e"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Customer Location ID",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "country",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "GET_Customer_Location": {
+          "runAfter": {
+            "INIT_varResolvedZoneId": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c2489884-b788-4231-85bb-6fe694e46d97"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd_1",
+              "operationId": "GetCustomerLocation",
+              "apiId": ""
+            },
+            "parameters": {
+              "locationId": "@triggerBody()['text']"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "Zone_Name": {
+          "runAfter": {
+            "GET_Customer_Location": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ef6a3ac6-a5a8-47c2-a2aa-489c8eeb68f8"
+          },
+          "type": "Compose",
+          "inputs": "@outputs('GET_Customer_Location')?['body/customerLocation/zone']"
+        },
+        "Zone_Match_Key": {
+          "runAfter": {
+            "Zone_Name": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "876ff063-41e9-4c5c-a7fe-cfbb0532f299"
+          },
+          "type": "Compose",
+          "inputs": "@toLower(trim(coalesce(outputs('Zone_Name'), '')))"
+        },
+        "CHECK_Zone_Is_Blank": {
+          "actions": {
+            "Respond_to_a_Power_App_or_flow_2": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "02ee4a16-17e0-4dc0-bc49-afa7069d5616"
+              },
+              "type": "Response",
+              "kind": "PowerApp",
+              "inputs": {
+                "statusCode": 200,
+                "body": {
+                  "servicelocationid": "@{''}@{''}@{''}@{string(null)}",
+                  "resultstatus": "NoZone"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "servicelocationid": {
+                      "title": "serviceLocationId",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    },
+                    "resultstatus": {
+                      "title": "resultStatus",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Zone_Match_Key": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "FIND_Existing_Zone": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "640c9845-b6bc-47cf-a81f-26fbd98ba419"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "ListRecords",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "cr746_servicezones",
+                    "$filter": "@concat(\r\n    'cr746_zonematchkey eq ',\r\n    decodeUriComponent('%27'),\r\n    replace(\r\n        outputs('Zone_Match_Key'),\r\n        decodeUriComponent('%27'),\r\n        decodeUriComponent('%27%27')\r\n    ),\r\n    decodeUriComponent('%27')\r\n)",
+                    "$top": 2
+                  },
+                  "authentication": {
+                    "type": "Raw",
+                    "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                  }
+                }
+              },
+              "Zone_Match_Count": {
+                "runAfter": {
+                  "FIND_Existing_Zone": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "1d5db002-2c86-43db-9e64-d25fdc774802"
+                },
+                "type": "Compose",
+                "inputs": "@length(body('FIND_Existing_Zone')?['value'])"
+              },
+              "FIND_Import_Territory": {
+                "runAfter": {
+                  "Zone_Match_Count": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "15485605-165c-4879-bff9-0831d0368661"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "ListRecords",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "cr746_serviceterritories",
+                    "$filter": "cr746_territorycode eq 'IMPORT-REVIEW'",
+                    "$top": 2
+                  },
+                  "authentication": {
+                    "type": "Raw",
+                    "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                  }
+                }
+              },
+              "Import_Territory_Count": {
+                "runAfter": {
+                  "FIND_Import_Territory": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "aeeb968e-eb87-4973-8086-57aa369164a6"
+                },
+                "type": "Compose",
+                "inputs": "@length(body('FIND_Import_Territory')?['value'])"
+              },
+              "CHECK_One_Import_Territory": {
+                "actions": {
+                  "CHECK_Zone_Is_New": {
+                    "actions": {
+                      "CREATE_Service_Zone": {
+                        "runAfter": {},
+                        "metadata": {
+                          "operationMetadataId": "3d4b43e0-bd29-487b-82d6-aa5aca12c91f"
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "cr746_servicezones",
+                            "item/cr746_ServiceTerritory@odata.bind": "@concat(\r\n    'cr746_serviceterritories(',\r\n    first(body('FIND_Import_Territory')?['value'])?['cr746_serviceterritoryid'],\r\n    ')'\r\n)",
+                            "item/cr746_description": "Discovered from BlueFolder location zone; awaiting territory review.",
+                            "item/cr746_servicezonename": "@trim(outputs('Zone_Name'))",
+                            "item/cr746_zonematchkey": "@outputs('Zone_Match_Key')"
+                          },
+                          "authentication": {
+                            "type": "Raw",
+                            "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                          }
+                        }
+                      },
+                      "Set_variable": {
+                        "runAfter": {
+                          "CREATE_Service_Zone": [
+                            "Succeeded"
+                          ]
+                        },
+                        "metadata": {
+                          "operationMetadataId": "9425663d-6a05-4ad4-9819-63b1c8a5451f"
+                        },
+                        "type": "SetVariable",
+                        "inputs": {
+                          "name": "varResolvedZoneId",
+                          "value": "@{body('CREATE_Service_Zone')?['cr746_servicezoneid']}"
+                        }
+                      }
+                    },
+                    "runAfter": {},
+                    "else": {
+                      "actions": {
+                        "CHECK_One_Existing_Zone": {
+                          "actions": {
+                            "Existing_Zone_Row": {
+                              "runAfter": {},
+                              "metadata": {
+                                "operationMetadataId": "7a58b706-34bc-42a2-b74b-0601134a9c80"
+                              },
+                              "type": "Compose",
+                              "inputs": "@first(body('FIND_Existing_Zone')?['value'])"
+                            },
+                            "Set_variable_2": {
+                              "runAfter": {
+                                "Existing_Zone_Row": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "metadata": {
+                                "operationMetadataId": "ab64e315-5ff0-40ee-99ad-c7572f5d4620"
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varResolvedZoneId",
+                                "value": "@{outputs('Existing_Zone_Row')?['cr746_servicezoneid']}"
+                              }
+                            }
+                          },
+                          "runAfter": {},
+                          "else": {
+                            "actions": {
+                              "Terminate": {
+                                "runAfter": {},
+                                "metadata": {
+                                  "operationMetadataId": "d04ae96d-9ee3-467e-b7b2-1b12d13afb3f"
+                                },
+                                "type": "Terminate",
+                                "inputs": {
+                                  "runStatus": "Failed",
+                                  "runError": {
+                                    "message": "Expected exactly one existing zone; review duplicate matches."
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "expression": {
+                            "equals": [
+                              "@outputs('Zone_Match_Count')",
+                              "@1"
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "3f6f8c95-6a1c-4433-9b5e-d6f96fe3f5e3"
+                          },
+                          "type": "If"
+                        }
+                      }
+                    },
+                    "expression": {
+                      "equals": [
+                        "@outputs('Zone_Match_Count')",
+                        "@0"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "2e583a05-398e-45e1-8e2e-5eac20cb70e5"
+                    },
+                    "type": "If"
+                  },
+                  "Resolved_Zone_ID": {
+                    "runAfter": {
+                      "CHECK_Zone_Is_New": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "ff7cf54f-2313-410d-8f9f-2e2f9adee401"
+                    },
+                    "type": "Compose",
+                    "inputs": "@variables('varResolvedZoneId')"
+                  },
+                  "FIND_Service_Location": {
+                    "runAfter": {
+                      "Resolved_Zone_ID": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "32f4f42e-cf60-47bc-984b-86ef48e1d1fd"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "ListRecords",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "cr746_servicelocations",
+                        "$filter": "@concat(\r\n    'cr746_bluefolderlocationid eq ',\r\n    decodeUriComponent('%27'),\r\n    string(body('GET_Customer_Location')?['customerLocation']?['id']),\r\n    decodeUriComponent('%27')\r\n)",
+                        "$top": 2
+                      },
+                      "authentication": {
+                        "type": "Raw",
+                        "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                      }
+                    }
+                  },
+                  "Service_Location_Match_Count": {
+                    "runAfter": {
+                      "FIND_Service_Location": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "ac7316d8-8730-4440-a91e-53c8d69d6014"
+                    },
+                    "type": "Compose",
+                    "inputs": "@length(body('FIND_Service_Location')?['value'])"
+                  },
+                  "CHECK_Location_Is_New": {
+                    "actions": {
+                      "CREATE_Service_Location": {
+                        "runAfter": {},
+                        "metadata": {
+                          "operationMetadataId": "6ff087a7-ed9e-4c6f-b68f-ffbae17dc330"
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "cr746_servicelocations",
+                            "item/cr746_city": "@outputs('GET_Customer_Location')?['body/customerLocation/city']",
+                            "item/cr746_country": "@if(\r\n    empty(trim(coalesce(outputs('Country_Input'), ''))),\r\n    'United States',\r\n    trim(outputs('Country_Input'))\r\n)",
+                            "item/cr746_postalcode": "@outputs('GET_Customer_Location')?['body/customerLocation/zip']",
+                            "item/cr746_stateprovince": "@outputs('GET_Customer_Location')?['body/customerLocation/state']",
+                            "item/cr746_streetaddress": "@outputs('GET_Customer_Location')?['body/customerLocation/address']",
+                            "item/cr746_bluefolderlocationid": "@body('GET_Customer_Location')?['customerLocation']?['id']",
+                            "item/cr746_locationinstructions": "@outputs('GET_Customer_Location')?['body/customerLocation/notes']",
+                            "item/cr746_servicelocationname": "@outputs('GET_Customer_Location')?['body/customerLocation/formattedAddress']",
+                            "item/cr746_ServiceZone@odata.bind": "@concat(\r\n    'cr746_servicezones(',\r\n    variables('varResolvedZoneId'),\r\n    ')'\r\n)"
+                          },
+                          "authentication": {
+                            "type": "Raw",
+                            "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                          }
+                        }
+                      },
+                      "SET_varResolvedLocationId": {
+                        "runAfter": {
+                          "CREATE_Service_Location": [
+                            "Succeeded"
+                          ]
+                        },
+                        "metadata": {
+                          "operationMetadataId": "8e566d71-136a-4d48-ab57-f01f9ebd8dbb"
+                        },
+                        "type": "SetVariable",
+                        "inputs": {
+                          "name": "varResolvedLocationId",
+                          "value": "@{body('CREATE_Service_Location')?['cr746_servicelocationid']}"
+                        }
+                      }
+                    },
+                    "runAfter": {
+                      "Service_Location_Match_Count": [
+                        "Succeeded"
+                      ]
+                    },
+                    "else": {
+                      "actions": {
+                        "CHECK_One_Existing_Location": {
+                          "actions": {
+                            "SET_varResolvedLocationId_-_TRUE_-_One_Existing_Location": {
+                              "runAfter": {},
+                              "metadata": {
+                                "operationMetadataId": "cbe291f3-3181-49b0-9dcd-21e918c25240"
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varResolvedLocationId",
+                                "value": "@{first(body('FIND_Service_Location')?['value'])?['cr746_servicelocationid']}"
+                              }
+                            }
+                          },
+                          "runAfter": {},
+                          "else": {
+                            "actions": {
+                              "Terminate_2": {
+                                "runAfter": {},
+                                "metadata": {
+                                  "operationMetadataId": "3b9de750-f26a-4428-823b-dc3a26f23189"
+                                },
+                                "type": "Terminate",
+                                "inputs": {
+                                  "runStatus": "Failed",
+                                  "runError": {
+                                    "message": "Expected exactly one existing location; review duplicate matches."
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "expression": {
+                            "equals": [
+                              "@outputs('Service_Location_Match_Count')",
+                              "@1"
+                            ]
+                          },
+                          "metadata": {
+                            "operationMetadataId": "4b45ace8-06a1-4596-8f44-d5d201ce8571"
+                          },
+                          "type": "If"
+                        }
+                      }
+                    },
+                    "expression": {
+                      "equals": [
+                        "@outputs('Service_Location_Match_Count')",
+                        "@0"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "2797800b-23b2-4a8e-a42b-85d06bb59570"
+                    },
+                    "type": "If"
+                  }
+                },
+                "runAfter": {
+                  "Import_Territory_Row": [
+                    "Succeeded"
+                  ]
+                },
+                "else": {
+                  "actions": {
+                    "STOP_Too_Many_Territories": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "af6a3961-d4d5-4480-bb1c-e59cf6b15e22"
+                      },
+                      "type": "Terminate",
+                      "inputs": {
+                        "runStatus": "Failed",
+                        "runError": {
+                          "message": "Expected exactly one IMPORT-REVIEW territory."
+                        }
+                      }
+                    }
+                  }
+                },
+                "expression": {
+                  "equals": [
+                    "@outputs('Import_Territory_Count')",
+                    "@1"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "47e03dbe-c3f0-4b17-aeaf-14c00ec46c03"
+                },
+                "type": "If"
+              },
+              "Import_Territory_Row": {
+                "runAfter": {
+                  "Import_Territory_Count": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "31f5f640-6019-482e-9bd6-fac02fb61863"
+                },
+                "type": "Compose",
+                "inputs": "@first(body('FIND_Import_Territory')?['value'])"
+              },
+              "Resolved_Location_ID": {
+                "runAfter": {
+                  "CHECK_One_Import_Territory": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "bf67286e-09e8-4deb-be65-4cd3b0f251f1"
+                },
+                "type": "Compose",
+                "inputs": "@variables('varResolvedLocationId')"
+              },
+              "Respond_to_a_Power_App_or_flow": {
+                "runAfter": {
+                  "Resolved_Location_ID": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "ef36c2ab-edab-4c1c-959d-7723d8917792"
+                },
+                "type": "Response",
+                "kind": "PowerApp",
+                "inputs": {
+                  "statusCode": 200,
+                  "body": {
+                    "servicelocationid": "@{outputs('Resolved_Location_ID')}",
+                    "resultstatus": "Resolved"
+                  },
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "servicelocationid": {
+                        "title": "serviceLocationId",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      },
+                      "resultstatus": {
+                        "title": "resultStatus",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@empty(outputs('Zone_Match_Key'))",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "243b9099-fcbe-43d6-8fc8-3f736e8ddd09"
+          },
+          "type": "If"
+        },
+        "INIT_varResolvedZoneId": {
+          "runAfter": {
+            "Country_Input": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "358fa890-f22c-405e-87b9-61aa813e687d"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varResolvedZoneId",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "Country_Input": {
+          "runAfter": {
+            "INIT_varResolvedLocationId": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "567852bf-f090-4bb0-9dbc-fc130d54145e"
+          },
+          "type": "Compose",
+          "inputs": "@coalesce(triggerBody()?['text_1'], '')"
+        },
+        "INIT_varResolvedLocationId": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "05c881b2-63f1-43da-beb2-d571b2669030"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varResolvedLocationId",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

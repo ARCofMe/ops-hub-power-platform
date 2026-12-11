@@ -1,0 +1,303 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  JobExceptionScreen:
+    Properties:
+      Fill: =varFDTheme.Background
+      LoadingSpinnerColor: =varFDTheme.Accent
+      OnVisible: |-
+        =If(IsBlank(varFDDark), Set(varFDDark, true)); Set(varFDTheme, If(varFDDark, {Background: RGBA(17,24,39,1), Surface: RGBA(31,41,55,1), SurfaceAlt: RGBA(51,65,85,1), Text: RGBA(241,245,249,1), TextMuted: RGBA(191,219,254,1), Border: RGBA(71,85,105,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}, {Background: RGBA(241,245,249,1), Surface: Color.White, SurfaceAlt: RGBA(226,232,240,1), Text: RGBA(15,23,42,1), TextMuted: RGBA(51,65,85,1), Border: RGBA(148,163,184,1), Accent: RGBA(37,99,235,1), OnAccent: Color.White}));
+        Set(varExceptionReason, "");
+        Set(varExceptionOfficeNotified, false);
+        Set(varExceptionSaving, false);
+        Set(varExceptionStartedAt, Now())
+    Children:
+      - lblExceptionTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =varFDTheme.Text
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =44 * Max(1, App.Width / 430)
+            Size: =24 * Max(1, App.Width / 430)
+            Text: ="Report Job Exception"
+            Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =12 * Max(1, App.Width / 430)
+      - btnExceptionBack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =varFDTheme.Border
+            Color: =varFDTheme.Text
+            Fill: =varFDTheme.SurfaceAlt
+            Height: =44 * Max(1, App.Width / 430)
+            OnSelect: =Navigate(JobDetailScreen, ScreenTransition.None)
+            Size: =13 * Max(1, App.Width / 430)
+            Text: ="Back to Job"
+            Width: =150 * Max(1, App.Width / 430)
+            X: =24 * Max(1, App.Width / 430)
+            Y: =66 * Max(1, App.Width / 430)
+      - conExceptionScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =varFDTheme.Background
+            Height: =Max(0, navException.Y - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            Width: =Parent.Width
+            Y: =126 * Max(1, App.Width / 430)
+          Children:
+            - conExceptionContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =varFDTheme.Background
+                  FillPortions: =0
+                  Height: =658 * Max(1, App.Width / 430)
+                  LayoutMinHeight: =0
+                  Width: =Parent.Width
+                Children:
+                  - lblExceptionSubheading:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Height: =48 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Document an unsuccessful appointment or service obstacle"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =8 * Max(1, App.Width / 430)
+                  - lblExceptionJob:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: |-
+                          ="Service Request #" &
+                          Coalesce(
+                              varSelectedAssignment.'Service Request'.'Service Request Number',
+                              "Not selected"
+                          )
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =64 * Max(1, App.Width / 430)
+                  - lblExceptionReason:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Exception reason *"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =110 * Max(1, App.Width / 430)
+                  - ddExceptionReason:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        ChevronBackground: =varFDTheme.Accent
+                        ChevronFill: =varFDTheme.OnAccent
+                        Color: =varFDTheme.Text
+                        Default: ="Select a reason"
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =48 * Max(1, App.Width / 430)
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        Items: |-
+                          =Table(
+                              {Value: "Select a reason"},
+                              {Value: "Customer not home"},
+                              {Value: "No answer to phone"},
+                              {Value: "No adult (18+) present"},
+                              {Value: "Customer refused service"},
+                              {Value: "Unable to access appliance"},
+                              {Value: "Unsafe working conditions"},
+                              {Value: "Other"}
+                          )
+                        Items.Value: =Value
+                        SelectionColor: =varFDTheme.OnAccent
+                        SelectionFill: =varFDTheme.Accent
+                        Size: =13 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =146 * Max(1, App.Width / 430)
+                  - lblExceptionGuidance:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(varFDDark, RGBA(254,230,180,1), RGBA(112,77,21,1))
+                        Fill: =If(varFDDark, RGBA(69,45,15,1), RGBA(255,247,228,1))
+                        Font: =Font.'Open Sans'
+                        Height: =104 * Max(1, App.Width / 430)
+                        PaddingLeft: =10 * Max(1, App.Width / 430)
+                        PaddingRight: =10 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: |-
+                          =If(
+                              ddExceptionReason.Selected.Value in ["Customer not home", "No answer to phone", "No adult (18+) present"],
+                              "Notify the office. Office contacts the customer by phone/email and advises of the 15-minute on-site wait. Follow office clearance before departing.",
+                              ddExceptionReason.Selected.Value = "Customer refused service",
+                              "Notify the office of the refusal before departing.",
+                              "Explain what happened and notify the office."
+                          )
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =208 * Max(1, App.Width / 430)
+                  - lblExceptionNotes:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30 * Max(1, App.Width / 430)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Technician notes *"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =326 * Max(1, App.Width / 430)
+                  - txtExceptionNotes:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        Default: =""
+                        Fill: =varFDTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =140 * Max(1, App.Width / 430)
+                        HintText: ="Describe what happened, contact attempts, and any relevant details..."
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverFill: =varFDTheme.SurfaceAlt
+                        Mode: =TextMode.MultiLine
+                        Size: =14 * Max(1, App.Width / 430)
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =362 * Max(1, App.Width / 430)
+                  - chkOfficeNotified:
+                      Control: Classic/CheckBox@2.1.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        CheckboxBorderColor: =varFDTheme.Accent
+                        CheckmarkFill: =varFDTheme.Accent
+                        Color: =varFDTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =48 * Max(1, App.Width / 430)
+                        HoverBorderColor: =varFDTheme.Accent
+                        HoverColor: =varFDTheme.Text
+                        PressedBorderColor: =ColorFade(Self.CheckmarkFill, -30%)
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="I have notified the office"
+                        Width: =Parent.Width - 48 * Max(1, App.Width / 430)
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =516 * Max(1, App.Width / 430)
+                  - btnExceptionCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.Text
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =varFDTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        Height: =48 * Max(1, App.Width / 430)
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: =Back()
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =Self.Fill
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Cancel"
+                        Width: =(Parent.Width - 60 * Max(1, App.Width / 430)) / 2
+                        X: =24 * Max(1, App.Width / 430)
+                        Y: =582 * Max(1, App.Width / 430)
+                  - btnExceptionSave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varFDTheme.Border
+                        Color: =varFDTheme.OnAccent
+                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                        Fill: =varFDTheme.Accent
+                        Font: =Font.'Open Sans'
+                        Height: =48 * Max(1, App.Width / 430)
+                        HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |
+                          =
+                          Set(varExceptionSaving, true);
+
+                          IfError(
+                              Patch(
+                                  'Job Exceptions',
+                                  Defaults('Job Exceptions'),
+                                  {
+                                      'Exception Name':
+                                          ddExceptionReason.Selected.Value &
+                                          " - " &
+                                          Text(Now(), "mm/dd/yyyy hh:mm AM/PM"),
+
+                                      'Exception Reason': ddExceptionReason.Selected.Value,
+
+                                      'Exception Notes': Trim(txtExceptionNotes.Text),
+
+                                      'Office Notified': chkOfficeNotified.Value,
+
+                                      'Occurred At': varExceptionStartedAt,
+
+                                      Assignment: varSelectedAssignment,
+
+                                      'Service Request': varSelectedAssignment.'Service Request',
+
+                                      'Exception Status':
+                                          'Exception Status (Job Exceptions)'.'Awaiting Office'
+                                  }
+                              ),
+
+                              Notify(
+                                  "Exception could not be saved: " & FirstError.Message,
+                                  NotificationType.Error
+                              );
+                              Set(varExceptionSaving, false),
+
+                              Notify(
+                                  "Job exception saved successfully.",
+                                  NotificationType.Success
+                              );
+                              Set(varExceptionSaving, false);
+                              Back()
+                          )
+                        PressedBorderColor: =Self.Fill
+                        PressedFill: =Self.Fill
+                        Size: =13 * Max(1, App.Width / 430)
+                        Text: ="Save Exception"
+                        Width: =btnExceptionCancel.Width
+                        X: =btnExceptionCancel.X + btnExceptionCancel.Width + 12 * Max(1, App.Width / 430)
+                        Y: =582 * Max(1, App.Width / 430)
+      - navException:
+          Control: CanvasComponent
+          ComponentName: cmpFieldDeskBottomNav
+          Properties:
+            AccentColor: =If(varFDDark, RGBA(96,165,250,1), varFDTheme.Accent)
+            ActiveTab: ="Today"
+            BorderColor: =varFDTheme.Border
+            Height: =72 * Self.SizeFactor
+            MoreDestination: =MoreScreen
+            SizeFactor: =Max(1, App.Width / 430)
+            SurfaceColor: =varFDTheme.Background
+            TextColor: =varFDTheme.TextMuted
+            TodayDestination: =TodayScreen
+            TruckStockDestination: =TruckStockScreen
+            Width: =Parent.Width
+            Y: =Parent.Height - Self.Height

@@ -1,0 +1,227 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedarcom5farcom20bluefolder5f2d81993debef5bfd_59082"
+        },
+        "api": {
+          "name": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+          "logicalName": "arcom_5Farcom-20bluefolder"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_1a557"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "undefined",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "94ab6f4f-e445-40f1-b751-ca0d8149bd1a"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Filter_array": {
+          "runAfter": {
+            "List_BlueFolder_Users": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "a3dda0df-4245-4aa4-84c9-3ce6e8c44c22"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('List_BlueFolder_Users')?['users']",
+            "where": "@or(\n  contains(string(item()?['roles']), 'Administrator'),\n  contains(string(item()?['roles']), 'Lead Technician'),\n  contains(string(item()?['roles']), 'Technician')\n)"
+          }
+        },
+        "List_BlueFolder_Users": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "1b3eb3ed-b7d0-4275-bacd-8c73e5aa08c2"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_arcom-5farcom-20bluefolder-5f2d81993debef5bfd",
+              "operationId": "ListBlueFolderUsers",
+              "apiId": ""
+            },
+            "parameters": {
+              "activeOnly": true,
+              "listType": "full"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "DV_List_rows_—_existing_technicians": {
+          "runAfter": {
+            "Filter_array": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d7870050-be4c-4f73-b5ff-58cc6bae1ab1"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "arcom_technicians",
+              "$select": "arcom_technicianid,arcom_bluefolderuserid"
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "LOOP_—_BF_technicians": {
+          "foreach": "@body('Filter_array')",
+          "actions": {
+            "Find_Existing_Technician": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "926e88d9-aa53-4de0-92b2-166d157228f3"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('DV_List_rows_—_existing_technicians')?['value']",
+                "where": "@equals(\n  item()?['arcom_bluefolderuserid'],\n  items('LOOP_—_BF_technicians')?['id']\n)"
+              }
+            },
+            "Condition": {
+              "actions": {
+                "Update_a_row": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "d7f5d740-93f7-4c1f-b9b5-cfd86241bea1"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "arcom_technicians",
+                      "recordId": "@first(outputs('Find_Existing_Technician')?['body'])?['arcom_technicianid']",
+                      "item/arcom_technicianname": "@trim(concat(items('LOOP_—_BF_technicians')?['firstName'], ' ', items('LOOP_—_BF_technicians')?['lastName']))",
+                      "item/arcom_activetechnician": true,
+                      "item/arcom_bluefolderuserid": "@items('LOOP_—_BF_technicians')?['id']",
+                      "item/arcom_email": "@items('LOOP_—_BF_technicians')?['email']",
+                      "item/arcom_lastbluefoldersync": "@utcNow()"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Find_Existing_Technician": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Add_a_new_row": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "45077b96-894a-41ab-9e76-520c2d376be6"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "arcom_technicians",
+                        "item/arcom_technicianname": "@trim(concat(items('LOOP_—_BF_technicians')?['firstName'], ' ', items('LOOP_—_BF_technicians')?['lastName']))",
+                        "item/arcom_activetechnician": true,
+                        "item/arcom_bluefolderuserid": "@items('LOOP_—_BF_technicians')?['id']",
+                        "item/arcom_email": "@items('LOOP_—_BF_technicians')?['email']",
+                        "item/arcom_lastbluefoldersync": "@utcNow()"
+                      },
+                      "authentication": {
+                        "type": "Raw",
+                        "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@length(body('Find_Existing_Technician'))",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "aa81a28e-5674-43f4-a208-c5885111f1d4"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "DV_List_rows_—_existing_technicians": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "3f16afed-e847-4d95-8e62-9fcdab3c5d2e"
+          },
+          "type": "Foreach"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

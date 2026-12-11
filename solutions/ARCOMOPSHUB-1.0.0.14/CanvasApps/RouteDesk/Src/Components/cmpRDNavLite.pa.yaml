@@ -1,0 +1,145 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+ComponentDefinitions:
+  cmpRDNavLite:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      ActivePage:
+        PropertyKind: Input
+        DisplayName: Active Page
+        DataType: Text
+        Default: ="Dashboard"
+      Expanded:
+        PropertyKind: Input
+        DisplayName: Expanded
+        DataType: Boolean
+        Default: =true
+      OnNavigate:
+        PropertyKind: Event
+        DisplayName: On Navigate
+        ReturnType: None
+        Default: =
+      SelectedPage:
+        PropertyKind: Output
+        DisplayName: Selected Page
+        DataType: Text
+    Properties:
+      Fill: =ColorValue("#142232")
+      Height: =720
+      SelectedPage: =galRDNavLite.Selected.Page
+      Width: =232
+    Children:
+      - galRDNavLite:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            Fill: =RGBA(0,0,0,0)
+            Height: =Parent.Height
+            Items: |-
+              =Table(
+                  {
+                      Page: "Dashboard",
+                      Symbol: "⌂",
+                      Icon: "Home"
+                  },
+                  {
+                      Page: "Dispatch Board",
+                      Symbol: "▦",
+                      Icon: "CalendarBlank"
+                  },
+                  {
+                      Page: "Dispatch Queue",
+                      Symbol: "◷",
+                      Icon: "Items"
+                  },
+                  {
+                      Page: "Route Planning",
+                      Symbol: "◇",
+                      Icon: "Transportation"
+                  },
+                  {
+                      Page: "Fleet",
+                      Symbol: "▣",
+                      Icon: "DetailList"
+                  }
+              )
+            OnSelect: =cmpRDNavLite.OnNavigate()
+            ShowScrollbar: =false
+            TemplateFill: |-
+              =If(
+                  ThisItem.Page = cmpRDNavLite.ActivePage,
+                  ColorValue("#293F56"),
+                  RGBA(0,0,0,0)
+              )
+            TemplatePadding: =2
+            TemplateSize: =54
+            Width: =Parent.Width
+          Children:
+            - icoRDNavLiteIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: |-
+                    =If(
+                        ThisItem.Page = cmpRDNavLite.ActivePage,
+                        ColorValue("#42C6D6"),
+                        ColorValue("#94ADC4")
+                    )
+                  Height: =36
+                  Icon: |-
+                    =Switch(
+                        ThisItem.Page,
+                        "Dashboard", Icon.Home,
+                        "Dispatch Board", Icon.CalendarBlank,
+                        "Dispatch Queue", Icon.History,
+                        "Route Planning", Icon.CalendarBlank,
+                        "Fleet", Icon.Transportation,
+                        Icon.Home
+                    )
+                  OnSelect: =Select(Parent)
+                  Width: =24
+                  X: =12
+                  Y: =8
+            - lblRDNavLiteIcon:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: |-
+                    =If(
+                        ThisItem.Page = cmpRDNavLite.ActivePage,
+                        ColorValue("#42C6D6"),
+                        ColorValue("#94ADC4")
+                    )
+                  Height: =36
+                  OnSelect: =Select(Parent)
+                  Size: =20
+                  Text: =ThisItem.Symbol
+                  Visible: =false
+                  Width: =44
+                  X: =12
+                  Y: =8
+            - lblRDNavLiteText:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =Color.White
+                  Font: =Font.'Open Sans'
+                  FontWeight: |-
+                    =If(
+                        ThisItem.Page = cmpRDNavLite.ActivePage,
+                        FontWeight.Semibold,
+                        FontWeight.Normal
+                    )
+                  Height: =36
+                  OnSelect: =Select(Parent)
+                  Size: =12
+                  Text: =ThisItem.Page
+                  Visible: =cmpRDNavLite.Expanded
+                  Width: =Max(0, Parent.TemplateWidth - 70)
+                  X: =62
+                  Y: =8

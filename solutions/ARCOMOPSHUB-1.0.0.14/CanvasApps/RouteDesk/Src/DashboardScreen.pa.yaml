@@ -1,0 +1,1170 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DashboardScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =varTheme.Accent
+      OnVisible: |-
+        =UpdateContext({ctxRDHomeNavOpen: App.Width >= 1000});
+        Set(varRDDashboardLoading, true);
+        Set(varRDRoleLoadFailed, false);
+        Set(varRDDashboardDataFailed, false);
+        Set(varRDOpsAdmin, false);
+        Set(varRDDispatcher, false);
+        Set(varRDCanDispatch, false);
+        Clear(colRDCurrentUserRoles);
+        IfError(
+            Refresh(Users);
+            ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+            Set(varRDOpsAdmin, CauntIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Set(varRDRoleLoadFailed, true);
+            Clear(colRDCurrentUserRoles);
+            Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+            Notify("Your workspace access could not be loaded. Choose Refresh to retry.", NotificationType.Error);
+            false
+        );
+        If(
+            varRDOpsAdmin,
+            If(IsBlank(ctxRDDashboardView) || !(ctxRDDashboardView in ["Operations", "Dispatch"]), UpdateContext({ctxRDDashboardView: "Operations"})),
+            varRDCanDispatch,
+            UpdateContext({ctxRDDashboardView: "Dispatch"}),
+            UpdateContext({ctxRDDashboardView: ""})
+        );
+        IfError(
+            If(varRDCanDispatch, Refresh('Service Requests'); Refresh('Readiness Blockers'));
+            If(varRDOpsAdmin, Refresh('Vehicle Issues'); Refresh('Vehicle Maintenance Records'));
+            true,
+            Set(varRDDashboardDataFailed, true);
+            Notify("Some dashboard data could not be refreshed. " & FirstError.Message, NotificationType.Error);
+            false
+        );
+        Set(varRDDashboardLoading, false)
+    Children:
+      - conRDHomeScroll:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =Max(0, Parent.Height - Self.Y)
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Max(0, Parent.Width - Self.X)
+            X: =cmpRDNavLite_Dashboard.X + cmpRDNavLite_Dashboard.Width
+            Y: =80
+          Children:
+            - conRDHomeContent:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(conRDHomeContentCards.Visible, conRDHomeContentCards.Y + conRDHomeContentCards.Height, lblRDDashboardAccess.Y + lblRDDashboardAccess.Height) + 24
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Width: =Parent.Width
+                Children:
+                  - lblRDHomeTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =56
+                        Size: =If(Self.Width < 340, 18, 26)
+                        Text: =If(ctxRDDashboardView = "Operations", "Operations overview", ctxRDDashboardView = "Dispatch", "Dispatch overview", "Workspace access")
+                        Width: =Max(0, Parent.Width - 2 * Self.X)
+                        X: =Min(16, Parent.Width / 12)
+                        Y: =12
+                  - lblRDHomeWelcome:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Height: =48
+                        Size: =12
+                        Text: ="Welcome, " & User().FullName & " • " & Text(Today(), "dddd, mmmm d, yyyy")
+                        Width: =Max(0, Parent.Width - 2 * Self.X)
+                        X: =Min(16, Parent.Width / 12)
+                        Y: =lblRDHomeTitle.Y + lblRDHomeTitle.Height
+                  - btnRDDashboardSwitchView:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |-
+                          =If(varRDOpsAdmin, UpdateContext({ctxRDDashboardView: If(ctxRDDashboardView = "Operations", "Dispatch", "Operations")}))
+                        Size: =12
+                        Text: =If(ctxRDDashboardView = "Operations", "Switch to Dispatch", "Switch to Operations")
+                        Visible: =varRDOpsAdmin && !varRDDashboardLoading
+                        Width: =Min(186, Max(0, Parent.Width - 2 * Self.X))
+                        X: =Min(16, Parent.Width / 12)
+                        Y: =btnRDDashboardRefresh.Y + btnRDDashboardRefresh.Height + 8
+                  - btnRDDashboardRefresh:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =varTheme.Text
+                        DisplayMode: =If(varRDDashboardLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =varTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        Height: =36
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |-
+                          =Set(varRDDashboardLoading, true);
+                          Set(varRDRoleLoadFailed, false);
+                          Set(varRDDashboardDataFailed, false);
+                          Set(varRDOpsAdmin, false);
+                          Set(varRDDispatcher, false);
+                          Set(varRDCanDispatch, false);
+                          Clear(colRDCurrentUserRoles);
+                          IfError(
+                              Refresh(Users);
+                              ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+                              Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+                              Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+                              Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+                              true,
+                              Set(varRDRoleLoadFailed, true);
+                              Clear(colRDCurrentUserRoles);
+                              Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+                              Notify("Your workspace access could not be loaded. Choose Refresh to retry.", NotificationType.Error);
+                              false
+                          );
+                          If(
+                              varRDOpsAdmin,
+                              If(IsBlank(ctxRDDashboardView) || !(ctxRDDashboardView in ["Operations", "Dispatch"]), UpdateContext({ctxRDDashboardView: "Operations"})),
+                              varRDCanDispatch,
+                              UpdateContext({ctxRDDashboardView: "Dispatch"}),
+                              UpdateContext({ctxRDDashboardView: ""})
+                          );
+                          IfError(
+                              If(varRDCanDispatch, Refresh('Service Requests'); Refresh('Readiness Blockers'));
+                              If(varRDOpsAdmin, Refresh('Vehicle Issues'); Refresh('Vehicle Maintenance Records'));
+                              true,
+                              Set(varRDDashboardDataFailed, true);
+                              Notify("Some dashboard data could not be refreshed. " & FirstError.Message, NotificationType.Error);
+                              false
+                          );
+                          Set(varRDDashboardLoading, false)
+                        Size: =12
+                        Text: ="Refresh"
+                        Width: =Min(104, Max(0, Parent.Width - 2 * Self.X))
+                        X: =Min(16, Parent.Width / 12)
+                        Y: =lblRDHomeWelcome.Y + lblRDHomeWelcome.Height + 4
+                  - lblRDDashboardDataError:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =72
+                        Size: =12
+                        Text: ="Some dashboard data could not be refreshed. Choose Refresh to retry."
+                        Visible: =varRDCanDispatch && varRDDashboardDataFailed && !varRDDashboardLoading
+                        Width: =Max(0, Parent.Width - 2 * Self.X)
+                        X: =Min(16, Parent.Width / 12)
+                        Y: =If(btnRDDashboardSwitchView.Visible, btnRDDashboardSwitchView.Y + btnRDDashboardSwitchView.Height, btnRDDashboardRefresh.Y + btnRDDashboardRefresh.Height) + 8
+                  - conRDHomeContentCards:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =If(ctxRDDashboardView = "Operations", conRDHomeMaintenancePanel.Y + conRDHomeMaintenancePanel.Height, conRDHomeBlockersPanel.Y + conRDHomeBlockersPanel.Height)
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Visible: =varRDCanDispatch && !varRDDashboardLoading
+                        Width: =Max(0, Parent.Width - 2 * Self.X)
+                        X: =Min(16, Parent.Width / 12)
+                        Y: =If(lblRDDashboardDataError.Visible, lblRDDashboardDataError.Y + lblRDDashboardDataError.Height, If(btnRDDashboardSwitchView.Visible, btnRDDashboardSwitchView.Y + btnRDDashboardSwitchView.Height, btnRDDashboardRefresh.Y + btnRDDashboardRefresh.Height)) + 12
+                      Children:
+                        - cmpRDStatCard_ReadyToRoute:
+                            Control: CanvasComponent
+                            ComponentName: cmpRDStatCard
+                            Properties:
+                              AccentColor: =ColorValue("#7857B0")
+                              CardIcon: ="Calendar"
+                              CardTitle: ="Ready to Schedule"
+                              CardValue: |-
+                                =If(varRDCanDispatch && !varRDDashboardLoading && !varRDDashboardDataFailed,
+                                    IfError(Text(
+                                    CountIf(
+                                        'Service Requests',
+                                        'Dispatch Stage' =
+                                            'Dispatch Stage (Service Requests)'.'Ready to Schedule'
+                                    )
+                                ), "Unavailable"),
+                                    "Unavailable"
+                                )
+                              Fill: =RGBA(0,0,0,0)
+                              Height: =140
+                              OnCardSelect: =If(varRDCanDispatch && !varRDDashboardLoading, Navigate(DispatchQueueScreen, ScreenTransition.None))
+                              ShowTrend: =false
+                              Subtitle: ="All dates"
+                              TrendText: =""
+                              Width: =Min(320, Parent.Width)
+                        - conRDHomeCards:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Height: =If(Parent.Width >= 900, 164, If(ctxRDDashboardView = "Operations", 524, 344))
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Visible: =varRDCanDispatch && !varRDDashboardLoading
+                              Width: =Parent.Width
+                              Y: =cmpRDStatCard_ReadyToRoute.Y + cmpRDStatCard_ReadyToRoute.Height + 16
+                            Children:
+                              - rdHomeCardFleet:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: ManualLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =varTheme.Surface
+                                    Height: =164
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Visible: =varRDOpsAdmin && ctxRDDashboardView = "Operations"
+                                    Width: =If(Parent.Width >= 900, (Parent.Width - If(ctxRDDashboardView = "Operations", 32, 16)) / If(ctxRDDashboardView = "Operations", 3, 2), Parent.Width)
+                                    X: =If(Parent.Width >= 900, (0) * ((Parent.Width - If(ctxRDDashboardView = "Operations", 32, 16)) / If(ctxRDDashboardView = "Operations", 3, 2) + 16), 0)
+                                    Y: =If(Parent.Width >= 900, 0, (0) * 180)
+                                  Children:
+                                    - rdHomeCardFleetIcon:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          AccessibleLabel: ="Fleet"
+                                          Color: =varTheme.TextMuted
+                                          Height: =24
+                                          Icon: =Icon.Shop
+                                          OnSelect: =Select(rdHomeCardFleetOpen)
+                                          TabIndex: =0
+                                          Tooltip: ="Fleet"
+                                          Width: =24
+                                          X: =20
+                                          Y: =20
+                                    - rdHomeCardFleetTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =36
+                                          Size: =16
+                                          Text: ="Fleet"
+                                          Width: =Parent.Width - 80
+                                          X: =60
+                                          Y: =14
+                                    - rdHomeCardFleetSubtitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.TextMuted
+                                          Font: =Font.'Open Sans'
+                                          Height: =42
+                                          Size: =12
+                                          Text: ="Vehicles, issues and maintenance"
+                                          Width: =Parent.Width - 40
+                                          X: =20
+                                          Y: =58
+                                    - rdHomeCardFleetOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =varTheme.Border
+                                          BorderThickness: =0
+                                          Color: =varTheme.Text
+                                          Fill: =varTheme.SurfaceAlt
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          HoverColor: =Self.Color
+                                          HoverFill: =ColorFade(Self.Fill, -10%)
+                                          OnSelect: =Navigate(FleetScreen, ScreenTransition.None)
+                                          Size: =12
+                                          Text: ="Open"
+                                          Width: =Parent.Width - 40
+                                          X: =20
+                                          Y: =112
+                              - rdHomeCardQueue:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: ManualLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =varTheme.Surface
+                                    Height: =164
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Visible: =varRDCanDispatch
+                                    Width: =If(Parent.Width >= 900, (Parent.Width - If(ctxRDDashboardView = "Operations", 32, 16)) / If(ctxRDDashboardView = "Operations", 3, 2), Parent.Width)
+                                    X: =If(Parent.Width >= 900, (If(ctxRDDashboardView = "Operations", 1, 0)) * ((Parent.Width - If(ctxRDDashboardView = "Operations", 32, 16)) / If(ctxRDDashboardView = "Operations", 3, 2) + 16), 0)
+                                    Y: =If(Parent.Width >= 900, 0, (If(ctxRDDashboardView = "Operations", 1, 0)) * 180)
+                                  Children:
+                                    - rdHomeCardQueueIcon:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          AccessibleLabel: ="Dispatch Board"
+                                          Color: =varTheme.TextMuted
+                                          Height: =24
+                                          Icon: =Icon.Home
+                                          OnSelect: =Select(rdHomeCardQueueOpen)
+                                          TabIndex: =0
+                                          Tooltip: ="Dispatch Board"
+                                          Width: =24
+                                          X: =20
+                                          Y: =20
+                                    - rdHomeCardQueueTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =36
+                                          Size: =16
+                                          Text: ="Dispatch Board"
+                                          Width: =Parent.Width - 80
+                                          X: =60
+                                          Y: =14
+                                    - rdHomeCardQueueSubtitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.TextMuted
+                                          Font: =Font.'Open Sans'
+                                          Height: =42
+                                          Size: =12
+                                          Text: ="Appointments and technician activity by day"
+                                          Width: =Parent.Width - 40
+                                          X: =20
+                                          Y: =58
+                                    - rdHomeCardQueueOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =varTheme.Border
+                                          BorderThickness: =0
+                                          Color: =varTheme.Text
+                                          Fill: =varTheme.SurfaceAlt
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          HoverColor: =Self.Color
+                                          HoverFill: =ColorFade(Self.Fill, -10%)
+                                          OnSelect: =Navigate(DispatchBoardScreen, ScreenTransition.None)
+                                          Size: =12
+                                          Text: ="Open"
+                                          Width: =Parent.Width - 40
+                                          X: =20
+                                          Y: =112
+                              - rdHomeCardRoutes:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: ManualLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =varTheme.Surface
+                                    Height: =164
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Visible: =varRDCanDispatch
+                                    Width: =If(Parent.Width >= 900, (Parent.Width - If(ctxRDDashboardView = "Operations", 32, 16)) / If(ctxRDDashboardView = "Operations", 3, 2), Parent.Width)
+                                    X: =If(Parent.Width >= 900, (If(ctxRDDashboardView = "Operations", 2, 1)) * ((Parent.Width - If(ctxRDDashboardView = "Operations", 32, 16)) / If(ctxRDDashboardView = "Operations", 3, 2) + 16), 0)
+                                    Y: =If(Parent.Width >= 900, 0, (If(ctxRDDashboardView = "Operations", 2, 1)) * 180)
+                                  Children:
+                                    - rdHomeCardRoutesIcon:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          AccessibleLabel: ="Route Planning"
+                                          Color: =varTheme.TextMuted
+                                          Height: =24
+                                          Icon: =Icon.CalendarBlank
+                                          OnSelect: =Select(rdHomeCardRoutesOpen)
+                                          TabIndex: =0
+                                          Tooltip: ="Route Planning"
+                                          Width: =24
+                                          X: =20
+                                          Y: =20
+                                    - rdHomeCardRoutesTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =36
+                                          Size: =16
+                                          Text: ="Route Planning"
+                                          Width: =Parent.Width - 80
+                                          X: =60
+                                          Y: =14
+                                    - rdHomeCardRoutesSubtitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.TextMuted
+                                          Font: =Font.'Open Sans'
+                                          Height: =42
+                                          Size: =12
+                                          Text: ="Plan routes and assignments"
+                                          Width: =Parent.Width - 40
+                                          X: =20
+                                          Y: =58
+                                    - rdHomeCardRoutesOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =varTheme.Border
+                                          BorderThickness: =0
+                                          Color: =varTheme.Text
+                                          Fill: =varTheme.SurfaceAlt
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          HoverColor: =Self.Color
+                                          HoverFill: =ColorFade(Self.Fill, -10%)
+                                          OnSelect: =Navigate(RoutePlanningScreen, ScreenTransition.None)
+                                          Size: =12
+                                          Text: ="Open"
+                                          Width: =Parent.Width - 40
+                                          X: =20
+                                          Y: =112
+                        - conRDHomeIssuesPanel:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Fill: =varTheme.Surface
+                              Height: =440
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Visible: =varRDOpsAdmin && ctxRDDashboardView = "Operations" && !varRDDashboardLoading
+                              Width: =If(Parent.Width >= 900, (Parent.Width - 16) / 2, Parent.Width)
+                              X: =If(Parent.Width >= 900, 0 * ((Parent.Width - 16) / 2 + 16), 0)
+                              Y: =conRDHomeCards.Y + conRDHomeCards.Height + 24 + If(Parent.Width >= 900, 0, 0 * 456)
+                            Children:
+                              - lblRDHomeIssuesHeading:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =48
+                                    Size: =16
+                                    Text: ="Active vehicle issues"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =12
+                              - lblRDHomeIssuesLimit:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.TextMuted
+                                    Font: =Font.'Open Sans'
+                                    Height: =28
+                                    Size: =11
+                                    Text: ="Up to 8 records • Select a record to open it"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =60
+                              - galRDHomeIssues:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    Height: =Parent.Height - 108
+                                    Items: =If(varRDOpsAdmin && ctxRDDashboardView = "Operations" && !varRDDashboardLoading, FirstN(Sort(Filter('Vehicle Issues', 'Issue Status' = LookUp(Choices('Vehicle Issues'.'Issue Status'), Text(Value) = "Open").Value || 'Issue Status' = LookUp(Choices('Vehicle Issues'.'Issue Status'), Text(Value) = "Under Review").Value || 'Issue Status' = LookUp(Choices('Vehicle Issues'.'Issue Status'), Text(Value) = "Scheduled for Repair").Value), 'Reported On', SortOrder.Descending), 8), Blank())
+                                    OnSelect: =Set(varRDNavFleetIssue, ThisItem); Set(varRDNavFleetKind, "Issue"); Navigate(FleetScreen, ScreenTransition.None)
+                                    TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                                    TemplatePadding: =8
+                                    TemplateSize: =244
+                                    Width: =Parent.Width - 16
+                                    X: =8
+                                    Y: =100
+                                  Children:
+                                    - recRDHomeIssuesPriority:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: =If(lblRDHomeIssuesPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeIssuesPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeIssuesPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Height: =Parent.TemplateHeight - 16
+                                          OnSelect: =Select(Parent)
+                                          Width: =3
+                                          Y: =8
+                                    - lblRDHomeIssuesTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          OnSelect: =Select(Parent)
+                                          Text: =ThisItem.Vehicle.'Unit Number' & " • " & Text(ThisItem.Severity)
+                                          Width: =Max(0, Parent.TemplateWidth - 24)
+                                          X: =12
+                                          Y: =8
+                                    - lblRDHomeIssuesMeta:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.TextMuted
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: =Text(ThisItem.'Reported On', "mmm d, yyyy") & " • " & Text(ThisItem.'Vehicle Use Concern')
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =86
+                                    - lblRDHomeIssuesDescription:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          Height: =56
+                                          OnSelect: =Select(Parent)
+                                          Overflow: =Overflow.Scroll
+                                          Size: =12
+                                          Text: =ThisItem.'Issue Description'
+                                          Tooltip: =ThisItem.'Issue Description'
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =126
+                                    - lblRDHomeIssuesPriority:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Align: =Align.Center
+                                          Color: =If(lblRDHomeIssuesPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeIssuesPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeIssuesPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Fill: =If(lblRDHomeIssuesPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeIssuesPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeIssuesPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =30
+                                          OnSelect: =Select(Parent)
+                                          Size: =10
+                                          Text: =If(Text(ThisItem.'Vehicle Use Concern') = "Do Not Operate", "Do not operate", Text(ThisItem.Severity) = "Urgent", "Urgent", Text(ThisItem.Severity) = "High", "High priority", Text(ThisItem.'Issue Status'))
+                                          Width: =Min(152, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =52
+                                    - btnRDHomeIssuesOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =varTheme.Border
+                                          BorderThickness: =0
+                                          Color: =varTheme.Text
+                                          Fill: =varTheme.SurfaceAlt
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          HoverColor: =Self.Color
+                                          HoverFill: =ColorFade(Self.Fill, -10%)
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: ="Review issue"
+                                          Width: =Min(184, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =194
+                              - lblRDHomeIssuesEmpty:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =64
+                                    Size: =12
+                                    Text: ="No matching records."
+                                    Visible: =IsEmpty(galRDHomeIssues.AllItems) && !varRDDashboardLoading && !varRDDashboardDataFailed
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =116
+                        - conRDHomeMaintenancePanel:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Fill: =varTheme.Surface
+                              Height: =440
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Visible: =varRDOpsAdmin && ctxRDDashboardView = "Operations" && !varRDDashboardLoading
+                              Width: =If(Parent.Width >= 900, (Parent.Width - 16) / 2, Parent.Width)
+                              X: =If(Parent.Width >= 900, 1 * ((Parent.Width - 16) / 2 + 16), 0)
+                              Y: =conRDHomeCards.Y + conRDHomeCards.Height + 24 + If(Parent.Width >= 900, 0, 1 * 456)
+                            Children:
+                              - lblRDHomeMaintenanceHeading:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =48
+                                    Size: =16
+                                    Text: ="Planned maintenance"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =12
+                              - lblRDHomeMaintenanceLimit:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.TextMuted
+                                    Font: =Font.'Open Sans'
+                                    Height: =28
+                                    Size: =11
+                                    Text: ="Up to 8 records • Select a record to open it"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =60
+                              - galRDHomeMaintenance:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    Height: =Parent.Height - 108
+                                    Items: =If(varRDOpsAdmin && ctxRDDashboardView = "Operations" && !varRDDashboardLoading, FirstN(Sort(Filter('Vehicle Maintenance Records', 'Maintenance Status' = LookUp(Choices('Vehicle Maintenance Records'.'Maintenance Status'), Text(Value) = "Planned").Value || 'Maintenance Status' = LookUp(Choices('Vehicle Maintenance Records'.'Maintenance Status'), Text(Value) = "Scheduled").Value || 'Maintenance Status' = LookUp(Choices('Vehicle Maintenance Records'.'Maintenance Status'), Text(Value) = "In Progress").Value), 'Scheduled Date', SortOrder.Ascending), 8), Blank())
+                                    OnSelect: =Set(varRDNavFleetMaintenance, ThisItem); Set(varRDNavFleetKind, "Maintenance"); Navigate(FleetScreen, ScreenTransition.None)
+                                    TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                                    TemplatePadding: =8
+                                    TemplateSize: =244
+                                    Width: =Parent.Width - 16
+                                    X: =8
+                                    Y: =100
+                                  Children:
+                                    - recRDHomeMaintenancePriority:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: =If(lblRDHomeMaintenancePriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeMaintenancePriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeMaintenancePriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Height: =Parent.TemplateHeight - 16
+                                          OnSelect: =Select(Parent)
+                                          Width: =3
+                                          Y: =8
+                                    - lblRDHomeMaintenanceTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          OnSelect: =Select(Parent)
+                                          Text: =ThisItem.Vehicle.'Unit Number' & " • " & Text(ThisItem.'Maintenance Type')
+                                          Width: =Max(0, Parent.TemplateWidth - 24)
+                                          X: =12
+                                          Y: =8
+                                    - lblRDHomeMaintenanceMeta:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.TextMuted
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: =Text(ThisItem.'Maintenance Status') & " • " & If(IsBlank(ThisItem.'Scheduled Date'), "Date not set", Text(ThisItem.'Scheduled Date', "mmm d, yyyy"))
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =86
+                                    - lblRDHomeMaintenanceDescription:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          Height: =56
+                                          OnSelect: =Select(Parent)
+                                          Overflow: =Overflow.Scroll
+                                          Size: =12
+                                          Text: =ThisItem.'Work Performed'
+                                          Tooltip: =ThisItem.'Work Performed'
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =126
+                                    - lblRDHomeMaintenancePriority:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Align: =Align.Center
+                                          Color: =If(lblRDHomeMaintenancePriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeMaintenancePriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeMaintenancePriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Fill: =If(lblRDHomeMaintenancePriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeMaintenancePriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeMaintenancePriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =30
+                                          OnSelect: =Select(Parent)
+                                          Size: =10
+                                          Text: =If(!IsBlank(ThisItem.'Scheduled Date') && ThisItem.'Scheduled Date' < Today(), "Overdue", Text(ThisItem.'Maintenance Status') = "In Progress", "In progress", IsBlank(ThisItem.'Scheduled Date'), "Date needed", ThisItem.'Scheduled Date' = Today(), "Today", "Scheduled")
+                                          Width: =Min(152, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =52
+                                    - btnRDHomeMaintenanceOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =varTheme.Border
+                                          BorderThickness: =0
+                                          Color: =varTheme.Text
+                                          Fill: =varTheme.SurfaceAlt
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          HoverColor: =Self.Color
+                                          HoverFill: =ColorFade(Self.Fill, -10%)
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: ="View maintenance"
+                                          Width: =Min(184, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =194
+                              - lblRDHomeMaintenanceEmpty:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =64
+                                    Size: =12
+                                    Text: ="No matching records."
+                                    Visible: =IsEmpty(galRDHomeMaintenance.AllItems) && !varRDDashboardLoading && !varRDDashboardDataFailed
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =116
+                        - conRDHomeRequestsPanel:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Fill: =varTheme.Surface
+                              Height: =440
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Visible: =varRDCanDispatch && ctxRDDashboardView = "Dispatch" && !varRDDashboardLoading
+                              Width: =If(Parent.Width >= 900, (Parent.Width - 16) / 2, Parent.Width)
+                              X: =If(Parent.Width >= 900, 0 * ((Parent.Width - 16) / 2 + 16), 0)
+                              Y: =conRDHomeCards.Y + conRDHomeCards.Height + 24 + If(Parent.Width >= 900, 0, 0 * 456)
+                            Children:
+                              - lblRDHomeRequestsHeading:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =48
+                                    Size: =16
+                                    Text: ="Active requests awaiting scheduling"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =12
+                              - lblRDHomeRequestsLimit:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.TextMuted
+                                    Font: =Font.'Open Sans'
+                                    Height: =28
+                                    Size: =11
+                                    Text: ="Up to 8 records • Select a record to open it"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =60
+                              - galRDHomeRequests:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    Height: =Parent.Height - 108
+                                    Items: =If(varRDCanDispatch && ctxRDDashboardView = "Dispatch" && !varRDDashboardLoading, FirstN(Sort(Filter('Service Requests', 'BlueFolder Status' <> "Scheduled" && 'BlueFolder Status' <> "Closed" && 'BlueFolder Status' <> "Completed" && 'BlueFolder Status' <> "CANCELLED"), 'Created On', SortOrder.Descending), 8), Blank())
+                                    OnSelect: =Set(varRDNavRequestNumber, ThisItem.'Service Request Number'); Set(varRDNavQueueKind, "Request"); Navigate(DispatchQueueScreen, ScreenTransition.None)
+                                    TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                                    TemplatePadding: =8
+                                    TemplateSize: =244
+                                    Width: =Parent.Width - 16
+                                    X: =8
+                                    Y: =100
+                                  Children:
+                                    - recRDHomeRequestsPriority:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: =If(lblRDHomeRequestsPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeRequestsPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeRequestsPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Height: =Parent.TemplateHeight - 16
+                                          OnSelect: =Select(Parent)
+                                          Width: =3
+                                          Y: =8
+                                    - lblRDHomeRequestsTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          OnSelect: =Select(Parent)
+                                          Text: |-
+                                            ="SR #" & ThisItem.'Service Request Number' & " • " & ThisItem.'Customer Name'
+                                          Width: =Max(0, Parent.TemplateWidth - 24)
+                                          X: =12
+                                          Y: =8
+                                    - lblRDHomeRequestsMeta:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.TextMuted
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: |-
+                                            ="Status: " & Coalesce(ThisItem.'BlueFolder Status', "Not recorded")
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =86
+                                    - lblRDHomeRequestsDescription:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          Height: =56
+                                          OnSelect: =Select(Parent)
+                                          Overflow: =Overflow.Scroll
+                                          Size: =12
+                                          Text: =ThisItem.'Appliance Brand' & " " & ThisItem.'Appliance Type'
+                                          Tooltip: =ThisItem.'Appliance Brand' & " " & ThisItem.'Appliance Type'
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =126
+                                    - lblRDHomeRequestsPriority:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Align: =Align.Center
+                                          Color: =If(lblRDHomeRequestsPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeRequestsPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeRequestsPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Fill: =If(lblRDHomeRequestsPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeRequestsPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeRequestsPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =30
+                                          OnSelect: =Select(Parent)
+                                          Size: =10
+                                          Text: |-
+                                            =With({blocked: !IsEmpty(Filter('Readiness Blockers', 'Service Request'.'Service Request Number' = ThisItem.'Service Request Number' && ('Blocker Status' = 'Blocker Status (Readiness Blockers)'.Open || 'Blocker Status' = 'Blocker Status (Readiness Blockers)'.'In Progress')))},
+                                            If(blocked, "Blocked", ThisItem.'BlueFolder Status' = "Waiting Parts" || ThisItem.'BlueFolder Status' = "ORDER PARTS(Scheduled)", "Parts check", IsBlank(ThisItem.'Triage Status') || ThisItem.'Triage Status' <> 'Triage Status (Service Requests)'.Complete, "Needs triage", ThisItem.'Dispatch Stage' = 'Dispatch Stage (Service Requests)'.'Ready to Schedule', "Ready to schedule", "Needs review"))
+                                          Width: =Min(152, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =52
+                                    - btnRDHomeRequestsOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =varTheme.Border
+                                          BorderThickness: =0
+                                          Color: =varTheme.Text
+                                          Fill: =varTheme.SurfaceAlt
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          HoverColor: =Self.Color
+                                          HoverFill: =ColorFade(Self.Fill, -10%)
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: ="Open request"
+                                          Width: =Min(184, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =194
+                              - lblRDHomeRequestsEmpty:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =64
+                                    Size: =12
+                                    Text: ="No matching records."
+                                    Visible: =IsEmpty(galRDHomeRequests.AllItems) && !varRDDashboardLoading && !varRDDashboardDataFailed
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =116
+                        - conRDHomeBlockersPanel:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Fill: =varTheme.Surface
+                              Height: =440
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Visible: =varRDCanDispatch && ctxRDDashboardView = "Dispatch" && !varRDDashboardLoading
+                              Width: =If(Parent.Width >= 900, (Parent.Width - 16) / 2, Parent.Width)
+                              X: =If(Parent.Width >= 900, 1 * ((Parent.Width - 16) / 2 + 16), 0)
+                              Y: =conRDHomeCards.Y + conRDHomeCards.Height + 24 + If(Parent.Width >= 900, 0, 1 * 456)
+                            Children:
+                              - lblRDHomeBlockersHeading:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =48
+                                    Size: =16
+                                    Text: ="Active readiness blockers"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =12
+                              - lblRDHomeBlockersLimit:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.TextMuted
+                                    Font: =Font.'Open Sans'
+                                    Height: =28
+                                    Size: =11
+                                    Text: ="Up to 8 records • Select a record to open it"
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =60
+                              - galRDHomeBlockers:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    Height: =Parent.Height - 108
+                                    Items: =If(varRDCanDispatch && ctxRDDashboardView = "Dispatch" && !varRDDashboardLoading, FirstN(Sort(Filter('Readiness Blockers', 'Blocker Status' = 'Blocker Status (Readiness Blockers)'.Open || 'Blocker Status' = 'Blocker Status (Readiness Blockers)'.'In Progress'), 'Created On', SortOrder.Descending), 8), Blank())
+                                    OnSelect: =If(IsBlank(ThisItem.'Service Request'.'Service Request Number'), Notify("This blocker has no linked service request.", NotificationType.Warning), Set(varRDNavBlocker, ThisItem); Set(varRDNavRequestNumber, ThisItem.'Service Request'.'Service Request Number'); Set(varRDNavQueueKind, "Blocker"); Navigate(DispatchQueueScreen, ScreenTransition.None))
+                                    TemplateFill: =If(ThisItem.IsSelected, varTheme.SurfaceAlt, varTheme.Background)
+                                    TemplatePadding: =8
+                                    TemplateSize: =244
+                                    Width: =Parent.Width - 16
+                                    X: =8
+                                    Y: =100
+                                  Children:
+                                    - recRDHomeBlockersPriority:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: =If(lblRDHomeBlockersPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeBlockersPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeBlockersPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Height: =Parent.TemplateHeight - 16
+                                          OnSelect: =Select(Parent)
+                                          Width: =3
+                                          Y: =8
+                                    - lblRDHomeBlockersTitle:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          OnSelect: =Select(Parent)
+                                          Text: =ThisItem.'Blocker Name'
+                                          Width: =Max(0, Parent.TemplateWidth - 24)
+                                          X: =12
+                                          Y: =8
+                                    - lblRDHomeBlockersMeta:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.TextMuted
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: =Text(ThisItem.'Blocker Status') & " • " & Text(ThisItem.'Responsible Department')
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =86
+                                    - lblRDHomeBlockersDescription:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =varTheme.Text
+                                          Font: =Font.'Open Sans'
+                                          Height: =56
+                                          OnSelect: =Select(Parent)
+                                          Overflow: =Overflow.Scroll
+                                          Size: =12
+                                          Text: =ThisItem.'Blocker Description'
+                                          Tooltip: =ThisItem.'Blocker Description'
+                                          Width: =Parent.TemplateWidth - 24
+                                          X: =12
+                                          Y: =126
+                                    - lblRDHomeBlockersPriority:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Align: =Align.Center
+                                          Color: =If(lblRDHomeBlockersPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(254,202,202,1), RGBA(153,27,27,1)), lblRDHomeBlockersPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(253,230,138,1), RGBA(120,53,15,1)), lblRDHomeBlockersPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(167,243,208,1), RGBA(6,95,70,1)), If(varDarkMode, RGBA(191,219,254,1), RGBA(30,64,175,1)))
+                                          Fill: =If(lblRDHomeBlockersPriority.Text in ["Do not operate", "Urgent", "Overdue"], If(varDarkMode, RGBA(91,33,33,1), RGBA(254,226,226,1)), lblRDHomeBlockersPriority.Text in ["High priority", "Blocked", "Parts check", "Needs triage", "Needs review", "Date needed", "Open"], If(varDarkMode, RGBA(78,53,17,1), RGBA(254,243,199,1)), lblRDHomeBlockersPriority.Text = "Ready to schedule", If(varDarkMode, RGBA(6,64,47,1), RGBA(209,250,229,1)), If(varDarkMode, RGBA(30,58,95,1), RGBA(219,234,254,1)))
+                                          Font: =Font.'Open Sans'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =30
+                                          OnSelect: =Select(Parent)
+                                          Size: =10
+                                          Text: =Text(ThisItem.'Blocker Status')
+                                          Width: =Min(152, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =52
+                                    - btnRDHomeBlockersOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =varTheme.Border
+                                          BorderThickness: =0
+                                          Color: =varTheme.Text
+                                          Fill: =varTheme.SurfaceAlt
+                                          Font: =Font.'Open Sans'
+                                          Height: =36
+                                          HoverColor: =Self.Color
+                                          HoverFill: =ColorFade(Self.Fill, -10%)
+                                          OnSelect: =Select(Parent)
+                                          Size: =11
+                                          Text: ="Review blocker"
+                                          Width: =Min(184, Max(0, Parent.TemplateWidth - 24))
+                                          X: =12
+                                          Y: =194
+                              - lblRDHomeBlockersEmpty:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =varTheme.Text
+                                    Font: =Font.'Open Sans'
+                                    Height: =64
+                                    Size: =12
+                                    Text: ="No matching records."
+                                    Visible: =IsEmpty(galRDHomeBlockers.AllItems) && !varRDDashboardLoading && !varRDDashboardDataFailed
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =116
+                  - lblRDDashboardAccess:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =118
+                        Size: =14
+                        Text: =If(varRDDashboardLoading, "Loading your workspace…", varRDRoleLoadFailed, "Your workspace access could not be loaded. Choose Refresh to retry.", "No workspace role is assigned. Ask your administrator for Ops Hub Admin or RouteDesk Dispatcher access.")
+                        Visible: =varRDDashboardLoading || !varRDCanDispatch
+                        Width: =Max(0, Parent.Width - 2 * Self.X)
+                        X: =Min(16, Parent.Width / 12)
+                        Y: =btnRDDashboardRefresh.Y + btnRDDashboardRefresh.Height + 8
+                  - galRDReadyValidation:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        BorderColor: =RGBA(0, 18, 107, 1)
+                        Items: |-
+                          =Filter(
+                              'Service Requests',
+                              'Dispatch Stage' =
+                                  'Dispatch Stage (Service Requests)'.'Ready to Schedule'
+                          )
+                        TemplateSize: =90
+                        Visible: =false
+                        X: =40
+                        Y: =40
+                      Children:
+                        - lblRDReadyValidation:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =RGBA(50, 49, 48, 1)
+                              Font: =Font.'Open Sans'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                ="SR #" & ThisItem.'Service Request Number' &
+                                " | " & ThisItem.'Customer Name'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 173
+                              X: =103
+                              Y: =(Parent.TemplateHeight - (Self.Size * 1.8 + lblRDReadyBlockerCount.Size * 1.8)) / 2
+                        - lblRDReadyBlockerCount:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =ColorValue("#F5B642")
+                              Font: =Font.'Open Sans'
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =11
+                              Text: |-
+                                =With(
+                                    {srNumber: ThisItem.'Service Request Number'},
+                                    "Open blockers: " &
+                                    CountRows(
+                                        Filter(
+                                            'Readiness Blockers',
+                                            'Service Request'.'Service Request Number' = srNumber &&
+                                            (
+                                                'Blocker Status' =
+                                                    'Blocker Status (Readiness Blockers)'.Open ||
+                                                'Blocker Status' =
+                                                    'Blocker Status (Readiness Blockers)'.'In Progress'
+                                            )
+                                        )
+                                    )
+                                )
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =lblRDReadyValidation.Width
+                              Y: =48
+      - cmpRDTopBar_Dashboard:
+          Control: CanvasComponent
+          ComponentName: cmpRDTopBar
+          Properties:
+            AccentColor: =ColorValue("#175E72")
+            BorderColor: =ColorValue("#DCE4EB")
+            HeaderColor: =varTheme.Header
+            HeaderTextColor: =ColorValue("#FFFFFF")
+            Height: =80
+            MutedTextColor: =ColorValue("#94ADC4")
+            OnLogoSelect: |-
+              =Set(
+                  varRDNavExpanded,
+                  !Coalesce(varRDNavExpanded, true)
+              )
+            OnProfileSelect: =
+            OnSettingsSelect: =
+            OnSignOutSelect: =
+            OnUserMenuToggle: =Set(varRDUserMenuOpen, !varRDUserMenuOpen)
+            PageSubtitle: ="Dispatch Operations"
+            PageTitle: ="Dashboard"
+            SearchPlaceholder: ="Search service requests, customers..."
+            SidebarExpanded: =Coalesce(varRDNavExpanded, true)
+            SurfaceColor: =ColorValue("#FFFFFF")
+            Width: =Parent.Width
+      - cmpRDNavLite_Dashboard:
+          Control: CanvasComponent
+          ComponentName: cmpRDNavLite
+          Properties:
+            ActivePage: ="Dashboard"
+            Expanded: =Coalesce(varRDNavExpanded, true)
+            Fill: =ColorValue("#142232")
+            Height: =Max(0, Parent.Height - Self.Y)
+            OnNavigate: |-
+              =Switch(
+                  cmpRDNavLite_Dashboard.SelectedPage,
+                  "Dashboard", Navigate(DashboardScreen, ScreenTransition.None),
+                  "Dispatch Board", Navigate(DispatchBoardScreen, ScreenTransition.None),
+                  "Dispatch Queue", Navigate(DispatchQueueScreen, ScreenTransition.None),
+                  "Route Planning", Navigate(RoutePlanningScreen, ScreenTransition.None),
+                  "Fleet", Navigate(FleetScreen, ScreenTransition.None)
+              )
+            Width: =If(Coalesce(varRDNavExpanded, true), 232, 72)
+            Y: =72
+      - cmpRDUserMenu_Dashboard:
+          Control: CanvasComponent
+          ComponentName: cmpRDUserMenu
+          Properties:
+            Fill: =ColorValue("#FFFFFF")
+            Height: =208
+            OnProfileSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> ProfileScreen, Navigate(ProfileScreen, ScreenTransition.None))
+            OnSettingsSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> SettingsScreen, Navigate(SettingsScreen, ScreenTransition.None))
+            OnSignOutSelect: =false
+            Visible: =varRDUserMenuOpen
+            Width: =240
+            X: =Parent.Width - Self.Width
+            Y: =72

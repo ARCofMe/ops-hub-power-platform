@@ -1,0 +1,938 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  FleetScreen:
+    Properties:
+      Fill: =varTheme.Background
+      LoadingSpinnerColor: =varTheme.Accent
+      OnVisible: |-
+        =UpdateContext({ctxFleetShowDetail: false});
+        Set(varFleetLoading, true);
+        Set(varFleetLoadFailed, false);
+        IfError(
+            Refresh(Vehicles); Refresh('Vehicle Assignments'); Refresh('Vehicle Mileage Logs'); Refresh('Vehicle Maintenance Records'); Refresh('Vehicle Issues');
+            If(!IsBlank(varFleetVehicle.'Unit Number'), Set(varFleetVehicle, LookUp(Vehicles, 'Unit Number' = varFleetVehicle.'Unit Number')));
+            true,
+            Set(varFleetLoadFailed, true);
+            Notify("Fleet data could not be refreshed. " & FirstError.Message, NotificationType.Error);
+            false
+        );
+        Set(varFleetLoading, false);
+        Set(varRDOpsAdmin, false);
+        Set(varRDDispatcher, false);
+        Set(varRDCanDispatch, false);
+        Set(varRDRoleLoadFailed, false);
+        Clear(colRDCurrentUserRoles);
+        IfError(
+            Refresh(Users);
+            ClearCollect(colRDCurrentUserRoles, LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)');
+            Set(varRDOpsAdmin, CountIf(colRDCurrentUserRoles, Name = "Ops Hub Admin") > 0);
+            Set(varRDDispatcher, CountIf(colRDCurrentUserRoles, Name = "RouteDesk Dispatcher") > 0);
+            Set(varRDCanDispatch, varRDOpsAdmin || varRDDispatcher);
+            true,
+            Set(varRDRoleLoadFailed, true);
+            Set(varRDOpsAdmin, false); Set(varRDDispatcher, false); Set(varRDCanDispatch, false);
+            Clear(colRDCurrentUserRoles);
+            Notify("Workspace navigation access could not be loaded. Return to Dashboard and choose Refresh to retry.", NotificationType.Error);
+            false
+        );
+        UpdateContext({ctxFleetIssueReviewOpen: false}); Set(varFleetIssueReviewSaving, false);
+        If(
+            !IsBlank(varRDNavFleetKind),
+            IfError(
+                If(
+                    !varRDOpsAdmin,
+                    Notify("Ops Hub Admin access is required for fleet review.", NotificationType.Error),
+                    Set(varFleetVehicle, LookUp(Vehicles, 'Unit Number' = If(varRDNavFleetKind = "Issue", varRDNavFleetIssue.Vehicle.'Unit Number', varRDNavFleetMaintenance.Vehicle.'Unit Number')));
+                    If(
+                        IsBlank(varFleetVehicle.'Unit Number'),
+                        Notify("The linked vehicle could not be found. Refresh Fleet and select it manually.", NotificationType.Error),
+                        UpdateContext({ctxFleetShowDetail: true, ctxRDNavFleetView: If(varRDNavFleetKind = "Issue", "Issues", "Maintenance")});
+                        Reset(drpFleetView);
+                        If(varRDNavFleetKind = "Issue",
+                            Set(varFleetIssueReview, LookUp('Vehicle Issues', 'Vehicle Issue Name' = varRDNavFleetIssue.'Vehicle Issue Name'));
+                            If(!IsBlank(varFleetIssueReview.'Vehicle Issue Name'),
+                                UpdateContext({ctxFleetIssueReviewOpen: true});
+                                Reset(drpFleetReviewStatus); Reset(drpFleetReviewSeverity); Reset(drpFleetReviewConcern); Reset(txtFleetReviewNotes),
+                                Notify("This issue could not be found. Refresh Fleet to retry.", NotificationType.Warning)
+                            )
+                        )
+                    )
+                );
+                true,
+                Notify("The dashboard record could not be opened. " & FirstError.Message, NotificationType.Error);
+                false
+            );
+            Set(varRDNavFleetKind, Blank())
+        )
+    Children:
+      - conFleetBody:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =varTheme.Background
+            Height: =Max(0, Parent.Height - Self.Y - 16)
+            Width: =Max(0, Parent.Width - Self.X - 20)
+            X: =cmpRDNavLite_Fleet.X + cmpRDNavLite_Fleet.Width + 20
+            Y: =cmpRDTopBar_Fleet.Height + 16
+          Children:
+            - lblFleetHeading:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =42
+                  Size: =24
+                  Text: ="Fleet Management"
+                  Width: =Parent.Width - 120
+            - btnFleetRefresh:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.OnAccent
+                  DisplayMode: =If(varFleetLoading, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =varTheme.Accent
+                  Font: =Font.'Open Sans'
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  OnSelect: |-
+                    =Set(varFleetLoading, true);
+                    Set(varFleetLoadFailed, false);
+                    IfError(
+                        Refresh(Vehicles); Refresh('Vehicle Assignments'); Refresh('Vehicle Mileage Logs'); Refresh('Vehicle Maintenance Records'); Refresh('Vehicle Issues');
+                        If(!IsBlank(varFleetVehicle.'Unit Number'), Set(varFleetVehicle, LookUp(Vehicles, 'Unit Number' = varFleetVehicle.'Unit Number')));
+                        true,
+                        Set(varFleetLoadFailed, true);
+                        Notify("Fleet data could not be refreshed. " & FirstError.Message, NotificationType.Error);
+                        false
+                    );
+                    Set(varFleetLoading, false)
+                  Size: =12
+                  Text: =If(varFleetLoading, "Loading…", "Refresh")
+                  Width: =108
+                  X: =Parent.Width - 108
+                  Y: =4
+            - lblFleetSubtitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =32
+                  Size: =12
+                  Text: ="Vehicles, assignments, maintenance and reported issues"
+                  Width: =Parent.Width
+                  Y: =43
+            - lblFleetError:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  Height: =44
+                  Size: =12
+                  Text: ="Fleet data could not be loaded. Choose Refresh to retry."
+                  Visible: =varFleetLoadFailed
+                  Width: =Parent.Width
+                  Y: =88
+            - conFleetList:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =varTheme.Surface
+                  Height: =Max(0, Parent.Height - Self.Y)
+                  Visible: =Parent.Width >= 900 || !ctxFleetShowDetail
+                  Width: =If(Parent.Width >= 900, Min(340, Max(292, Parent.Width * 0.29)), Parent.Width)
+                  Y: =If(varFleetLoadFailed, 140, 92)
+                Children:
+                  - txtFleetSearch:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Default: =""
+                        DelayOutput: =true
+                        Fill: =varTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =38
+                        HintText: ="Search unit or vehicle name"
+                        Size: =12
+                        Width: =Max(0, Parent.Width - 24)
+                        X: =12
+                        Y: =12
+                  - galFleetVehicles:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Height: =Max(0, Parent.Height - Self.Y - 8)
+                        Items: =Sort(Filter(Vehicles, IsBlank(txtFleetSearch.Text) || StartsWith('Unit Number', txtFleetSearch.Text) || StartsWith('Vehicle Name', txtFleetSearch.Text)), 'Unit Number', SortOrder.Ascending)
+                        OnSelect: |-
+                          =Set(varFleetVehicle, ThisItem); UpdateContext({ctxFleetShowDetail: true}); Reset(drpFleetView)
+                        TemplateFill: =If(ThisItem.'Unit Number' = varFleetVehicle.'Unit Number', varTheme.SurfaceAlt, varTheme.Surface)
+                        TemplatePadding: =8
+                        TemplateSize: =156
+                        Width: =Max(0, Parent.Width - 16)
+                        X: =8
+                        Y: =60
+                      Children:
+                        - lblFleetUnit:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =52
+                              OnSelect: =Select(Parent)
+                              Text: =ThisItem.'Unit Number' & " • " & ThisItem.'Vehicle Name'
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =8
+                        - lblFleetVehicleStatus:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              OnSelect: =Select(Parent)
+                              Size: =11
+                              Text: =Text(ThisItem.'Vehicle Status') & " • " & If(IsBlank(ThisItem.'Current Mileage'), "Mileage not recorded", Text(ThisItem.'Current Mileage', "#,##0") & " mi")
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =66
+                        - btnFleetOpen:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              BorderThickness: =0
+                              Color: =varTheme.Text
+                              Fill: =varTheme.SurfaceAlt
+                              Font: =Font.'Open Sans'
+                              Height: =36
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              OnSelect: =Select(Parent)
+                              Size: =12
+                              Text: ="Open vehicle"
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =116
+                  - lblFleetNoVehicles:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        Size: =12
+                        Text: =If(varFleetLoading, "Loading vehicles…", "No matching vehicles.")
+                        Visible: =IsEmpty(galFleetVehicles.AllItems) && !varFleetLoadFailed
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =78
+            - conFleetDetail:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =varTheme.Surface
+                  Height: =Max(0, Parent.Height - Self.Y)
+                  Visible: =Parent.Width >= 900 || ctxFleetShowDetail
+                  Width: =Max(0, Parent.Width - Self.X)
+                  X: =If(Parent.Width >= 900, conFleetList.X + conFleetList.Width + 16, 0)
+                  Y: =conFleetList.Y
+                Children:
+                  - btnFleetBackToList:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        Color: =varTheme.Text
+                        Fill: =varTheme.SurfaceAlt
+                        Font: =Font.'Open Sans'
+                        HoverColor: =Self.Color
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        OnSelect: |-
+                          =UpdateContext({ctxFleetShowDetail: false})
+                        Size: =12
+                        Text: ="Back to vehicles"
+                        Visible: =conFleetBody.Width < 900
+                        Width: =164
+                        X: =12
+                        Y: =8
+                  - lblFleetSelected:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =52
+                        Size: =18
+                        Text: =If(IsBlank(varFleetVehicle.'Unit Number'), "Select a vehicle", varFleetVehicle.'Unit Number' & " • " & varFleetVehicle.'Vehicle Name')
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =If(conFleetBody.Width < 900, 56, 8)
+                  - lblFleetVehicleFacts:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.TextMuted
+                        Font: =Font.'Open Sans'
+                        Height: =52
+                        Size: =12
+                        Text: |-
+                          =If(IsBlank(varFleetVehicle.'Unit Number'), "Choose a vehicle to review its records.", Text(varFleetVehicle.'Vehicle Status') & " • Plate: " & Coalesce(varFleetVehicle.'License Plate', "Not recorded") & Char(10) & "Mileage: " & If(IsBlank(varFleetVehicle.'Current Mileage'), "Not recorded", Text(varFleetVehicle.'Current Mileage', "#,##0") & " mi"))
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =lblFleetSelected.Y + lblFleetSelected.Height + 4
+                  - drpFleetView:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =varTheme.Border
+                        ChevronBackground: =varTheme.Accent
+                        ChevronFill: =varTheme.OnAccent
+                        Color: =varTheme.Text
+                        Default: =Coalesce(ctxRDNavFleetView, "Issues")
+                        Fill: =varTheme.Surface
+                        Items: =["Issues", "Maintenance", "Mileage logs", "Assignments", "Vehicle details"]
+                        Items.Value: =Value
+                        SelectionColor: =varTheme.OnAccent
+                        SelectionFill: =varTheme.Accent
+                        Size: =12
+                        Visible: =!IsBlank(varFleetVehicle.'Unit Number')
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =lblFleetVehicleFacts.Y + lblFleetVehicleFacts.Height + 12
+                  - galFleetIssues:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Height: =Max(0, Parent.Height - Self.Y - 8)
+                        Items: =Sort(Filter('Vehicle Issues', Vehicle.'Unit Number' = varFleetVehicle.'Unit Number'), 'Reported On', SortOrder.Descending)
+                        TemplateFill: =varTheme.Surface
+                        TemplatePadding: =8
+                        TemplateSize: =264
+                        Visible: =drpFleetView.Selected.Value = "Issues" && !IsBlank(varFleetVehicle.'Unit Number')
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =drpFleetView.Y + drpFleetView.Height + 12
+                      Children:
+                        - lblFleetIssuesTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =42
+                              Text: =Text(ThisItem.Severity) & " • " & Text(ThisItem.'Issue Status')
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =8
+                        - lblFleetIssuesMeta:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =42
+                              Size: =11
+                              Text: =Text(ThisItem.'Reported On', "mmm d, yyyy") & " • " & Coalesce(ThisItem.'Reported By Technician'.'Technician Name', "Reporter not recorded")
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =54
+                        - lblFleetIssuesDescription:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =108
+                              Overflow: =Overflow.Scroll
+                              Size: =12
+                              Text: |-
+                                ="Use concern: " & Text(ThisItem.'Vehicle Use Concern') & Char(10) & "Reported mileage: " & If(IsBlank(ThisItem.'Reported Mileage'), "Not recorded", Text(ThisItem.'Reported Mileage', "#,##0")) & Char(10) & ThisItem.'Issue Description' & If(IsBlank(ThisItem.'Resolution Notes'), "", Char(10) & "Resolution: " & ThisItem.'Resolution Notes')
+                              Tooltip: |-
+                                ="Use concern: " & Text(ThisItem.'Vehicle Use Concern') & Char(10) & "Reported mileage: " & If(IsBlank(ThisItem.'Reported Mileage'), "Not recorded", Text(ThisItem.'Reported Mileage', "#,##0")) & Char(10) & ThisItem.'Issue Description' & If(IsBlank(ThisItem.'Resolution Notes'), "", Char(10) & "Resolution: " & ThisItem.'Resolution Notes')
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =100
+                        - btnFleetReviewIssue:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              Color: =varTheme.OnAccent
+                              Fill: =varTheme.Accent
+                              Font: =Font.'Open Sans'
+                              Height: =36
+                              HoverColor: =Self.Color
+                              HoverFill: =ColorFade(Self.Fill, -10%)
+                              OnSelect: |-
+                                =If(varRDOpsAdmin,
+                                    Set(varFleetIssueReview, ThisItem);
+                                    UpdateContext({ctxFleetIssueReviewOpen: true});
+                                    Reset(drpFleetReviewStatus); Reset(drpFleetReviewSeverity); Reset(drpFleetReviewConcern); Reset(txtFleetReviewNotes)
+                                )
+                              Size: =12
+                              Text: ="Review issue"
+                              Visible: =varRDOpsAdmin
+                              Width: =Min(180, Parent.TemplateWidth - 24)
+                              X: =12
+                              Y: =216
+                  - lblFleetIssuesEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        Size: =12
+                        Text: ="No records in this view."
+                        Visible: =drpFleetView.Selected.Value = "Issues" && !IsBlank(varFleetVehicle.'Unit Number') && IsEmpty(galFleetIssues.AllItems) && !varFleetLoading && !varFleetLoadFailed
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =drpFleetView.Y + drpFleetView.Height + 24
+                  - galFleetMaintenance:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Height: =Max(0, Parent.Height - Self.Y - 8)
+                        Items: =Sort(Filter('Vehicle Maintenance Records', Vehicle.'Unit Number' = varFleetVehicle.'Unit Number'), 'Service Date', SortOrder.Descending)
+                        TemplateFill: =varTheme.Surface
+                        TemplatePadding: =8
+                        TemplateSize: =216
+                        Visible: =drpFleetView.Selected.Value = "Maintenance" && !IsBlank(varFleetVehicle.'Unit Number')
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =drpFleetView.Y + drpFleetView.Height + 12
+                      Children:
+                        - lblFleetMaintenanceTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =42
+                              Text: =Text(ThisItem.'Maintenance Type') & " • " & Text(ThisItem.'Maintenance Status')
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =8
+                        - lblFleetMaintenanceMeta:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =42
+                              Size: =11
+                              Text: =If(IsBlank(ThisItem.'Service Date'), "Service date not recorded", Text(ThisItem.'Service Date', "mmm d, yyyy")) & If(IsBlank(ThisItem.'Service Mileage'), "", " • " & Text(ThisItem.'Service Mileage', "#,##0") & " mi")
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =54
+                        - lblFleetMaintenanceDescription:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =108
+                              Overflow: =Overflow.Scroll
+                              Size: =12
+                              Text: |-
+                                =ThisItem.'Work Performed' & Char(10) & "Provider: " & Coalesce(ThisItem.'Service Provider', "Not recorded") & " • Cost: " & If(IsBlank(ThisItem.'Total Cost'), "Not recorded", Text(ThisItem.'Total Cost', "#,##0.00")) & Char(10) & "Next due: " & If(IsBlank(ThisItem.'Next Due Date'), "No date", Text(ThisItem.'Next Due Date', "mmm d, yyyy")) & If(IsBlank(ThisItem.'Next Due Mileage'), "", " • " & Text(ThisItem.'Next Due Mileage', "#,##0") & " mi")
+                              Tooltip: |-
+                                =ThisItem.'Work Performed' & Char(10) & "Provider: " & Coalesce(ThisItem.'Service Provider', "Not recorded") & " • Cost: " & If(IsBlank(ThisItem.'Total Cost'), "Not recorded", Text(ThisItem.'Total Cost', "#,##0.00")) & Char(10) & "Next due: " & If(IsBlank(ThisItem.'Next Due Date'), "No date", Text(ThisItem.'Next Due Date', "mmm d, yyyy")) & If(IsBlank(ThisItem.'Next Due Mileage'), "", " • " & Text(ThisItem.'Next Due Mileage', "#,##0") & " mi")
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =100
+                  - lblFleetMaintenanceEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        Size: =12
+                        Text: ="No records in this view."
+                        Visible: =drpFleetView.Selected.Value = "Maintenance" && !IsBlank(varFleetVehicle.'Unit Number') && IsEmpty(galFleetMaintenance.AllItems) && !varFleetLoading && !varFleetLoadFailed
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =drpFleetView.Y + drpFleetView.Height + 24
+                  - galFleetMileage:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Height: =Max(0, Parent.Height - Self.Y - 8)
+                        Items: =Sort(Filter('Vehicle Mileage Logs', Vehicle.'Unit Number' = varFleetVehicle.'Unit Number'), 'Recorded On', SortOrder.Descending)
+                        TemplateFill: =varTheme.Surface
+                        TemplatePadding: =8
+                        TemplateSize: =180
+                        Visible: =drpFleetView.Selected.Value = "Mileage logs" && !IsBlank(varFleetVehicle.'Unit Number')
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =drpFleetView.Y + drpFleetView.Height + 12
+                      Children:
+                        - lblFleetMileageTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =42
+                              Text: =Text(ThisItem.Mileage, "#,##0") & " mi"
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =8
+                        - lblFleetMileageMeta:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =42
+                              Size: =11
+                              Text: =Text(ThisItem.'Recorded On', "mmm d, yyyy h:mm AM/PM")
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =54
+                        - lblFleetMileageDescription:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =72
+                              Overflow: =Overflow.Scroll
+                              Size: =12
+                              Text: =Text(ThisItem.'Reading Source') & " • " & Coalesce(ThisItem.'Recorded By Technician'.'Technician Name', "Technician not recorded")
+                              Tooltip: =Text(ThisItem.'Reading Source') & " • " & Coalesce(ThisItem.'Recorded By Technician'.'Technician Name', "Technician not recorded")
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =100
+                  - lblFleetMileageEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        Size: =12
+                        Text: ="No records in this view."
+                        Visible: =drpFleetView.Selected.Value = "Mileage logs" && !IsBlank(varFleetVehicle.'Unit Number') && IsEmpty(galFleetMileage.AllItems) && !varFleetLoading && !varFleetLoadFailed
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =drpFleetView.Y + drpFleetView.Height + 24
+                  - galFleetAssignments:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Height: =Max(0, Parent.Height - Self.Y - 8)
+                        Items: =Sort(Filter('Vehicle Assignments', Vehicle.'Unit Number' = varFleetVehicle.'Unit Number'), 'Effective From', SortOrder.Descending)
+                        TemplateFill: =varTheme.Surface
+                        TemplatePadding: =8
+                        TemplateSize: =210
+                        Visible: =drpFleetView.Selected.Value = "Assignments" && !IsBlank(varFleetVehicle.'Unit Number')
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =drpFleetView.Y + drpFleetView.Height + 12
+                      Children:
+                        - lblFleetAssignmentsTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =42
+                              Text: =Coalesce(ThisItem.Technician.'Technician Name', "Technician not recorded") & " • " & Text(ThisItem.'Assignment Type')
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =8
+                        - lblFleetAssignmentsMeta:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =42
+                              Size: =11
+                              Text: =Text(ThisItem.'Effective From', "mmm d, yyyy h:mm AM/PM") & " → " & If(IsBlank(ThisItem.'Effective To'), "No end date", Text(ThisItem.'Effective To', "mmm d, yyyy h:mm AM/PM"))
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =54
+                        - lblFleetAssignmentsDescription:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =102
+                              Overflow: =Overflow.Scroll
+                              Size: =12
+                              Text: |-
+                                ="Start mileage: " & If(IsBlank(ThisItem.'Starting Mileage'), "Not recorded", Text(ThisItem.'Starting Mileage', "#,##0")) & " • End: " & If(IsBlank(ThisItem.'Ending Mileage'), "Not recorded", Text(ThisItem.'Ending Mileage', "#,##0")) & Char(10) & ThisItem.Notes
+                              Tooltip: |-
+                                ="Start mileage: " & If(IsBlank(ThisItem.'Starting Mileage'), "Not recorded", Text(ThisItem.'Starting Mileage', "#,##0")) & " • End: " & If(IsBlank(ThisItem.'Ending Mileage'), "Not recorded", Text(ThisItem.'Ending Mileage', "#,##0")) & Char(10) & ThisItem.Notes
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =100
+                  - lblFleetAssignmentsEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Font: =Font.'Open Sans'
+                        Height: =56
+                        Size: =12
+                        Text: ="No records in this view."
+                        Visible: =drpFleetView.Selected.Value = "Assignments" && !IsBlank(varFleetVehicle.'Unit Number') && IsEmpty(galFleetAssignments.AllItems) && !varFleetLoading && !varFleetLoadFailed
+                        Width: =Parent.Width - 48
+                        X: =24
+                        Y: =drpFleetView.Y + drpFleetView.Height + 24
+                  - lblFleetVehicleDetails:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =varTheme.Text
+                        Fill: =varTheme.Surface
+                        Font: =Font.'Open Sans'
+                        Height: =Max(0, Parent.Height - Self.Y - 8)
+                        Overflow: =Overflow.Scroll
+                        Text: |-
+                          ="VIN: " & Coalesce(varFleetVehicle.VIN, "Not recorded") & Char(10) & "Make / model: " & Coalesce(varFleetVehicle.Make, "") & " " & Coalesce(varFleetVehicle.Model, "") & Char(10) & "Model year: " & If(IsBlank(varFleetVehicle.'Model Year'), "Not recorded", Text(varFleetVehicle.'Model Year', "0")) & Char(10) & "Registration expires: " & If(IsBlank(varFleetVehicle.'Registration Expiration'), "Not recorded", Text(varFleetVehicle.'Registration Expiration', "mmm d, yyyy")) & Char(10) & "Inspection due: " & If(IsBlank(varFleetVehicle.'Inspection Due Date'), "Not recorded", Text(varFleetVehicle.'Inspection Due Date', "mmm d, yyyy")) & Char(10) & "Notes: " & Coalesce(varFleetVehicle.Notes, "None")
+                        Visible: =drpFleetView.Selected.Value = "Vehicle details" && !IsBlank(varFleetVehicle.'Unit Number')
+                        Width: =Parent.Width - 24
+                        X: =12
+                        Y: =drpFleetView.Y + drpFleetView.Height + 12
+      - cmpRDNavLite_Fleet:
+          Control: CanvasComponent
+          ComponentName: cmpRDNavLite
+          Properties:
+            ActivePage: ="Fleet"
+            Expanded: =Coalesce(varRDNavExpanded, true)
+            Fill: =ColorValue("#142232")
+            Height: =Max(0, Parent.Height - Self.Y)
+            OnNavigate: |-
+              =Switch(
+                  cmpRDNavLite_Fleet.SelectedPage,
+                  "Dashboard", Navigate(DashboardScreen, ScreenTransition.None),
+                  "Dispatch Board", Navigate(DispatchBoardScreen, ScreenTransition.None),
+                  "Dispatch Queue", Navigate(DispatchQueueScreen, ScreenTransition.None),
+                  "Route Planning", Navigate(RoutePlanningScreen, ScreenTransition.None),
+                  "Fleet", Navigate(FleetScreen, ScreenTransition.None)
+              )
+            Width: =If(Coalesce(varRDNavExpanded, true), 232, 72)
+            Y: =72
+      - cmpRDTopBar_Fleet:
+          Control: CanvasComponent
+          ComponentName: cmpRDTopBar
+          Properties:
+            AccentColor: =ColorValue("#175E72")
+            BorderColor: =ColorValue("#DCE4EB")
+            HeaderColor: =varTheme.Header
+            HeaderTextColor: =ColorValue("#FFFFFF")
+            Height: =80
+            MutedTextColor: =ColorValue("#94ADC4")
+            OnLogoSelect: |-
+              =Set(
+                  varRDNavExpanded,
+                  !Coalesce(varRDNavExpanded, true)
+              )
+            OnProfileSelect: =
+            OnSettingsSelect: =
+            OnSignOutSelect: =
+            OnUserMenuToggle: =Set(varRDUserMenuOpen, !varRDUserMenuOpen)
+            PageSubtitle: ="Vehicle Operations"
+            PageTitle: ="Fleet"
+            SearchPlaceholder: ="Search vehicles and maintenance..."
+            SidebarExpanded: =Coalesce(varRDNavExpanded, true)
+            SurfaceColor: =ColorValue("#FFFFFF")
+            Width: =Parent.Width
+      - cmpRDUserMenu_Fleet:
+          Control: CanvasComponent
+          ComponentName: cmpRDUserMenu
+          Properties:
+            Fill: =ColorValue("#FFFFFF")
+            Height: =208
+            OnProfileSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> ProfileScreen, Navigate(ProfileScreen, ScreenTransition.None))
+            OnSettingsSelect: |-
+              =Set(varRDUserMenuOpen, false);
+              If(App.ActiveScreen <> SettingsScreen, Navigate(SettingsScreen, ScreenTransition.None))
+            OnSignOutSelect: =false
+            Visible: =varRDUserMenuOpen
+            Width: =240
+            X: =Parent.Width - Self.Width
+            Y: =cmpRDTopBar_Fleet.Height
+      - recFleetIssueReviewShade:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =RGBA(0,0,0,0.65)
+            Height: =Parent.Height
+            Visible: =ctxFleetIssueReviewOpen
+            Width: =Parent.Width
+      - conFleetIssueReviewDialog:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =varTheme.Surface
+            Height: =Min(800, Parent.Height - 32)
+            Visible: =ctxFleetIssueReviewOpen
+            Width: =Min(760, Parent.Width - 32)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+          Children:
+            - lblFleetReviewTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varTheme.Text
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =36
+                  Size: =21
+                  Text: ="Review vehicle issue"
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =12
+            - lblFleetReviewVehicle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =varTheme.TextMuted
+                  Font: =Font.'Open Sans'
+                  Height: =36
+                  Size: =12
+                  Text: =varFleetIssueReview.Vehicle.'Unit Number' & " • " & varFleetIssueReview.Vehicle.'Vehicle Name'
+                  Width: =Parent.Width - 40
+                  X: =20
+                  Y: =52
+            - conFleetReviewScroll:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Height: =Max(0, Parent.Height - 180)
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  Width: =Parent.Width
+                  Y: =96
+                Children:
+                  - conFleetReviewContent:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =If(Parent.Width >= 600, 584, 672)
+                        LayoutMinHeight: =0
+                        Width: =Parent.Width
+                      Children:
+                        - lblFleetReviewReported:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Height: =56
+                              Size: =11
+                              Text: ="Reported " & Text(varFleetIssueReview.'Reported On', "mmm d, yyyy h:mm AM/PM") & " • " & Coalesce(varFleetIssueReview.'Reported By Technician'.'Technician Name', "Reporter not recorded") & If(IsBlank(varFleetIssueReview.'Reported Mileage'), "", " • " & Text(varFleetIssueReview.'Reported Mileage', "#,##0") & " mi")
+                              Width: =Parent.Width - 40
+                              X: =20
+                              Y: =8
+                        - lblFleetReviewOriginal:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Fill: =varTheme.SurfaceAlt
+                              Font: =Font.'Open Sans'
+                              Height: =88
+                              Overflow: =Overflow.Scroll
+                              Text: =varFleetIssueReview.'Issue Description'
+                              Width: =Parent.Width - 40
+                              X: =20
+                              Y: =72
+                        - lblFleetReviewStatus:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28
+                              Size: =12
+                              Text: ="Status"
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                              X: =20
+                              Y: =176
+                        - drpFleetReviewStatus:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              Color: =varTheme.Text
+                              Default: =Text(varFleetIssueReview.'Issue Status')
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varTheme.SurfaceAlt
+                              Height: =44
+                              Items: =Choices('Vehicle Issues'.'Issue Status')
+                              Items.Value: =Value
+                              SelectionColor: =varTheme.OnAccent
+                              SelectionFill: =varTheme.Accent
+                              Size: =12
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                              X: =20
+                              Y: =(176) + 34
+                        - lblFleetReviewSeverity:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28
+                              Size: =12
+                              Text: ="Severity"
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                              X: =If(Parent.Width >= 600, Parent.Width / 2 + 8, 20)
+                              Y: =If(Parent.Width >= 600, 176, 264)
+                        - drpFleetReviewSeverity:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              Color: =varTheme.Text
+                              Default: =Text(varFleetIssueReview.Severity)
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varTheme.SurfaceAlt
+                              Height: =44
+                              Items: =Choices('Vehicle Issues'.Severity)
+                              Items.Value: =Value
+                              SelectionColor: =varTheme.OnAccent
+                              SelectionFill: =varTheme.Accent
+                              Size: =12
+                              Width: =If(Parent.Width >= 600, (Parent.Width - 56) / 2, Parent.Width - 40)
+                              X: =If(Parent.Width >= 600, Parent.Width / 2 + 8, 20)
+                              Y: =(If(Parent.Width >= 600, 176, 264)) + 34
+                        - lblFleetReviewConcern:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28
+                              Size: =12
+                              Text: ="Vehicle use concern"
+                              Width: =Parent.Width - 40
+                              X: =20
+                              Y: =If(Parent.Width >= 600, 264, 352)
+                        - drpFleetReviewConcern:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              ChevronBackground: =varTheme.Accent
+                              ChevronFill: =varTheme.OnAccent
+                              Color: =varTheme.Text
+                              Default: =Text(varFleetIssueReview.'Vehicle Use Concern')
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varTheme.SurfaceAlt
+                              Height: =44
+                              Items: =Choices('Vehicle Issues'.'Vehicle Use Concern')
+                              Items.Value: =Value
+                              SelectionColor: =varTheme.OnAccent
+                              SelectionFill: =varTheme.Accent
+                              Size: =12
+                              Width: =Parent.Width - 40
+                              X: =20
+                              Y: =(If(Parent.Width >= 600, 264, 352)) + 34
+                        - lblFleetReviewNotes:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.Text
+                              Font: =Font.'Open Sans'
+                              Height: =28
+                              Size: =12
+                              Text: ="Resolution / review notes"
+                              Width: =Parent.Width - 40
+                              X: =20
+                              Y: =If(Parent.Width >= 600, 352, 440)
+                        - txtFleetReviewNotes:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =varTheme.Border
+                              Color: =varTheme.Text
+                              Default: =Coalesce(varFleetIssueReview.'Resolution Notes', "")
+                              DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =varTheme.SurfaceAlt
+                              Font: =Font.'Open Sans'
+                              Height: =132
+                              HintText: ="Add the assessment, repair plan, or resolution. Required when resolving an issue."
+                              Mode: =TextMode.MultiLine
+                              Size: =12
+                              Width: =Parent.Width - 40
+                              X: =20
+                              Y: =lblFleetReviewNotes.Y + 34
+                        - lblFleetReviewResolved:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =varTheme.TextMuted
+                              Font: =Font.'Open Sans'
+                              Size: =11
+                              Text: |-
+                                =If(IsBlank(varFleetIssueReview.'Resolved On'), "", "Resolved on: " & Text(varFleetIssueReview.'Resolved On', "mmm d, yyyy h:mm AM/PM"))
+                              Width: =Parent.Width - 40
+                              X: =20
+                              Y: =txtFleetReviewNotes.Y + txtFleetReviewNotes.Height + 8
+            - btnFleetReviewCancel:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.Text
+                  DisplayMode: =If(varFleetIssueReviewSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =varTheme.SurfaceAlt
+                  Font: =Font.'Open Sans'
+                  Height: =44
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  OnSelect: |-
+                    =UpdateContext({ctxFleetIssueReviewOpen: false})
+                  Size: =12
+                  Text: ="Cancel"
+                  Width: =(Parent.Width - 56) / 2
+                  X: =20
+                  Y: =Parent.Height - 64
+            - btnFleetReviewSave:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =varTheme.Border
+                  Color: =varTheme.OnAccent
+                  DisplayMode: =If(varFleetIssueReviewSaving || !varRDOpsAdmin, DisplayMode.Disabled, DisplayMode.Edit)
+                  Fill: =varTheme.Accent
+                  Font: =Font.'Open Sans'
+                  Height: =44
+                  HoverColor: =Self.Color
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  OnSelect: |-
+                    =If(!varFleetIssueReviewSaving,
+                        If(
+                            !varRDOpsAdmin, Notify("Ops Hub Admin access is required to review vehicle issues.", NotificationType.Error),
+                            IsBlank(drpFleetReviewStatus.Selected.Value) || IsBlank(drpFleetReviewSeverity.Selected.Value) || IsBlank(drpFleetReviewConcern.Selected.Value), Notify("Select a status, severity, and vehicle use concern.", NotificationType.Warning),
+                            Text(drpFleetReviewStatus.Selected.Value) = "Resolved" && IsBlank(Trim(txtFleetReviewNotes.Text)), Notify("Add resolution notes before marking this issue Resolved.", NotificationType.Warning),
+                            Set(varFleetIssueReviewSaving, true);
+                            IfError(
+                                Refresh(Users);
+                                If(
+                                    CountIf(LookUp(Users, 'Primary Email' = User().Email).'Security Roles (systemuserroles_association)', Name = "Ops Hub Admin") = 0,
+                                    Set(varRDOpsAdmin, false);
+                                    Notify("Ops Hub Admin access is required to save this review.", NotificationType.Error),
+                                    Refresh('Vehicle Issues');
+                                    Set(varFleetIssueLatest, LookUp('Vehicle Issues', 'Vehicle Issue Name' = varFleetIssueReview.'Vehicle Issue Name'));
+                                    If(
+                                        IsBlank(varFleetIssueLatest.'Vehicle Issue Name'),
+                                        Notify("This issue could not be found. Close the review and refresh Fleet.", NotificationType.Error),
+                                        varFleetIssueLatest.'Modified On' <> varFleetIssueReview.'Modified On',
+                                        Notify("This issue changed while you were reviewing it. Close and reopen the review to load the latest values.", NotificationType.Warning),
+                                        Set(varFleetIssueReview,
+                                            Patch('Vehicle Issues', varFleetIssueLatest,
+                                                {
+                                                    'Issue Status': drpFleetReviewStatus.Selected.Value,
+                                                    Severity: drpFleetReviewSeverity.Selected.Value,
+                                                    'Vehicle Use Concern': drpFleetReviewConcern.Selected.Value,
+                                                    'Resolution Notes': Trim(txtFleetReviewNotes.Text),
+                                                    'Resolved On': If(Text(drpFleetReviewStatus.Selected.Value) = "Resolved", Coalesce(varFleetIssueLatest.'Resolved On', Now()), Blank())
+                                                }
+                                            )
+                                        );
+                                        UpdateContext({ctxFleetIssueReviewOpen: false});
+                                        Notify("Vehicle issue review saved.", NotificationType.Success)
+                                    )
+                                );
+                                true,
+                                Notify("The issue review could not be saved. Your entries are still here. " & FirstError.Message, NotificationType.Error);
+                                false
+                            );
+                            Set(varFleetIssueReviewSaving, false)
+                        )
+                    )
+                  Size: =12
+                  Text: =If(varFleetIssueReviewSaving, "Saving…", "Save review")
+                  Width: =(Parent.Width - 56) / 2
+                  X: =Parent.Width / 2 + 8
+                  Y: =Parent.Height - 64

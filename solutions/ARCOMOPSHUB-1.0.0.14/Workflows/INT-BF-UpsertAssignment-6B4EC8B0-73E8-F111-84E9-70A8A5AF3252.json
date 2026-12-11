@@ -1,0 +1,523 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedcommondataserviceforapps_1a557"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "16614cb0-b8ab-4375-bdbe-60f0d6417cb2"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "BF Assignment ID",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "BF Start Local",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_2": {
+                  "title": "BF End Local",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "title": "BF Technician ID",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_4": {
+                  "title": "BF Service Request ID",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_5": {
+                  "title": "BF Appointment Window",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2",
+                "text_3",
+                "text_4",
+                "text_5"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "DV_-_Find_Existing_Assignment": {
+          "runAfter": {
+            "CHECK_-_Required_Inputs_Missing": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4c96fb87-d53e-41d6-a513-12fbb30f05c1"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "arcom_assignments",
+              "$filter": "@\r\nconcat(\r\n    'arcom_bluefolderassignmentid eq ''',\r\n    triggerBody()?['text'],\r\n    ''''\r\n)\r\n",
+              "$top": 2
+            },
+            "authentication": {
+              "type": "Raw",
+              "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+            }
+          }
+        },
+        "CHECK_-_Required_Inputs_Missing": {
+          "actions": {
+            "FAIL_-_Missing_Required_Inputs": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "41f84d57-df1a-4b88-8d84-5d5a5d6737b8"
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "MISSING_ASSIGNMENT_INPUTS",
+                  "message": "Assignment ID, start time, and end time are required."
+                }
+              }
+            }
+          },
+          "runAfter": {},
+          "expression": {
+            "equals": [
+              "@\r\nor(\r\n    empty(trim(coalesce(triggerBody()?['text'], ''))),\r\n    empty(trim(coalesce(triggerBody()?['text_1'], ''))),\r\n    empty(trim(coalesce(triggerBody()?['text_2'], '')))\r\n)\r\n",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "00dcc343-c6e9-4168-a0f8-fa880620352e"
+          },
+          "type": "If"
+        },
+        "CHECK_-_Exactly_One_Assignment_Found": {
+          "actions": {
+            "DV_-_Find_Update_Technician_by_BF_ID": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "d94ac39e-20fb-40ba-b91f-9d0aa3331af9"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "arcom_technicians",
+                  "$filter": "@\r\nconcat(\r\n    'arcom_bluefolderuserid eq ',\r\n    decodeUriComponent('%27'),\r\n    trim(coalesce(triggerBody()?['text_3'], '')),\r\n    decodeUriComponent('%27')\r\n)\r\n",
+                  "$top": 2
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "CHECK_-_Update_References_Valid": {
+              "actions": {
+                "DV_-_Update_Assignment_Timestamps": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "4efeba65-7360-4917-b7ce-db54f8a70248"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "arcom_assignments",
+                      "recordId": "@\r\nfirst(\r\n    body('DV_-_Find_Existing_Assignment')?['value']\r\n)?['arcom_assignmentid']\r\n",
+                      "item/arcom_appointmentstart": "@outputs('FORMAT_-_UTC_Start')",
+                      "item/arcom_technicianbluefolderid": "@\r\nif(\r\n    empty(trim(coalesce(triggerBody()?['text_3'], ''))),\r\n    first(body('DV_-_Find_Existing_Assignment')?['value'])?['arcom_technicianbluefolderid'],\r\n    trim(triggerBody()?['text_3'])\r\n)\r\n",
+                      "item/arcom_appointmentend": "@outputs('FORMAT_-_UTC_End')",
+                      "item/arcom_appointmentwindow": "@\r\nif(\r\n    empty(trim(coalesce(triggerBody()?['text_5'], ''))),\r\n    first(body('DV_-_Find_Existing_Assignment')?['value'])?['arcom_appointmentwindow'],\r\n    trim(triggerBody()?['text_5'])\r\n)\r\n",
+                      "item/arcom_Technician@odata.bind": "@\r\nconcat(\r\n    'arcom_technicians(',\r\n    if(\r\n        empty(trim(coalesce(triggerBody()?['text_3'], ''))),\r\n        first(body('DV_-_Find_Existing_Assignment')?['value'])?['_arcom_technician_value'],\r\n        first(body('DV_-_Find_Update_Technician_by_BF_ID')?['value'])?['arcom_technicianid']\r\n    ),\r\n    ')'\r\n)\r\n"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "DV_-_Find_Update_Service_Request_by_BF_ID": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "FAIL_-_Update_References_Invalid": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "e05e7f42-0fe0-40e9-add9-a3f27026dd36"
+                    },
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Failed",
+                      "runError": {
+                        "code": "Update_References_Invalid",
+                        "message": "Invalid technician or Service Request mismatch"
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "equals": [
+                  "@\r\nand(\r\n    or(\r\n        empty(trim(coalesce(triggerBody()?['text_3'], ''))),\r\n        equals(\r\n            length(body('DV_-_Find_Update_Technician_by_BF_ID')?['value']),\r\n            1\r\n        )\r\n    ),\r\n    if(\r\n        empty(trim(coalesce(triggerBody()?['text_4'], ''))),\r\n        true,\r\n        if(\r\n            equals(\r\n                length(body('DV_-_Find_Update_Service_Request_by_BF_ID')?['value']),\r\n                1\r\n            ),\r\n            equals(\r\n                first(body('DV_-_Find_Update_Service_Request_by_BF_ID')?['value'])?['arcom_servicerequestid'],\r\n                first(body('DV_-_Find_Existing_Assignment')?['value'])?['_arcom_servicerequest_value']\r\n            ),\r\n            false\r\n        )\r\n    )\r\n)\r\n",
+                  "@true"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "76495769-0047-445a-b6ba-0265ac6f2104"
+              },
+              "type": "If"
+            },
+            "DV_-_Find_Update_Service_Request_by_BF_ID": {
+              "runAfter": {
+                "DV_-_Find_Update_Technician_by_BF_ID": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "66dd8a50-c096-4ce3-9e73-d55e02405138"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "arcom_servicerequests",
+                  "$filter": "@\r\nconcat(\r\n    'arcom_bluefolderservicerequestid eq ',\r\n    decodeUriComponent('%27'),\r\n    trim(coalesce(triggerBody()?['text_4'], '')),\r\n    decodeUriComponent('%27')\r\n)\r\n",
+                  "$top": 2
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "CHECK_-_Invalid_Appointment_Time_Range": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "DV_-_Find_Technician_by_BF_ID": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "98ded7cc-57c9-4fd7-8af7-c4cfae112af4"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "ListRecords",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "arcom_technicians",
+                    "$filter": "@\r\nconcat(\r\n    'arcom_bluefolderuserid eq ',\r\n    decodeUriComponent('%27'),\r\n    trim(triggerBody()?['text_3']),\r\n    decodeUriComponent('%27')\r\n)\r\n",
+                    "$top": 2
+                  },
+                  "authentication": {
+                    "type": "Raw",
+                    "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                  }
+                }
+              },
+              "DEBUG_-_Technician_Lookup": {
+                "runAfter": {
+                  "DV_-_Find_Technician_by_BF_ID": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "8f8ff366-2af2-477e-a8a6-3b7581473461"
+                },
+                "type": "Compose",
+                "inputs": "@\r\nbody('DV_-_Find_Technician_by_BF_ID')?['value']\r\n"
+              },
+              "DV_-_Find_Service_Request_by_BF_ID": {
+                "runAfter": {
+                  "DEBUG_-_Technician_Lookup": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "7a50159b-bf47-4222-85b4-9589e6bd753e"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "ListRecords",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "arcom_servicerequests",
+                    "$filter": "@\r\nconcat(\r\n    'arcom_bluefolderservicerequestid eq ',\r\n    decodeUriComponent('%27'),\r\n    trim(triggerBody()?['text_4']),\r\n    decodeUriComponent('%27')\r\n)\r\n",
+                    "$top": 2
+                  },
+                  "authentication": {
+                    "type": "Raw",
+                    "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                  }
+                }
+              },
+              "DEBUG_-_Service_Request_Lookup": {
+                "runAfter": {
+                  "DV_-_Find_Service_Request_by_BF_ID": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "6ace409e-80e0-4996-a252-2b243723e0c4"
+                },
+                "type": "Compose",
+                "inputs": "@\r\nbody('DV_-_Find_Service_Request_by_BF_ID')?['value']\r\n"
+              },
+              "CHECK_-_Creation_References_Valid": {
+                "actions": {
+                  "DV_-_Create_Assignment": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "8d3dd985-5094-4b8c-8cf3-6e2e49e2ccf0"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "arcom_assignments",
+                        "item/arcom_appointmentstart": "@outputs('FORMAT_-_UTC_Start')",
+                        "item/arcom_assignmentname": "@trim(triggerBody()?['text'])",
+                        "item/arcom_technicianbluefolderid": "@trim(triggerBody()?['text_3'])",
+                        "item/arcom_appointmentend": "@outputs('FORMAT_-_UTC_End')",
+                        "item/arcom_appointmentwindow": "@\r\ntrim(triggerBody()?['text_5'])\r\n",
+                        "item/arcom_bluefolderassignmentid": "@trim(triggerBody()?['text'])",
+                        "item/arcom_ServiceRequest@odata.bind": "@\r\nconcat(\r\n    'arcom_servicerequests(',\r\n    first(body('DV_-_Find_Service_Request_by_BF_ID')?['value'])?['arcom_servicerequestid'],\r\n    ')'\r\n)\r\n",
+                        "item/arcom_Technician@odata.bind": "@\r\nconcat(\r\n    'arcom_technicians(',\r\n    first(body('DV_-_Find_Technician_by_BF_ID')?['value'])?['arcom_technicianid'],\r\n    ')'\r\n)\r\n"
+                      },
+                      "authentication": {
+                        "type": "Raw",
+                        "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                      }
+                    }
+                  }
+                },
+                "runAfter": {
+                  "DEBUG_-_Service_Request_Lookup": [
+                    "Succeeded"
+                  ]
+                },
+                "else": {
+                  "actions": {
+                    "FAIL_-_Assignment_Lookup_Invalid": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "5968d92d-54bb-42cf-b460-fc47fd535323"
+                      },
+                      "type": "Terminate",
+                      "inputs": {
+                        "runStatus": "Failed",
+                        "runError": {
+                          "code": "ASSIGNMENT_LOOKUP_INVALID",
+                          "message": "Expected exactly one matching assignment. No changes made."
+                        }
+                      }
+                    }
+                  }
+                },
+                "expression": {
+                  "equals": [
+                    "@\r\nand(\r\n    equals(\r\n        length(body('DV_-_Find_Existing_Assignment')?['value']),\r\n        0\r\n    ),\r\n    not(empty(trim(coalesce(triggerBody()?['text_3'], '')))),\r\n    not(empty(trim(coalesce(triggerBody()?['text_4'], '')))),\r\n    not(empty(trim(coalesce(triggerBody()?['text_5'], '')))),\r\n    equals(\r\n        length(body('DV_-_Find_Technician_by_BF_ID')?['value']),\r\n        1\r\n    ),\r\n    equals(\r\n        length(body('DV_-_Find_Service_Request_by_BF_ID')?['value']),\r\n        1\r\n    )\r\n)\r\n",
+                    "@true"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "7dedf974-d1bb-4678-86a9-4957ed60f4a0"
+                },
+                "type": "If"
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@\r\nequals(\r\n    length(body('DV_-_Find_Existing_Assignment')?['value']),\r\n    1\r\n)\r\n",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ae17ecf3-2956-44bc-ba3b-c3448cab74d3"
+          },
+          "type": "If"
+        },
+        "FORMAT_-_UTC_Start": {
+          "runAfter": {
+            "DV_-_Find_Existing_Assignment": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "8ae2e9c2-622e-47f4-bd93-51394175501e"
+          },
+          "type": "Compose",
+          "inputs": "@\r\nconvertToUtc(\r\n    triggerBody()?['text_1'],\r\n    'Eastern Standard Time',\r\n    'yyyy-MM-ddTHH:mm:ssZ'\r\n)\r\n"
+        },
+        "FORMAT_-_UTC_End": {
+          "runAfter": {
+            "FORMAT_-_UTC_Start": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "13706b28-a2a9-443a-9136-684de1631d06"
+          },
+          "type": "Compose",
+          "inputs": "@\r\nconvertToUtc(\r\n    triggerBody()?['text_2'],\r\n    'Eastern Standard Time',\r\n    'yyyy-MM-ddTHH:mm:ssZ'\r\n)\r\n"
+        },
+        "CHECK_-_Invalid_Appointment_Time_Range": {
+          "actions": {
+            "FAIL_-_Invalid_Appointment_Time_Range": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "0ab34e1a-e6f0-47c0-af2a-fa6d6459c77b"
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "INVALID_APPOINTMENT_TIME",
+                  "message": "Appointment End must be later than Appointment Start."
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "FORMAT_-_UTC_End": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@\r\nlessOrEquals(\r\n    ticks(outputs('FORMAT_-_UTC_End')),\r\n    ticks(outputs('FORMAT_-_UTC_Start'))\r\n)\r\n",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "789c065c-2024-4b8f-bbb5-d63a8415004c"
+          },
+          "type": "If"
+        },
+        "Respond_to_a_Power_App_or_flow": {
+          "runAfter": {
+            "CHECK_-_Exactly_One_Assignment_Found": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4ad4c3e8-8210-4726-8ef6-1171f0d7f6e8"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "status": "Succeeded",
+              "bfassignmentid": "@{trim(triggerBody()?['text'])}"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "title": "status",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "bfassignmentid": {
+                  "title": "BFAssignmentID",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}
