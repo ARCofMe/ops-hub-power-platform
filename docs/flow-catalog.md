@@ -1,5 +1,9 @@
 # Power Automate Flow Catalog
 
+## 1.0.0.19 development export
+
+See the [1.0.0.19 export inventory](../solutions/ARCOMOPSHUB-1.0.0.19/README.md) for the newer package's workflow and table list. Use it to confirm component presence. Live enablement, wiring, and runtime behavior still need separate verification.
+
 _Last updated: 2026-11-25 (solution export 1.0.0.12)_
 
 This catalog is the human-readable tree view for OpsHub ecosystem flows. The live Power Platform tenant remains authoritative until a fresh solution export is unpacked and compared. Do not rename, enable, disable, delete, or replace a live flow solely from this document.
